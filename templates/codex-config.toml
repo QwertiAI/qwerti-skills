@@ -1,0 +1,5 @@
+# Add to ~/.codex/config.toml. Codex reads the key from the QWERTI_API_KEY environment variable
+# and sends it as "Authorization: Bearer <key>".
+[mcp_servers.qwerti]
+url = "https://api.qwerti.ai/mcp"
+bearer_token_env_var = "QWERTI_API_KEY"

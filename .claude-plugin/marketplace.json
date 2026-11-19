@@ -1,0 +1,12 @@
+{
+  "name": "qwerti",
+  "description": "Qwerti AI Trading Terminal plugins for Claude Code",
+  "owner": { "name": "Qwerti" },
+  "plugins": [
+    {
+      "name": "qwerti-terminal",
+      "source": "./",
+      "description": "Qwerti Terminal skills (the MCP server is added separately: see the README)"
+    }
+  ]
+}

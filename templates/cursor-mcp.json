@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "qwerti": {
+      "url": "https://api.qwerti.ai/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:QWERTI_API_KEY}"
+      }
+    }
+  }
+}

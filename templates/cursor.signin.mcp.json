@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "qwerti": {
+      "url": "https://api.qwerti.ai/mcp"
+    }
+  }
+}
