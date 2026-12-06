@@ -3524,11 +3524,11 @@ Limits are per account, shared by every agent the person connected; see [Limits,
 - 2026-12-02: Copy Trading (server 0.5.28): the person's own sale of a copied token cuts the copy's take profit and
   stop loss right after that trade in the Terminal, not within an hour; the hourly check stays as the backup
   (`set_copy_rule`, `get_copy_trades`, Copy Trading section).
-- 2026-12-02: Copy Trading, second fix round of #1193 (server 0.5.27): one sale of the person is taken from one copy
+- 2026-12-02: Copy Trading, second fix (server 0.5.27): one sale of the person is taken from one copy
   only (a copy closed since keeps what it took); a partly sold copy keeps its take profit and stop loss, cut to what
   is left within an hour at the same levels, and a wholly sold one loses them also under Stop agent; texts no longer
   promise that the person's own coins are never sold: a sale outside the Terminal is not seen.
-- 2026-12-02: Copy Trading, fix round of #1193 (server 0.5.27): the person's own sales of a token after a copy's buy
+- 2026-12-02: Copy Trading, a fix (server 0.5.27): the person's own sales of a token after a copy's buy
   count against the copy (oldest first): `close_copy` sells only what is left and answers `sold_by_hand` when nothing
   is, `closeReason` and the sell skip `sold_by_hand`; `get_copy_trades` takes `state: "open"`, its `summary` counts
   every row of the filter, an open copy carries `stopActive`, a failed copy buy carries the reason of its try
@@ -3600,7 +3600,7 @@ Limits are per account, shared by every agent the person connected; see [Limits,
   for what is bought now.
 - 2026-11-27: new `get_kol_buys` (what the KOLs Qwerti tracks bought in 15 minutes to 24 hours, counted from their own
   trades); `get_wallet_profile`: `tokensCreatedCount` can be absent, the `created` list stands alone then.
-- 2026-11-26: review of #1182: on Solana the buy tax is the transfer fee (`sell_tax_now_percent`, else `sell_tax_percent`);
+- 2026-11-26: on Solana the buy tax is the transfer fee (`sell_tax_now_percent`, else `sell_tax_percent`);
   an activity window before 179 days back and `from` later than `to` are refused as `invalid_argument`; `update_trade_preset` one call at a time, its key read as a
   trade reads it; SOL fields take a number in exponent form as its decimal.
 - 2026-11-26: `update_trade_preset` refuses with `agent_stopped` while Stop agent is on.
