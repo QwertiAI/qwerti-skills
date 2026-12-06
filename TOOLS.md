@@ -918,7 +918,8 @@ candles asked), `unsupported_chain`, `request_failed` (try again in a minute).
 ### `get_token_holders`
 
 **Use it when** the person asks who holds a token and how concentrated it is: the largest wallets, the top-10 share,
-whether wallets share a funder. **Not for** who traded it this week (take `get_token_top_traders`).
+whether wallets share a funder, how much sits in pools or is burned. **Not for** who traded it this week (take
+`get_token_top_traders`).
 
 **Permission** `market:read`. **Cost** 2 units. **Chains** the four.
 
@@ -948,7 +949,7 @@ whether wallets share a funder. **Not for** who traded it this week (take `get_t
   "topHoldersAvgSellPrice": 0.0000107933820984955, "topHoldersAvgSellWallets": 2,
   "topHoldersAvgPnlPercent": -7.809773655784677,
   "holders": [
-    { "walletAddress": "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM", "amount": 8346946754592.07, "supplyPercent": 9.485781930330242, "fundedBy": "5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9", "clusterSize": 4 }
+    { "walletAddress": "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM", "addressKind": "wallet", "amount": 8346946754592.07, "supplyPercent": 9.485781930330242, "fundedBy": "5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9", "clusterSize": 4 }
   ]
 }
 ```
@@ -959,6 +960,8 @@ whether wallets share a funder. **Not for** who traded it this week (take `get_t
 |---|---|---|
 | `holders[]` | largest holders, biggest first | |
 | `walletAddress` | the holder | |
+| `addressKind` | what that address is, read from the chain when the list is asked for: `wallet` (a key signs for it: a person or an exchange), `pool` (a DEX pool or a launchpad bonding curve: liquidity, not a holder), `burn` (a dead address), `contract` (any other contract or program account) | absent = not checked in time; never a wallet |
+| `poolDex` | the DEX or launchpad of a `pool` row (`PumpSwap`, `Pump.fun`, `Meteora DLMM`, `PancakeSwap v2`, `Uniswap v4`, `Four.meme`, …) | absent = not a pool, or a pool of a DEX we do not name |
 | `amount` | token units held | |
 | `supplyPercent` | percent points of supply; may exceed 100 on a broken supply | |
 | `pnlUsd`, `realizedPnlUsd`, `unrealizedPnlUsd` | the holder's profit, USD, signed | absent = not computed; a realised `0` is a real zero |
@@ -970,11 +973,15 @@ whether wallets share a funder. **Not for** who traded it this week (take `get_t
 | `holderCount` | all holders of the token; on a fresh token it can lag and read lower than the rows | absent = not counted, never 0 |
 | `top10Percent` | percent points of supply the ten largest holders own, bigger = more concentrated; pools and burned tokens left out (the safety report's figure); when that figure is missing, a second source's, where a pool can be one of the ten; NOT the sum of the first ten rows (different base) | absent = neither source has it |
 | `summaryRows` | how many top holders the `topHolders*` figures cover (up to 100), whatever `limit` you asked | |
-| `topHoldersSupplyPercent` | the `summaryRows` holders' `supplyPercent` summed | absent = not sent |
+| `topHoldersSupplyPercent` | the `summaryRows` rows' `supplyPercent` summed, pool, burn and contract rows included | absent = not sent |
 | `topHoldersAvgBuyPrice`, `topHoldersAvgSellPrice` | USD per token, plain means over only the holders that carried a price; `topHoldersAvgBuyWallets` / `topHoldersAvgSellWallets` say how many | absent = no holder carried a price |
 | `topHoldersAvgPnlPercent` | percent points between those two means, larger = the group's average exit above its average entry; not realised profit | absent unless both means exist |
 
-Quote the `topHolders*` figures as "the top <summaryRows> holders", never as the rows you show.
+Quote the `topHolders*` figures as "the top <summaryRows> holders", never as the rows you show. They take every row
+the list gives, pools and burn included.
+
+The largest holder is the first row with `addressKind: "wallet"`. A `pool` row is a separate fact ("6.4 % of supply
+sits in the PumpSwap pool"), never a holder; a row without `addressKind` is never called a wallet. A `burn` or `contract` row above the first wallet is a separate fact too ("79 % of supply is burned", "81 % sits in a contract, not in a person's wallet").
 
 **Errors**: `invalid_argument`, `unsupported_chain`, `request_failed`.
 
@@ -3482,6 +3489,8 @@ Limits are per account, shared by every agent the person connected; see [Limits,
 
 ## Changelog
 
+- 2026-12-06: `get_token_holders` rows carry `addressKind` (`wallet`, `pool`, `burn`, `contract`; absent = not
+  checked) and `poolDex` for a named pool; the largest holder is the first `wallet` row (server 0.5.35).
 - 2026-12-06: `get_token_onchain` (server 0.5.34): the on-chain picture of one token for 5 units, measured facts with no
   score; `get_token_info` names the token's creator (`creatorAddress`). `get_token_context`: `walletAgeAvgDays` is the
   wallet age averaged over the day's trades, not the holders' age (the text said holders).

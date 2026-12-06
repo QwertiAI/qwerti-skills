@@ -5,6 +5,14 @@ bot) to Qwerti Terminal over MCP. Newest first. Each line is written in the same
 
 ## 2026-12-06
 
+- **Pools are no longer the largest holder.** Every row of `get_token_holders` now says what its address is, read from
+  the chain when the list is asked for: `addressKind` `wallet` (a key signs for it), `pool` (a DEX pool or a
+  launchpad's bonding curve, with `poolDex` such as PumpSwap, Pump.fun, Meteora DLMM, PancakeSwap v2, Uniswap v4,
+  Four.meme), `burn` (a dead address) or `contract` (any other contract). In 60 lists checked on 05.12 (Trending,
+  Newest, coins still on a launch curve) the first row was not a wallet in 42. The `check-token` skill names the first
+  wallet as the largest holder and a pool as a separate fact. No `addressKind` means the chain did not answer in time,
+  never a wallet. The `topHolders*` figures still cover every row as the list gives it. Server 0.5.35, plugin 0.4.14,
+  no new tools.
 - **A token's on-chain picture in one call: `get_token_onchain`.** Who bought and sold it and for how much from 5
   minutes to a week (each window next to the one before it), the day's biggest buyers and sellers, wallets that trade
   it in circles, large trades of the last hour (the bar is the token's own: the larger of 0.5 % of its liquidity and 5

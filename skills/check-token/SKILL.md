@@ -43,6 +43,7 @@ Total cost for the full card: about 11 units (10 when the id was already known, 
 - `sniperHeldPercent`, `bundlerHeldPercent`, `insiderHeldPercent`, `devHeldPercent`: percent points of supply still held, higher = worse, null = outside coverage. The groups overlap: never add them.
 - `liquidityUsd` is USD; 0 means under 0.50 USD. `circulatingMarketCapUsd` is the market cap the terminal shows (search rows call it `marketCapUsd`); quote it as "market cap". `fdvUsd` is price x the token supply on this chain: for a token bridged from another chain it can be far below the real FDV. Name which one you quote.
 - Holders: the top-10 share is `top10Percent` of `get_token_holders`: pools and burned tokens left out, the same figure the safety report scores; when it is missing for a token a second source's figure stands in, where a pool can be one of the ten. Not the sum of the rows. `supplyPercent` is percent points and can exceed 100 on a broken supply. `fundedBy` is an address, not an exchange name. `labels` absent = nothing known, not clean.
+- What a holder row is: `addressKind`, read from the chain: `wallet` (a key signs for it: a person or an exchange), `pool` (a DEX pool or a launchpad bonding curve; `poolDex` names it when known), `burn` (a dead address), `contract` (any other contract or program account). No `addressKind` = not checked: never call that row a wallet. The largest holder is the first row with `addressKind: "wallet"`. A pool row is a separate fact ("6.4 % of supply sits in the PumpSwap pool"), never a holder, and never a reason to send the person to a block explorer. A `burn` or `contract` row above the first wallet is a separate fact too ("79 % of supply is burned", "81 % sits in a contract, not in a person's wallet").
 - Liquidity lock: `found: false` = no data at all, not "0 % locked". `lockedPercent` is percent points and may exceed 100.
 - Alpha trades: `tradeTime` is an ISO time; `usdAmount` null = no figure. `paused: true` means the listener was down, so an empty list is unknown. Otherwise an empty list is a real answer.
 - `createdAt` is when our data source first indexed the token (ISO), not its mint time.
@@ -57,7 +58,7 @@ Short, numbers with units, no filler:
 BONK on Solana
 Safety: 72 out of 100. <main takeaway in one sentence>
 Liquidity: 412,000 USD; 0 % locked or burned (lock data found)
-Holders: 31,200; top 10 hold 18 % (pools left out)
+Holders: 31,200; top 10 hold 18 % (pools left out); largest wallet 2.1 %, 6.4 % in the PumpSwap pool
 Early groups: snipers 2 %, insiders 1 %, dev 0 % of supply
 Taxes: buy 0 %, sell 0 % (from the safety report; on Solana the transfer fee, on a buy and a sell alike)
 Alpha traders, last 24 h: 3 buys, 1 sell, largest 4,200 USD
