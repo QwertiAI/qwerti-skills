@@ -306,3 +306,7 @@ agent may cancel any of your orders, but a buy order or alert you set yourself o
 At most 30 order and price-alert changes a minute are accepted, to stop a runaway loop. Over a limit the server
 answers HTTP 429 with `Retry-After`. Ask your agent to call `get_usage` to see your plan, what is left and when it
 resets. The weight of every tool is in [TOOLS.md](TOOLS.md).
+
+## License
+
+[MIT](LICENSE): the skills, templates and docs here are free to use, copy and change.
