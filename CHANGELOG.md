@@ -5,6 +5,21 @@ bot) to Qwerti Terminal over MCP. Newest first. Each line is written in the same
 
 ## 2026-12-06
 
+- **One liquidity number, the one on the token page.** A token's liquidity is now the money on the other side of its
+  pools (usually SOL, BNB, ETH or stablecoins, sometimes BTC, a tokenized stock or a large token; the token's own side
+  is not counted), the same number on the Terminal's token page, in Markets and in `get_token_info`, `get_markets`,
+  `filter_tokens`, `search_tokens` and `get_token_liquidity_lock`. Before, the token page could show a figure many times
+  larger that also counted the token's own side and market makers' pools. Two places still read another figure:
+  `get_token_context` takes the Terminal's market list row first, and the safety report falls back to a second source
+  when the first has no usable number. **Copy Trading's liquidity floor uses this number now too**: a floor you set
+  before is compared with a figure usually 1.7 to 26 times smaller than the one used until now, so a rule with a
+  liquidity floor copies fewer tokens. Look at your floor again (`list_copy_rules`, then `set_copy_rule`). The
+  journal's `tokenLiquidityUsd` holds this number from now on. `get_token_onchain` gives that liquidity in `market`;
+  its pools and the largest pool's share come only when the pools it counts add up to that liquidity (then the share
+  times the liquidity is the largest pool), and are left out as not measured when they do not (pools against BTC or a
+  tokenized stock count too). The `copy-trade` skill says what each threshold of a rule keeps out and what it costs.
+  The `token-deep-research` skill now reads a holder row's `addressKind` as `check-token` does: the largest holder is
+  the first wallet, a pool or burned supply above it is a separate fact. Server 0.5.37, plugin 0.4.16.
 - **See how a wallet trades before you follow it.** A new tool, `get_wallet_trading_profile`, and a new skill,
   `wallet-deep-research`, lay out how a wallet trades in one read: how long it holds its positions (and the median), how
   old the token was and its market cap when the wallet bought, how often it builds and exits in parts, the open

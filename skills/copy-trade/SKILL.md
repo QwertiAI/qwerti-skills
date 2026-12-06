@@ -85,12 +85,26 @@ are possible, none is set unless the person asks:
 - another size for smaller tokens, up to three steps ("5 USD under a 100k cap, 10 USD under 1M, 20 USD above"):
   `sizeByMarketCap`, each step `belowMarketCapUsd` with its own size, from the smallest cap up.
 
-The numbers are the liquidity and market cap the Terminal's token page shows for the token. `get_token_info` can show
-a different liquidity, often about half of the page's: take a liquidity floor from the token page, or ask the
-person. When the Terminal's live figure for a token is missing at the moment the wallet buys, a rule that needs it
-does not copy that buy. A fresh token with a huge supply can show a very large market cap on a tiny pool, and the
-figure is not wrong (seen 30.11 on Base: a token at 760M USD of market cap with 2 824 USD of liquidity). So size
-steps by market cap go together with a liquidity floor: when the person asks for steps without one, tell them so.
+The numbers are the liquidity and market cap the Terminal's token page shows for the token, read when the wallet
+buys; the liquidity is the same number as `liquidityUsd` of `get_token_info`. A liquidity floor set before server
+0.5.37 was rolled out (6 December 2026 or soon after) was compared with a figure that is now gone and was 1.7 to 26 times larger on most tokens: the same floor now
+skips more buys, so when you read such a rule, say so and offer to look at the floor again. When the Terminal has no
+figure for a token at the moment the wallet buys (a token still on its launchpad curve often has none), a rule that
+needs it does not copy that buy. A fresh token with a huge supply can show a very large market cap on a tiny pool,
+and the figure is not wrong (seen 30.11 on Base: a token at 760M USD of market cap with 2 824 USD of liquidity). So
+size steps by market cap go together with a liquidity floor: when the person asks for steps without one, tell them so.
+
+**Every limit has a price: say it.** When the person sets a threshold or asks you to suggest one, say in one or two
+sentences what it keeps out and what it costs. Each one protects and also drops part of the wallet's trades: a
+liquidity or market cap floor drops its buys of small and just-launched tokens, and for many wallets those buys are
+most of the result; a low price ceiling (`maxPriceAbovePercent`) misses the buys after which the price ran at once; a
+high smallest wallet buy (`minWalletUsd`) drops its small buys; a daily cap (`maxDailyUsd`) skips a buy that would take the copies of the
+last 24 hours over it, and a cap on open copies (`maxOpenCopies`) skips buys until a copy closes; `chainIds` drops the other chains. Do
+not talk the person out of a threshold and do not push one: name both sides. If you have the facts at hand, say what
+share of this wallet's buys the threshold would have cut: its buys of the last 30 days from `get_wallet_profile` with
+`section: "activity"` carry the market cap at each buy (`marketCapUsd`), and `get_wallet_trading_profile` gives the
+market cap it usually buys at (`entry.marketCap30d`) when your catalog has that tool. No answer gives a token's past
+liquidity: for a liquidity floor say so and give no share. Never invent a share.
 
 If `qwerti-agent/rules.md` exists (see `trading-rules`), read it first: its size per trade, stop loss and chains are
 the person's own words and can be proposed as these values, but still show them and get a yes.
@@ -197,8 +211,10 @@ the person's own words and can be proposed as these values, but still show them 
   Say it with `since`, `lastAt` and how many buys were refused (`refused`). A paused rule carries no mark.
 - `below_min_liquidity`, `below_min_market_cap`: the token was under the person's floor; the row's
   `tokenLiquidityUsd` or `tokenMarketCapUsd` is what it was. `liquidity_not_measured`, `market_cap_not_measured`: the
-  rule needs the figure and the Terminal's live figure was missing when the wallet bought, so nothing was bought. If most buys end this way, tell the person
-  and let them decide about the floor.
+  rule needs the figure and the Terminal had none for the token when the wallet bought (a token on its launchpad curve
+  often has none), so nothing was bought. To "why was it not copied?" name the threshold and the figure ("its
+  liquidity was 12 400 USD, under your 30 000 USD floor"), not only the code, and say the threshold can be loosened
+  with `set_copy_rule`. If most buys end this way, tell the person and let them decide about the floor.
 - A sell row `refused` or `failed`: the sale did not go through and the copy is still in the wallet, unless the
   copy's own row says it closed since (for example the person sold it by hand): then nothing is held, whatever
   `stopRestored` says.

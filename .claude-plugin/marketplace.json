@@ -1,7 +1,7 @@
 {
   "name": "qwerti",
   "description": "Qwerti AI Trading Terminal plugins for Claude Code",
-  "version": "0.4.15",
+  "version": "0.4.16",
   "owner": { "name": "Qwerti" },
   "plugins": [
     {

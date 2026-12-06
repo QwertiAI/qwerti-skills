@@ -542,7 +542,7 @@ Base"). It turns the name into the `id` every other tool needs and says whether 
 | `id` | `chainId:address`, the id other tools take | |
 | `symbol`, `name`, `chainName`, `address`, `decimals` | as the token reports them; third-party text | |
 | `holders` | wallets holding it; the strongest sign of a real token, larger = more widely held | |
-| `liquidityUsd` | USD in its pools | |
+| `liquidityUsd` | the token's liquidity, USD: the same number as `get_token_info` | |
 | `volume24hUsd` | USD traded in 24 hours | |
 | `marketCapUsd` | circulating market cap, USD | |
 | `priceUsd` | USD per token, a decimal string written out in full (`"0.00000000171788114749"`, never an exponent); never judge a token by price alone | absent = no price |
@@ -621,7 +621,7 @@ are the tabs of the Terminal's Markets page. **Not for** one named token (take `
 | `id`, `symbol`, `name`, `chainId`, `address` | the token | |
 | `priceUsd` | USD per token | `0` can mean "not sent" |
 | `marketCapUsd` | circulating market cap, USD = price x circulating supply; on a thin pool it can be absurd, so read it next to `liquidityUsd` and `holders` | `0` can mean "not sent" |
-| `liquidityUsd` | USD in its pools | `0` can mean "not sent" |
+| `liquidityUsd` | the token's liquidity, USD: the same number as `get_token_info` | `0` can mean "not sent" |
 | `holders` | holder wallets | `0` can mean "not sent" |
 | `volume24hUsd` | USD traded in 24 hours, all pools | `0` can mean "not sent" |
 | `priceChange24hPercent` | percent points over 24 hours; `37773` = +37,773 % | `0` can mean "not sent" |
@@ -738,7 +738,7 @@ one token (take `get_token_safety_report`). It carries no risk rating: the safet
 | `priceUsd` | USD per token | `null` = not sent |
 | `circulatingMarketCapUsd` | circulating market cap, USD: the cap the Terminal shows and lists call `marketCapUsd`. Quote this one as "market cap" | `null` = not sent |
 | `fdvUsd` | USD = price x the token supply on THIS chain. For a token bridged from another chain only the bridged part lives here, so it can be far below the real FDV, even below the circulating cap | `null` = not sent |
-| `liquidityUsd` | USD across the token's pools, rounded to whole dollars; `0` = under $0.50 | `null` = not sent |
+| `liquidityUsd` | the money on the other side of the token's pools, USD, summed: usually SOL, BNB, ETH or stablecoins, sometimes BTC, a tokenized stock or a large token; the token's own side is not counted. The number the Terminal's token page and Markets show. `0` = no such money counted (a token still on its launchpad curve can read 0) | `null` = not sent |
 | `holders` | holder wallets | `null` = not sent |
 | `stats5m`, `stats1h`, `stats4h`, `stats12h`, `stats24h` | per window: `volumeUsd` (USD summed over all pools), `priceChangePercent` (percent points), `buys`, `sells` (trades), `uniqueBuyers`, `uniqueSellers` (wallets). Windows overlap: never add them | `null` inside = not sent |
 | `sniperHeldPercent`, `bundlerHeldPercent`, `insiderHeldPercent`, `devHeldPercent` | percent points 0-100 of supply those groups still hold; larger = worse. They overlap: never add them | `null` = outside the data source's coverage, not 0 |
@@ -1126,7 +1126,7 @@ holds it now (take `get_token_holders`).
 |---|---|---|
 | `found` | `true` = liquidity data was read | `false` = UNKNOWN: no data, or the read failed just now (a later call may succeed); say "lock not known", never "nothing locked" |
 | `lockedPercent` | percent points of the token's whole USD liquidity that is locked or burned; may exceed 100 (a lock snapshot over current liquidity). `0` = measured "nothing locked" | `null` with `found: false` |
-| `totalLiquidityUsd` | USD | `null` = not sent |
+| `totalLiquidityUsd` | the token's liquidity, USD: the same number as `liquidityUsd` of `get_token_info`, read a moment apart | `null` = not sent |
 
 **Errors**: `invalid_argument`, `unsupported_chain`, `request_failed`.
 
@@ -1300,7 +1300,7 @@ bar and one trade of each list)
     "trades24h": { "buys": 1, "buyUsd": 8342.4, "sells": 2, "sellUsd": 8827.39, "complete": true },
     "pastTokens": { "checked": 0, "alive": 0, "latest": [] }
   },
-  "market": { "pools": 5, "topPoolSharePercent": 99.5786, "liquidityToMarketCapPercent": 92.0313 },
+  "market": { "liquidityUsd": 1334, "pools": 1, "topPoolSharePercent": 100, "liquidityToMarketCapPercent": 98.7417 },
   "unchecked": [
     { "path": "holders.ago24h", "reason": "not_applicable" },
     { "path": "organic", "reason": "not_applicable" }
@@ -1332,8 +1332,9 @@ trades, the developer's trades, organic; for 45 minutes: holder groups and histo
 | `dev.tokensCreated`, `tokensMigrated`, `tokensRugged` | the creator's tokens over its history: created, moved off their launchpad, ended in a rug pull (the last from a second data source, shown only when it names the same creator, counts at least one of its tokens and no more rugs than tokens) | missing = not measured |
 | `dev.trades24h` | the creator's `buys`, `buyUsd`, `sells`, `sellUsd` in this token over 24 hours (counts are transactions); `complete: false` = one page ran out inside the day | missing = not measured |
 | `dev.pastTokens` | over the creator's other tokens, newest first whatever their date (up to 50, this one left out): `checked`, `alive` (liquidity above $1 000 and traded in the last 24 hours), `typicalPeakMarketCapUsd` (median all-time-high market cap), `latest` (5: `chainId`, `address`, `symbol`, `createdAt`, `peakMarketCapUsd`, `liquidityUsd`, `alive`) | `checked: 0` = no other token |
-| `market.pools` | pools of the token, at most 5: `5` = five or more | missing = not measured |
-| `market.topPoolSharePercent` | the largest pool's liquidity / the liquidity of those pools | missing = not measured |
+| `market.liquidityUsd` | the token's liquidity, USD: the same number as `liquidityUsd` of `get_token_info` | missing = not measured |
+| `market.pools` | the token's pools against the chain's coin or a stablecoin that hold liquidity (the data source lists up to 250 pairs); given with `topPoolSharePercent` only | missing = they do not add up to `market.liquidityUsd` (see below), none such found (a token on its launchpad curve) or not measured |
+| `market.topPoolSharePercent` | the largest of those pools / `market.liquidityUsd`: share x liquidity = that pool, never above 100. Given only when those pools add up to within 20 % of `market.liquidityUsd`; the data source also counts pools against BTC, tokenized stocks or large tokens, and then the largest pool is not known | missing = not measured |
 | `market.liquidityToMarketCapPercent` | liquidity / market cap | missing = not measured |
 | `organic.volume24hPercent` | Solana only: the organic share of the 24-hour volume | missing = not measured or another chain |
 | `identity` | `{ name, xHandle }` from Qwerti's wallet directory (KOLs today) on participants, large trades and the developer | missing = nobody named |
@@ -3085,11 +3086,14 @@ what changes, `null` clears an optional value)
 
 **Token filters and size by market cap.** All three are optional and have no defaults: offer them once, do not
 insist. The figures are the liquidity and market cap the Terminal's token page shows for the token, read at the
-moment the wallet buys. `get_token_info` can show a different liquidity, often about half of the page's: take a
-liquidity floor from the token page, or ask the person. A step applies to a token whose market cap is **below** its `belowMarketCapUsd`; a token exactly at it, or above the last step, gets the
-next step or the rule's own size. A figure the rule needs that is missing from the Terminal's live read when the
+moment the wallet buys; the liquidity is the same number as `liquidityUsd` of `get_token_info`. A liquidity floor
+set before server 0.5.37 was rolled out (6 December 2026 or soon after) was compared with a figure 1.7 to 26 times larger on most tokens and now skips more buys. A
+step applies to a token whose market cap is **below** its `belowMarketCapUsd`; a token exactly at it, or above the last step, gets the
+next step or the rule's own size. A figure the rule needs that is missing from the Terminal's read when the
 wallet buys is never read as zero and never waved through: that buy is not copied (`liquidity_not_measured`,
-`market_cap_not_measured` in the journal). A fresh token with a huge supply can show a very large market cap on a
+`market_cap_not_measured` in the journal). Every threshold also drops part of the wallet's trades: liquidity and
+market cap floors its buys of small and fresh tokens (for many wallets most of the result), a low
+`maxPriceAbovePercent` the buys after which the price ran at once. A fresh token with a huge supply can show a very large market cap on a
 tiny pool, and the figure is not wrong (measured 30.11 on Base Newest: 10 of 14 tokens had a cap of 1M USD or more
 with liquidity under 50 000 USD; one showed 760M USD on 2 824 USD of liquidity). So set size steps by market cap
 together with a liquidity floor, and when the person asks for steps without one, tell them so.
@@ -3401,7 +3405,7 @@ One row per wallet trade and rule. The rules of every key of the person are in i
 | `sizeUsd` | buy: USD the copy was sized at; with `sizeByMarketCap`, by the step `tokenMarketCapUsd` fell in; also on a `max_daily_usd` skip: the size that would have passed the rule's day | absent = the decision came before any size |
 | `ruleMinWalletUsd`, `ruleMaxPriceAbovePercent` | a buy: the rule's `minWalletUsd` (USD, decimal string) and `maxPriceAbovePercent` (percent points) when this buy was decided. Judge a skip or a refusal by them, never by today's rule | absent on sells and on rows written before 02.12.2026 |
 | `referencePriceUsd`, `referencePriceAt` | a buy refused `price_above_limit`: our price, USD per token, and when it was measured; above `walletPriceUsd` × (1 + `ruleMaxPriceAbovePercent` / 100) | absent on other rows and on rows written before 02.12.2026 |
-| `tokenLiquidityUsd`, `tokenMarketCapUsd` | a buy of a rule with token filters or sizes by market cap: the liquidity and market cap the Terminal's token page showed then, USD | absent = the rule reads neither, the trade was refused before the read, or the figure was not measured |
+| `tokenLiquidityUsd`, `tokenMarketCapUsd` | a buy of a rule with token filters or sizes by market cap: the liquidity and market cap the Terminal's token page showed then, USD; liquidity on rows before server 0.5.37 was rolled out (6 December 2026 or soon after) is a figure counted another way, 1.7 to 26 times larger on most tokens | absent = the rule reads neither, the trade was refused before the read, or the figure was not measured |
 | `orderId` | the server's order: the copy's buy, or the sale that closed it; on a sell skipped `position_gone`, our sale that found nothing to sell; read it with `get_trade_status` | absent = no order was placed |
 | `boughtAmount` | a filled copy: tokens its buy received, read from the buy's fill | absent until the buy has filled |
 | `copyAmount`, `spentUsd`, `ourPriceUsd` | a filled copy: tokens left of it now (on a closed copy, what it held when it closed), USD spent, USD per token bought (spent divided by tokens bought, fees inside). `copyAmount` goes down by the person's own sales of the token after the copy's buy, and to what the wallet really held when a sale found less and could not sell it. When it is below `boughtAmount`, show the copy as "bought X, left Z: Y less than bought (sold by hand, or not found in the wallet)" (Y = `boughtAmount` − `copyAmount`; a token that takes a fee on transfers, or a sale outside the Terminal, also leaves less), never `copyAmount` as what was bought | absent until the buy has filled |
@@ -3419,8 +3423,8 @@ One row per wallet trade and rule. The rules of every key of the person are in i
 `decision` on a buy: `copied` = the server placed the buy; `skipped` = a rule said no (`trade_too_old`,
 `no_usd_amount`, `chain_not_allowed`, `below_min_wallet_usd`, `already_open`, `max_open_copies`, `max_daily_usd`,
 `wallet_already_sold`, `size_too_small`, `below_min_liquidity`, `below_min_market_cap`, and
-`liquidity_not_measured` or `market_cap_not_measured` = the rule needs that figure and the Terminal's live figure was
-missing when the wallet bought);
+`liquidity_not_measured` or `market_cap_not_measured` = the rule needs that figure and the Terminal had none for the
+token when the wallet bought);
 `refused` = the Terminal refused it, `reason` is the same code `buy_token`
 answers with (`price_above_limit`, `limit_per_trade`, `limit_daily`, `insufficient_balance`, `insufficient_native_reserve` = at that
 moment less SOL than the reserve plus the buy's network fee (read `get_my_balances` before asking for a top-up: it may
@@ -3571,6 +3575,15 @@ Limits are per account, shared by every agent the person connected; see [Limits,
 
 ## Changelog
 
+- 2026-12-06: one liquidity (server 0.5.37): `liquidityUsd` of `get_token_info` is the money on the other side of the
+  token's pools (usually SOL, BNB, ETH or stablecoins, sometimes BTC, a tokenized stock or a large token), the number
+  the Terminal's token page and Markets show; `get_markets`, `filter_tokens`, `search_tokens` and
+  `get_token_liquidity_lock` carry the same number (`get_token_context` reads the market list row first, the safety
+  report has a fallback source). `set_copy_rule`'s `minLiquidityUsd` is compared with this number from now on (it was
+  a figure 1.7 to 26 times larger on most tokens); the journal's `tokenLiquidityUsd` holds it. `get_token_onchain`
+  `market` gains `liquidityUsd`; `pools` and `topPoolSharePercent` come only when the pools against the chain's coin
+  or a stablecoin add up to within 20 % of it (then share x liquidity is the largest pool), else they are in
+  `unchecked`.
 - 2026-12-06: `get_wallet_trading_profile`: how a wallet trades in one call (hold times, the token's age and market cap at
   the buy, buys and sales in parts, losses kept open, sizes, the 3 best tokens' share of the profit, trades a day and the
   hours of the day, the price after its latest buys, sales of tokens it never bought), 5 units; skill `wallet-deep-research`

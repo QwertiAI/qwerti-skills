@@ -260,6 +260,12 @@ nothing else; for other clients copy the `skills/` folder into your client's ski
 | `ladder-buy` | Buy the dip without guessing the bottom: several limit buys at levels below the market inside one budget, each with its own stop. By price, not by time |
 | `take-profit-ladder` | Lock in profit on the way up: sell in parts as the price rises, each part with its own take profit and stop |
 
+**Copying with limits.** A copy rule can be narrowed with thresholds and guards: the smallest wallet trade worth
+copying, how far the price may have run, a liquidity or market cap floor, a daily cap. Each one keeps out trades you
+do not want, and each one also means some of the wallet's trades are not copied, most often its buys of small and
+just-launched tokens, which for many wallets are where the gains come from. Your agent tells you both sides when you
+set one.
+
 **Working on its own.** `trading-rules` writes your rules to a `qwerti-agent/` folder in the agent's working folder
 (`rules.md`, `journal.md`); a client without files keeps them only for the conversation. The agent
 asks before each trade until you write the rules and tell it to work on its own. The server itself holds only Max per

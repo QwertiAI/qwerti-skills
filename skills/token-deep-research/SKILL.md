@@ -72,7 +72,10 @@ measured" and, if it matters, why (`unchecked` reason: `not_covered`, `source_er
   counts beside it. Say it in plain words ("labelled a serial deployer"), never as the code in capitals. `tokensCreated`, `tokensMigrated`, `tokensRugged` over the developer's history (no rug count when the second source does not know the developer's tokens). `trades24h`: the
   developer's buys and sells of this token in 24 hours (a measured 0 is real). `pastTokens`: of the developer's other tokens, newest first whatever their date (`checked`, up to
   50), how many are `alive` (liquidity above 1 000 USD and traded today) and the `typicalPeakMarketCapUsd` they reached.
-- `market`: `pools` (5 = five or more), `topPoolSharePercent`, `liquidityToMarketCapPercent`. `organic.volume24hPercent`
+- `market`: `liquidityUsd` (the same number as `get_token_info`), `pools` (the token's pools against the chain's coin or
+  a stablecoin), `topPoolSharePercent` (the largest of them as a share of `liquidityUsd`: share times liquidity is that
+  pool). Both come only when those pools add up to the liquidity; when they do not (pools against BTC or a tokenized
+  stock count too), both are in `unchecked`: say the largest pool is not known, never guess it. `liquidityToMarketCapPercent`. `organic.volume24hPercent`
   (Solana only): the organic share of the day's volume.
 - `identity`: the name Qwerti's wallet directory gives a wallet; absent = nobody named, never "anonymous".
 
@@ -81,7 +84,11 @@ measured" and, if it matters, why (`unchecked` reason: `not_covered`, `source_er
 - The rows are the largest holders, biggest first. `supplyPercent` is percent points of supply; `avgBuyPrice` is USD
   per token the holder paid on average; `unrealizedPnlUsd` and `realizedPnlUsd` are signed USD. Absent = not computed,
   never a zero.
-- Say what the biggest holder's share is worth at the current price and set it against the liquidity. Set
+- `addressKind` says what a row's address is: `wallet` (a key signs for it), `pool` (a DEX pool or a launchpad curve,
+  `poolDex` names it), `burn` (a dead address), `contract` (any other contract). Absent = not checked: never call
+  that row a wallet. The largest holder is the first `wallet` row; a pool, burned supply or a contract above it is a
+  separate fact ("6.4 % of supply sits in the PumpSwap pool"), never a holder.
+- Say what the biggest wallet's share is worth at the current price and set it against the liquidity. Set
   `avgBuyPrice` against the current price: a holder far above its entry holds profit it can take.
 - `topHoldersAvgBuyPrice` is a plain mean over the `topHoldersAvgBuyWallets` holders that carried a price, of the top
   `summaryRows`: quote it as "the top <summaryRows> holders", never as the rows you show.
