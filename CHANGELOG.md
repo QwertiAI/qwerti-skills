@@ -5,6 +5,15 @@ bot) to Qwerti Terminal over MCP. Newest first. Each line is written in the same
 
 ## 2026-12-06
 
+- **See how a wallet trades before you follow it.** A new tool, `get_wallet_trading_profile`, and a new skill,
+  `wallet-deep-research`, lay out how a wallet trades in one read: how long it holds its positions (and the median), how
+  old the token was and its market cap when the wallet bought, how often it builds and exits in parts, the open
+  positions it keeps below −50 %, its average buy and the token it bought the most of, how much of its profit the 3 best tokens carry,
+  trades a day over 7 and 30 days and in how many hours of the day it trades, the price 1 minute, 5 minutes and an hour
+  after its latest buys measured from the price it paid, and the tokens it sold without ever buying them. Every number
+  comes with the sample it was counted on; the agent names the trading style from the numbers, the tool gives no score
+  or label. 5 units for the tool, 21 for the skill's run (26 with the tokens the wallet created). Server 0.5.36,
+  plugin 0.4.15.
 - **Pools are no longer the largest holder.** Every row of `get_token_holders` now says what its address is, read from
   the chain when the list is asked for: `addressKind` `wallet` (a key signs for it), `pool` (a DEX pool or a
   launchpad's bonding curve, with `poolDex` such as PumpSwap, Pump.fun, Meteora DLMM, PancakeSwap v2, Uniswap v4,

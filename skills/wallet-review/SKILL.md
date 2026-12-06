@@ -15,6 +15,8 @@ Tool names below are the server's own; your client may add a prefix with the ser
 
 Not for the person's own wallets (those are `get_my_wallets`, `get_my_balances`, `morning-brief`).
 
+A full study of who the wallet is and how it trades (holds, entries, exits, sizes, hours, the price after its buys) is `wallet-deep-research`.
+
 ## Steps
 
 1. `get_wallet_identity` with `addresses: ["<address>"]`. Gives `name`, `handle`, `xHandle`, `verified`. Only wallets Qwerti knows as traders or KOLs have a name; any other wallet is simply absent. Say so plainly: no name does not mean nobody.

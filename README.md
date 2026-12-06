@@ -28,6 +28,9 @@ or run on your machine apart from your agent.
   last 5 minutes to 24 hours (from their own trades), their net inflow (bought minus sold) and whether they are up or
   down, what they hold, the wallet leaderboard, and a full profile of any wallet, the tokens it created and its trades
   over a window you pick included.
+- **Study how a wallet trades before you follow it**: how long it holds, how early in a token's life it buys, how it
+  exits, its sizes and hours, whether its profit comes from trading or from tokens it never bought, and what the price
+  did a minute and an hour after its buys. The tools give the numbers; your agent names the style.
 - **See your whole account in one answer**: wallets, balances, positions, orders, trade history, notifications, your
   watchlist and tracked wallets.
 - **Trade without opening the Terminal**: quotes, market buys and sells (a buy is paid in the chain's stablecoin and
@@ -244,6 +247,7 @@ nothing else; for other clients copy the `skills/` folder into your client's ski
 | `morning-brief` | Wake up knowing where you stand: what your positions did in 24 hours, which alerts and orders fired while you were away, and what is still open |
 | `alpha-wallets` | Follow the money, not the noise: what the KOLs and Smart Money wallets Qwerti tracks (or only one group) bought net of sells in the time you name, whether they are up on it, and what they hold most |
 | `wallet-review` | Find out if a wallet is worth following: who is behind it, its PnL and win rate over 7 days, 30 days and a year, how it really trades and the tokens it created; track it on your word |
+| `wallet-deep-research` | Know who a wallet really is before you follow it: how long it holds, how early in a token's life it buys, whether its profit comes from trading or from tokens it never bought, and what the price did a minute and an hour after its buys |
 | `limit-and-alert` | Stop staring at the chart: a limit buy or sell waits at your level, and a price alert finds you in the Terminal and in Telegram |
 | `trending-tokens` | See what the market is chasing right now: the Terminal's Trending list with each token's trading over 5 minutes to 24 hours, plus the newest launches and tokenized stocks; a pick only when you ask |
 | `trade-presets` | Set how you trade once and stop retyping it: slippage, priority fee, tip and MEV protection from one of your 3 presets, tuned for a single trade or changed on your word |

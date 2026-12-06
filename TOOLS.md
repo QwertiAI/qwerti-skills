@@ -36,7 +36,7 @@ How to read a tool card:
     [`get_token_context`](#get_token_context), [`get_token_onchain`](#get_token_onchain)
   - Alpha wallets and other wallets: [`get_alpha_buys`](#get_alpha_buys), [`get_alpha_holdings`](#get_alpha_holdings),
     [`get_wallet_leaderboard`](#get_wallet_leaderboard), [`get_wallet_profile`](#get_wallet_profile),
-    [`get_wallet_identity`](#get_wallet_identity), [`get_wallet_token_activity`](#get_wallet_token_activity)
+    [`get_wallet_trading_profile`](#get_wallet_trading_profile), [`get_wallet_identity`](#get_wallet_identity), [`get_wallet_token_activity`](#get_wallet_token_activity)
   - The person's account: [`get_my_wallets`](#get_my_wallets), [`get_my_balances`](#get_my_balances),
     [`get_positions`](#get_positions), [`list_orders`](#list_orders), [`get_trade_history`](#get_trade_history),
     [`get_tracked_wallets`](#get_tracked_wallets), [`get_watchlist`](#get_watchlist),
@@ -74,6 +74,7 @@ How to read a tool card:
 | What known traders (KOLs, Smart Money, or one group) hold now | `get_alpha_holdings` | `get_token_info` |
 | The best wallets of a chain | `get_wallet_leaderboard` | `get_wallet_profile` |
 | "Is this wallet any good, who is it" | `get_wallet_profile`, `get_wallet_identity` | `track_wallet` on request |
+| How a wallet trades: holds, entries, exits, sizes, hours, the price after its buys | `get_wallet_trading_profile` (5 units) | `get_wallet_profile` `activity` for the trades one by one |
 | What one wallet did in one token | `get_wallet_token_activity` | |
 | The person's wallets, balances, positions | `get_my_wallets`, `get_my_balances`, `get_positions` | `get_token_info` for prices |
 | The person's orders, alerts and trades | `list_orders`, `get_trade_history`, `get_notifications` | `get_trade_status` for one order |
@@ -1674,6 +1675,87 @@ without `chainId` the list pages across the four chains by offset, and a token c
 
 **Errors**: `invalid_argument` (a malformed address, a cursor this tool did not issue, a period outside the list),
 `request_failed`.
+
+### `get_wallet_trading_profile`
+
+**Use it when** the person wants to know how a wallet trades and what kind of trader it is: how long it holds, how
+early in a token's life it buys, how it builds and exits positions, its sizes, when in the day it trades, how many of
+its sales are of tokens it never bought, and how the price moved after its latest buys (the price path after its
+entries). Any public wallet: an EVM address is read on BNB Chain, Base and Robinhood Chain together, a Solana address
+on Solana. Measured shares and sums, each with the sample it was counted on; no score and no label. **Not for** PnL and
+win rate over a period (take `get_wallet_profile`, section `summary`), its holdings or trades one by one (`get_wallet_profile`
+`holdings`, `activity`), or who is behind it (`get_wallet_identity`). The skill `wallet-deep-research` runs them together.
+
+**Permission** `market:read`. **Cost** 5 units. A first read of a wallet takes up to about 3.6 s (probe of 06.12 on 34 wallets; profiles read at once share one pace, so three together take up to about 5 s); the answer is kept
+a minute.
+
+**Parameters**
+
+| Parameter | Type | Required | Default | Meaning |
+|---|---|---|---|---|
+| `address` | string, 20+ characters | yes | | EVM `0x…` or Solana base58 |
+
+**Call**
+
+```json
+{ "name": "get_wallet_trading_profile", "arguments": { "address": "4vw54BmAogeRV3vPKWyFet5yf8DTLcREzdSzx4rw9Ud9" } }
+```
+
+**Answer** (shortened: 1 of 10 follow entries, 1 of 3 worst positions; a live read through the server's code on 06.12)
+
+```json
+{
+  "address": "4vw54BmAogeRV3vPKWyFet5yf8DTLcREzdSzx4rw9Ud9",
+  "walletType": "svm",
+  "chainIds": [792703809],
+  "at": "2026-12-06T03:38:55.049Z",
+  "firstTransactionAt": "2024-10-26T18:18:19.000Z",
+  "pace": {"positions": 300, "untraded": 101, "exited": 195, "open": 4, "timed": 173, "medianHoldMinutes": 1.2, "holdShares": {"under5m": 89, "from5mTo1h": 10.4, "from1hTo24h": 0.6, "from1dTo7d": 0, "over7d": 0}, "since": "2026-12-04T16:22:48.000Z", "salesReadSince": "2026-12-04T18:23:04.000Z"},
+  "entry": {"builtInParts": {"positions": 199, "percent": 80.4}, "marketCap30d": {"buys": 11826, "byRange": {"under100k": 11637, "from100kTo1m": 180, "from1mTo10m": 8, "from10mTo100m": 0, "over100m": 1}, "busiest": "under100k"}, "tokenAgeAtEntry": {"tokens": 100, "unknown": 0, "shares": {"under1m": 78, "from1mTo10m": 15, "from10mTo1h": 0, "over1h": 7}, "since": "2026-12-04T18:23:04.000Z"}},
+  "exit": {"soldInParts": {"positions": 196, "percent": 23}, "openUnrealizedPnlUsd": 139.875, "deepLosers": {"positions": 0, "unrealizedPnlUsd": 0, "remainingUsd": 0}, "worst": [{"chainId": 792703809, "tokenAddress": "A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS", "symbol": "ZEC", "totalPnlUsd": -5762.31, "boughtUsd": 5983.85, "buys": 50}], "soldTokensByResult30d": {"over500": 2, "from0To500": 2037, "from0ToMinus50": 1089, "belowMinus50": 35}},
+  "size": {"mostBoughtToken": {"chainId": 792703809, "tokenAddress": "A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS", "symbol": "ZEC", "boughtUsd": 5983.85, "buys": 50, "totalPnlUsd": -5762.31}, "avgBuyUsd30d": 72.8129, "buys30d": 12074, "largestHolding": {"chainId": 792703809, "tokenAddress": "5vAQvcdQBcERkZehe48SgAh7hnfgwUtNH14LzsF5UCmq", "symbol": "CRPSPRO", "valueUsd": 657.121, "sharePercent": 1.4, "holdingsUsd": 46830.1}},
+  "result": {"top3Tokens30d": {"pnlUsd": 5618.32, "sharePercent": 3.1}},
+  "rhythm": {"perDay30d": {"buys": 402.5, "sells": 163.7}, "perDay7d": {"buys": 452.9, "sells": 183.3}, "tokens30d": 2614, "hours7d": {"activeHoursOfDay": 18, "activeDays": 7, "trades": 4443}},
+  "follow": {"checked": 10, "measured": 10, "medians": {"after1mPercent": 20.2, "after5mPercent": -37.5, "after1hPercent": -71, "maxIn1hPercent": 76.2}, "entries": [{"chainId": 792703809, "tokenAddress": "9khGzcXkAigsPyZxwKDvyTj1tyw6d5jg79SaBbSipump", "symbol": "CHUCHU", "buyPriceUsd": 7.50614e-06, "after1mPercent": 41, "after5mPercent": -65, "after1hPercent": -78, "maxIn1hPercent": 66.9, "at": "2026-12-06T01:42:24.000Z"}]},
+  "received": {"positions": 0, "soldUsd": 0, "largest": []},
+  "failedChainIds": [],
+  "unchecked": []
+}
+```
+
+**Fields.** Shares are percent points 0–100 with one decimal, sums USD, times ISO (UTC). Each block says the sample it
+was counted on: the latest positions (`pace.positions`, newest activity first, back to `pace.since`), the last 7 or 30
+days (fields ending `7d` / `30d`, summed over the chains read) or the trades read (back to `since` of the block).
+
+| Field | Meaning | Empty |
+|---|---|---|
+| `firstTransactionAt` | the wallet's first transaction on any network the data source knows | absent = the source never saw the wallet (`not_covered`) |
+| `pace.positions`, `pace.since` | positions read (up to 300; one position = one token over its whole life), and the last activity of the oldest of them | |
+| `pace.untraded` | positions without a buy (tokens that came another way): left out of pace, entry, exit and size; the sold ones are counted in `received` | |
+| `pace.exited`, `pace.open` | sold out (a sale and nothing left, or dust: under 1 % of the tokens and under a tenth of the position's average buy left; Solana keeps dust until the account is closed) and still held | |
+| `pace.timed`, `pace.medianHoldMinutes`, `pace.holdShares` | exited positions with a hold time (the start of the holding to the last sale): on EVM chains only those with nothing left (the list stamps the last time the balance hit zero, the last sale then on 2 294 of 2 306 positions), on Solana only those whose last sale is among the trades read; the median in minutes; `under5m`, `from5mTo1h`, `from1hTo24h`, `from1dTo7d`, `over7d` as percent of the timed | all three absent when the sale times could not be read (`pace.timed` in `unchecked`); the median and shares absent with `timed: 0` (`not_applicable`) |
+| `pace.salesReadSince` | Solana only: a hold is timed when its last sale is among the trades read back to this time (the positions list stamps a Solana position when its account closes, often hours after the sale), so `timed` can be far below `exited` | |
+| `entry.marketCap30d` | buys of the last 30 days by the token's market cap at the buy: `byRange` (`under100k`, `from100kTo1m`, `from1mTo10m`, `from10mTo100m`, `over100m`), `buys` (their sum: the buys the source split by market cap, can be below `size.buys30d`), `busiest` (the range with the most; ties go to the smaller) | `busiest` absent = no buy |
+| `entry.tokenAgeAtEntry` | the token's age at the wallet's first buy of it among the trades read (newest 100 tokens; on EVM chains the buys read end an hour before the answer): `tokens` measured, `unknown` (no creation time), `shares` (`under1m`, `from1mTo10m`, `from10mTo1h`, `over1h`), `since`. Creation = `createdAt` of `get_token_info`: the source's first pool of the token, equal to the creation transaction on 13 of 13 tokens checked on chain (06.12) | |
+| `entry.builtInParts` | positions bought, and the percent of them bought in 2 or more buys | |
+| `exit.soldInParts` | positions with a sale, and the percent of them sold in 2 or more sales | |
+| `exit.soldTokensByResult30d` | tokens sold in the last 30 days by realized result on their cost: `over500`, `from0To500`, `from0ToMinus50`, `belowMinus50` (counts; a token only bought is in none) | |
+| `exit.openUnrealizedPnlUsd` | the open positions' unrealized pnl together, signed | absent = nothing open (`not_applicable`) |
+| `exit.deepLosers` | open positions below −50 % unrealized: `positions`, `unrealizedPnlUsd`, `remainingUsd` | |
+| `exit.worst[]` | the 3 lowest `totalPnlUsd` among the positions (realized and unrealized over the position's life), lowest first, with `boughtUsd` and `buys` (bought in the token over its whole life, every round together) | absent = no position with a result (`not_applicable`) |
+| `size.avgBuyUsd30d`, `size.buys30d` | USD bought / buys over the last 30 days, and the buys | `avgBuyUsd30d` absent with no buy |
+| `size.mostBoughtToken` | the token with the most USD bought over its whole life among the positions, every round together: `boughtUsd`, `buys`, `totalPnlUsd`. NOT the size of one position: a bot cycling one token reaches millions here with a wallet worth a few hundred thousand | absent = no bought position (`not_applicable`) |
+| `size.largestHolding` | now: the largest token held other than the chain coin and stablecoins, `valueUsd`, `sharePercent` of everything held, `holdingsUsd` (coins and stablecoins count in it; risk-flagged tokens are left out) | absent = nothing but cash held |
+| `result.top3Tokens30d` | the 3 best tokens' realized pnl together over 30 days (`pnlUsd`) and `sharePercent` = that as a percent of the realized pnl of every token sold on the chains read in those 30 days, counted on this tool's own source (above 100 = the other tokens lost in sum). Quote the realized PnL itself from `get_wallet_profile` | `sharePercent` absent when the realized pnl is 0 or below |
+| `rhythm.perDay7d`, `rhythm.perDay30d` | buys and sells a day | |
+| `rhythm.tokens30d` | distinct tokens traded in 30 days, every network | |
+| `rhythm.hours7d` | the last 7 days, every network: `activeHoursOfDay` (hours of the day, UTC, with a trade, of 24), `activeDays` (of 7), `trades` | absent = the source never saw the wallet |
+| `follow` | the latest first buys of different tokens with a full hour behind them: `checked` (up to 10), `measured` (with minute candles), `medians`, `entries[]` with `at`, `buyPriceUsd` (what the wallet paid), `after1mPercent`, `after5mPercent`, `after1hPercent` (the last price of the minute that holds buy + 1 min, + 5 min, + 1 h) and `maxIn1hPercent` (the highest price from the minute after the buy to + 1 h), each a change from the wallet's own buy price | a field absent = no candle there; an entry without candles is left out and named in `unchecked` (`follow.entries`) |
+| `received` | positions sold without a single buy: `positions`, `soldUsd`, `largest` (3). The tokens came another way (an own launch, another wallet, an airdrop): their sales are not trading profit | |
+| `failedChainIds` | chains with at least one failed read: the block whose read failed counts without them | `[]` = all read |
+| `unchecked[]` | `{ path, reason }` for every block or field not measured: `not_covered` (outside the data source's coverage), `source_error`, `timeout`, `not_applicable` (nothing to count) | `[]` = all measured |
+
+**Errors**: `invalid_argument` (a malformed address), `request_failed`.
 
 ### `get_wallet_identity`
 
@@ -3489,6 +3571,10 @@ Limits are per account, shared by every agent the person connected; see [Limits,
 
 ## Changelog
 
+- 2026-12-06: `get_wallet_trading_profile`: how a wallet trades in one call (hold times, the token's age and market cap at
+  the buy, buys and sales in parts, losses kept open, sizes, the 3 best tokens' share of the profit, trades a day and the
+  hours of the day, the price after its latest buys, sales of tokens it never bought), 5 units; skill `wallet-deep-research`
+  (server 0.5.36).
 - 2026-12-06: `get_token_holders` rows carry `addressKind` (`wallet`, `pool`, `burn`, `contract`; absent = not
   checked) and `poolDex` for a named pool; the largest holder is the first `wallet` row (server 0.5.35).
 - 2026-12-06: `get_token_onchain` (server 0.5.34): the on-chain picture of one token for 5 units, measured facts with no
