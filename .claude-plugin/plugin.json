@@ -1,7 +1,7 @@
 {
   "name": "qwerti-terminal",
-  "version": "0.1.0",
-  "description": "Qwerti Terminal skills for Claude Code: check a token, buy with take-profit and stop-loss, morning brief, smart money, wallets, orders and alerts. Add the Qwerti server first (see the README).",
+  "version": "0.4.13",
+  "description": "Qwerti Terminal skills for Claude Code: check a token, research a token in depth, trending tokens, buy with take profit and stop loss, morning brief, what the Alpha wallets (KOLs and Smart Money) buy and hold, wallet analysis, orders and alerts, trading rules, copy trading, ladders, chart reading and the stop button. Add the Qwerti server first (see the README).",
   "author": { "name": "Qwerti" },
   "homepage": "https://app.qwerti.ai/mcp",
   "keywords": ["crypto", "trading", "mcp", "solana", "base", "bnb"]

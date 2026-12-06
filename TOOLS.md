@@ -32,22 +32,23 @@ How to read a tool card:
   - One token in depth: [`get_token_safety_report`](#get_token_safety_report),
     [`get_token_candles`](#get_token_candles), [`get_token_holders`](#get_token_holders),
     [`get_token_top_traders`](#get_token_top_traders), [`get_token_trades`](#get_token_trades),
-    [`get_token_liquidity_lock`](#get_token_liquidity_lock), [`get_token_kol_trades`](#get_token_kol_trades),
-    [`get_token_context`](#get_token_context)
-  - Smart money and other wallets: [`get_kol_holdings`](#get_kol_holdings),
-    [`get_smart_money_signals`](#get_smart_money_signals), [`get_wallet_leaderboard`](#get_wallet_leaderboard),
-    [`get_wallet_profile`](#get_wallet_profile), [`get_wallet_identity`](#get_wallet_identity),
-    [`get_wallet_token_activity`](#get_wallet_token_activity)
-  - The person's account: [`get_my_wallets`](#get_my_wallets), [`get_wallet_balances`](#get_wallet_balances),
+    [`get_token_liquidity_lock`](#get_token_liquidity_lock), [`get_token_alpha_trades`](#get_token_alpha_trades),
+    [`get_token_context`](#get_token_context), [`get_token_onchain`](#get_token_onchain)
+  - Alpha wallets and other wallets: [`get_alpha_buys`](#get_alpha_buys), [`get_alpha_holdings`](#get_alpha_holdings),
+    [`get_wallet_leaderboard`](#get_wallet_leaderboard), [`get_wallet_profile`](#get_wallet_profile),
+    [`get_wallet_identity`](#get_wallet_identity), [`get_wallet_token_activity`](#get_wallet_token_activity)
+  - The person's account: [`get_my_wallets`](#get_my_wallets), [`get_my_balances`](#get_my_balances),
     [`get_positions`](#get_positions), [`list_orders`](#list_orders), [`get_trade_history`](#get_trade_history),
     [`get_tracked_wallets`](#get_tracked_wallets), [`get_watchlist`](#get_watchlist),
     [`get_notifications`](#get_notifications)
   - Editing the person's lists: [`track_wallet`](#track_wallet), [`untrack_wallet`](#untrack_wallet),
     [`update_watchlist`](#update_watchlist)
   - Price before a trade: [`get_quote`](#get_quote)
-  - Trading: [`get_trade_presets`](#get_trade_presets), [`buy_token`](#buy_token), [`sell_token`](#sell_token), [`get_trade_status`](#get_trade_status),
+  - Trading: [`get_trade_presets`](#get_trade_presets), [`update_trade_preset`](#update_trade_preset), [`buy_token`](#buy_token), [`sell_token`](#sell_token), [`get_trade_status`](#get_trade_status),
     [`create_limit_order`](#create_limit_order), [`set_take_profit_stop_loss`](#set_take_profit_stop_loss),
-    [`update_order`](#update_order), [`cancel_order`](#cancel_order)
+    [`update_order`](#update_order), [`cancel_order`](#cancel_order), [`cancel_orders`](#cancel_orders)
+  - Copy Trading: [`set_copy_rule`](#set_copy_rule), [`list_copy_rules`](#list_copy_rules),
+    [`update_copy_rule`](#update_copy_rule), [`close_copy`](#close_copy), [`get_copy_trades`](#get_copy_trades)
   - Price alerts: [`create_price_alert`](#create_price_alert), [`delete_price_alert`](#delete_price_alert)
   - Limits: [`get_usage`](#get_usage)
 - [Changelog](#changelog)
@@ -60,30 +61,35 @@ How to read a tool card:
 | What is moving, new launches, large caps, tokenized stocks | `get_markets` | `get_token_info` on the ids |
 | Tokens by numbers (age, liquidity, holders, volume, launchpad) | `filter_tokens` | `get_token_info` on the ids |
 | Compare many tokens, check a watchlist or a portfolio | `get_token_info` (up to 100 ids, 1 unit) | `get_token_safety_report` on the shortlist |
-| "Is this token safe?" before a trade | `get_token_safety_report` (one token, 5 units) | holders, lock, KOL trades |
-| A price chart | `get_token_candles` | |
+| "Is this token safe?" before a trade | `get_token_safety_report` (one token, 5 units) | holders, lock, Alpha trades |
+| A price chart, or a short and a long timeframe at once | `get_token_candles` (up to 3 sets in one call) | |
 | Who holds it, how concentrated | `get_token_holders` | `get_wallet_profile` on a holder |
 | Who made money on it this week | `get_token_top_traders` | |
 | The latest trades | `get_token_trades` | |
 | Can the liquidity be pulled | `get_token_liquidity_lock` | |
-| Did known traders trade it | `get_token_kol_trades` | `get_wallet_identity` |
-| How it changed in the last hours (flow, holders, mentions) | `get_token_context` | |
-| What known traders hold now | `get_kol_holdings` | `get_token_info` |
-| What smart money is buying now | `get_smart_money_signals` | `get_token_info`, `get_wallet_profile` |
+| Did the known traders Qwerti tracks (KOLs, Smart Money) trade it | `get_token_alpha_trades` | `get_wallet_identity` |
+| How it changed in the last hours (flow, holders, Alpha trades) | `get_token_context` | |
+| Who buys and sells it and for how much, large trades, holder groups, the launch groups, the developer's record | `get_token_onchain` (one token, 5 units) | `get_wallet_profile` on a wallet it names |
+| What known traders (KOLs, Smart Money, or one group) bought in the last 5 minutes to 24 hours | `get_alpha_buys` | `get_token_info` |
+| What known traders (KOLs, Smart Money, or one group) hold now | `get_alpha_holdings` | `get_token_info` |
 | The best wallets of a chain | `get_wallet_leaderboard` | `get_wallet_profile` |
 | "Is this wallet any good, who is it" | `get_wallet_profile`, `get_wallet_identity` | `track_wallet` on request |
 | What one wallet did in one token | `get_wallet_token_activity` | |
-| The person's wallets, balances, positions | `get_my_wallets`, `get_wallet_balances`, `get_positions` | `get_token_info` for prices |
+| The person's wallets, balances, positions | `get_my_wallets`, `get_my_balances`, `get_positions` | `get_token_info` for prices |
 | The person's orders, alerts and trades | `list_orders`, `get_trade_history`, `get_notifications` | `get_trade_status` for one order |
 | The person's Tracker and watchlist | `get_tracked_wallets`, `get_watchlist` | `track_wallet`, `update_watchlist` to edit |
 | "How much would I get for 50 USDC" | `get_quote` | `buy_token` |
-| "Trade with my preset", the person's slippage, priority fee and tip | `get_trade_presets` | `preset` on the trading tools |
+| "Trade with my preset", the person's slippage, priority fee and tip | `get_trade_presets` | `preset` on the trading tools; `update_trade_preset` to change one |
 | Buy or sell now | `buy_token`, `sell_token` | `get_trade_status` while `next` is `poll` |
 | Buy or sell at a price later | `create_limit_order` | `list_orders` |
 | Protect a position already held | `set_take_profit_stop_loss` | |
 | Move or cancel an order | `update_order`, `cancel_order` | |
+| Cancel everything this agent placed, or one token's | `cancel_orders` | `list_orders` to check |
+| "Copy this wallet": the server buys what it buys and sells when it sells, by itself | `set_copy_rule` | `get_copy_trades` for what was copied and skipped; `update_copy_rule` to stop |
+| What is being copied, and how each rule did in 24 hours | `list_copy_rules` | `get_copy_trades` |
+| "Close this copy now" | `close_copy` (never `sell_token`: it leaves the copy's stop alive) | `get_copy_trades` |
 | "Tell me when it hits $X" | `create_price_alert` | `get_notifications` with `group: "alerts"` |
-| How many calls are left | `get_usage` (free) | |
+| How many calls are left; this agent's buy limits, what is left of today's, Auto trading, Stop agent | `get_usage` (free) | |
 
 ## Calling a tool
 
@@ -110,6 +116,9 @@ In the cards below a call is shown as its `name` and `arguments` only. The answe
   ("Tool … not found"). It costs nothing.
 - `tools/list` returns every tool to every connection; a tool the connection has no permission for answers
   `insufficient_scope` when called.
+- Clients read `tools/list` and the server instructions once, when a session starts. After a server update (see the
+  [Changelog](#changelog); `get_usage` names the server version) start a new session of the agent: an older session
+  does not know the new parameters, fields and verdicts.
 
 ## Strict parameters
 
@@ -179,18 +188,17 @@ in the per-minute limit. Fix the argument the message names; never send the same
 | Market cap | `marketCapUsd` in lists and `circulatingMarketCapUsd` in `get_token_info` are the CIRCULATING cap, the one the Terminal shows; `fdvUsd` is price x supply on that one chain | |
 
 - **Strings and numbers.** Trade and account amounts (and the balances of `get_wallet_profile` holdings) are decimal strings (`"25"`, `"0.0000213"`) so that no digit is
-  lost; market figures are JSON numbers. A parameter typed "string or number" (`amount`) accepts both; a parameter typed
+  lost; market figures are JSON numbers, except `search_tokens`' `priceUsd`, a decimal string written out in full. A parameter typed "string or number" (`amount`) accepts both; a parameter typed
   "string" (`triggerPriceUsd`, `priceUsd` of a level) needs a decimal string. Never send base units (wei, lamports).
-- **Direction.** Each field says what "larger" means. Two scores run opposite ways: Qwerti's safety score
-  (`get_token_safety_report`) is higher = SAFER; `risk.score` in `get_token_info` is higher = MORE risky. Never compare,
-  add or average them.
+- **Direction.** Each field says what "larger" means. Qwerti's safety score (`get_token_safety_report`) is higher =
+  SAFER; it is the one risk rating this server gives.
 - **Overlapping figures.** Time windows (`stats1h`, `stats4h`, …) overlap, and holder groups (snipers, insiders,
   bundlers, dev) overlap: never add them up.
 
 ## Time
 
 Every time in an answer is an ISO 8601 string in UTC, for example `"2026-11-19T06:14:52.000Z"`; a time parameter
-(`expiryAt`) takes the same form. Durations are numbers whose name carries the unit: `heldMs` (milliseconds),
+(`expiryAt`, `before`, `from`, `since`) takes the same form; candle rows give it to the second, without `.000`. Durations are numbers whose name carries the unit: `heldMs` (milliseconds),
 `ageHours`, `walletAgeAvgDays`, `retryAfterSec`; the parameters `hours`, `ageMinSeconds` and `ageMaxSeconds` take hours
 and seconds.
 
@@ -214,6 +222,8 @@ so, `cursor`.
 - The next page starts right after the last row you got, whatever `limit` you used.
 - A cursor the tool never issued is refused with `invalid_argument`.
 - Rankings change between calls: a row near the page edge may move by a place or two.
+- Two tools page by time instead: `get_token_candles` goes back with `before` (a set's `nextBefore`),
+  `get_notifications` returns only what is new with `since` (the `createdAt` of the newest item you read).
 
 ## Permissions
 
@@ -222,12 +232,12 @@ trading permissions; without it they are absent.
 
 | Permission | Tools |
 |---|---|
-| `market:read` | `search_tokens`, `get_markets`, `filter_tokens`, `get_token_info`, `get_token_safety_report`, `get_token_candles`, `get_token_holders`, `get_token_top_traders`, `get_token_trades`, `get_token_liquidity_lock`, `get_token_kol_trades`, `get_token_context`, `get_kol_holdings`, `get_smart_money_signals`, `get_wallet_leaderboard`, `get_wallet_profile`, `get_wallet_identity`, `get_wallet_token_activity` |
-| `wallet:read` | `get_my_wallets`, `get_wallet_balances`, `get_positions`, `list_orders`, `get_trade_history`, `get_tracked_wallets`, `get_watchlist`, `get_notifications`, `get_trade_presets` |
+| `market:read` | `search_tokens`, `get_markets`, `filter_tokens`, `get_token_info`, `get_token_safety_report`, `get_token_candles`, `get_token_holders`, `get_token_top_traders`, `get_token_trades`, `get_token_liquidity_lock`, `get_token_alpha_trades`, `get_token_context`, `get_alpha_buys`, `get_alpha_holdings`, `get_wallet_leaderboard`, `get_wallet_profile`, `get_wallet_identity`, `get_wallet_token_activity` |
+| `wallet:read` | `get_my_wallets`, `get_my_balances`, `get_positions`, `list_orders`, `get_trade_history`, `get_tracked_wallets`, `get_watchlist`, `get_notifications`, `get_trade_presets`, `list_copy_rules`, `get_copy_trades` |
 | `quote:read` | `get_quote` |
 | `account:write` (moves no money) | `track_wallet`, `untrack_wallet`, `update_watchlist`, `create_price_alert`, `delete_price_alert` |
-| `trade:execute` (Auto trading) | `buy_token`, `sell_token` |
-| `orders:manage` (Auto trading) | `get_trade_status`, `create_limit_order`, `set_take_profit_stop_loss`, `update_order`, `cancel_order` |
+| `trade:execute` (Auto trading) | `buy_token`, `sell_token`, `update_trade_preset`, `set_copy_rule`, `update_copy_rule`, `close_copy` |
+| `orders:manage` (Auto trading) | `get_trade_status`, `create_limit_order`, `set_take_profit_stop_loss`, `update_order`, `cancel_order`, `cancel_orders` |
 | none | `get_usage` |
 
 Trading tools buy and sell from the person's terminal wallet within the two buy ceilings they set (Max per trade, Max
@@ -242,10 +252,11 @@ nothing.
 |---|---|---|---|
 | `burst` | 60 calls per minute | 300 | tool calls |
 | `daily` | 2,000 units per 24 hours | 10,000 | units: each call spends its tool's weight |
-| `orderChanges` | 30 per minute | 30 | creating, changing, cancelling orders and price alerts |
+| `orderChanges` | 30 per minute | 30 | creating, changing, cancelling orders and price alerts; one `cancel_orders` call is one change |
 
 Weights: `get_token_safety_report` and `get_wallet_profile` 5; `get_token_holders`, `get_token_context` and
-`get_wallet_token_activity` 2; `get_tracked_wallets` with `section: "trades"` 1 per 5 live wallets (at least 1); every
+`get_wallet_token_activity` 2; `get_tracked_wallets` with `section: "trades"` 1 per 5 live wallets (at least 1);
+`get_token_candles` 1 per set (each set also a call of the per-minute limit); every
 trading tool and `get_usage` 0 (they count in neither the burst nor the daily norm); everything else 1. Windows open
 with the first counted call: the daily norm resets 24 hours after it, not at midnight.
 
@@ -284,7 +295,7 @@ whether repeating can help. Codes shared by many tools:
 | `list_full` | the Tracker (100 wallets) or the watchlist (100 tokens) is full | the person removes one first |
 | `warming_up` | a snapshot is being built for the first time | wait the time the message names, call once more |
 | `unavailable` | a Terminal feature is switched off right now | try later; do not loop |
-| `request_failed`, `search_failed`, `markets_failed`, `signals_failed`, `token_info_failed`, `quote_failed`, `report_failed`, `kol_holdings_failed` | a passing failure of the Terminal or its data | try again in a minute, at most once or twice; on a trading tool retry with the SAME `idempotencyKey` |
+| `request_failed`, `search_failed`, `markets_failed`, `signals_failed`, `token_info_failed`, `quote_failed`, `report_failed`, `alpha_buys_failed`, `alpha_holdings_failed` | a passing failure of the Terminal or its data | try again in a minute, at most once or twice; on a trading tool retry with the SAME `idempotencyKey` |
 
 Trading refusals (the order was not placed) and order outcomes (`failCode` of a finished order) are listed in
 [Life of a trade or order](#life-of-a-trade-or-order). Transport answers that are not tool results: HTTP 401 (no key,
@@ -293,7 +304,7 @@ HTTP 429 (above), JSON-RPC `-32602` (unknown tool).
 
 ## Life of a trade or order
 
-Every trading tool answers with `orders`: the order it placed or read first, then its take-profit / stop-loss legs or
+Every trading tool but `cancel_orders` answers with `orders`: the order it placed or read first, then its take profit / stop loss legs or
 its paired order. Each order has the same shape (fields in the [`get_trade_status`](#get_trade_status) card). Three
 fields tell where it stands:
 
@@ -309,10 +320,10 @@ an order is judged by `status` and `done`.
 | `status` | Means | `done` | Usual `next` |
 |---|---|---|---|
 | `active` | a limit order, take profit, stop loss or alert waiting for its price | false | `wait` |
-| `waiting_parent` | a take-profit / stop-loss leg of a buy, waiting for that buy to fill | false | `wait` |
+| `waiting_parent` | a take profit / stop loss leg of a buy, waiting for that buy to fill | false | `wait` |
 | `triggered` | its price was reached (a market order is born here): queued or about to send; `attempts` above 0 = an earlier try failed and it is trying again | false | `poll` |
 | `executing` | a transaction is being sent or confirmed | false | `poll` |
-| `cancel_pending` | one leg of a take-profit / stop-loss pair, parked while the other leg executes; it ends `cancelled` if the other one goes through, or returns to `active` if the other one fails before sending | false | `wait` |
+| `cancel_pending` | one leg of a take profit / stop loss pair, parked while the other leg executes; it ends `cancelled` if the other one goes through, or returns to `active` if the other one fails before sending | false | `wait` |
 | `filled` | traded. Also shown as soon as the chain confirmed the fill, a moment before the order's own record says so | true | `final` |
 | `failed` | not traded; `failCode` and `failText` say why | true | `final` |
 | `failed` with `failCode: outcome_unknown` | sent, but the result was not confirmed; it may still complete | **false** | `check_positions` |
@@ -364,17 +375,19 @@ A failed transaction's `failReason`: `slippage-exceeded`, `out-of-gas`, `insuffi
 | `trading_mode_off` | Trading mode is off for the wallet of that chain (no delegated embedded wallet) | the person turns it on in Terminal Settings |
 | `unsupported_chain` | not one of the four chains | |
 | `unsupported_pay_token` | `payToken` / `receiveToken` is not a stablecoin of that chain (the message lists them) | omit it, or name a listed one |
-| `invalid_argument` | a malformed amount, level, percent, expiry, slippage or key; an address that does not fit the chain; take profit not above or stop loss not below the price; an `idempotencyKey` already used for a different trade; an alert id given to `cancel_order` or an order id to `delete_price_alert`; a `preset` outside 1-3, a `priorityFeeSol` or `bribeSol` outside its range or with more than 9 decimals | fix what the message names |
+| `invalid_argument` | a malformed amount, level, percent, expiry, slippage or key; an address that does not fit the chain; take profit not above or stop loss not below the price; a `takeProfit` or `stopLoss` with both `priceUsd` and `percent`, or neither; an `idempotencyKey` already used for a different trade; an alert id given to `cancel_order` or an order id to `delete_price_alert`; a `preset` outside 1-3, a `priorityFeeSol` or `bribeSol` outside its range or with more than 9 decimals | fix what the message names |
 | `limit_per_trade` | the buy is above Max per trade for this key (or above the Terminal's own cap of $10,000 for one automatic buy) | buy less, or the person raises the ceiling; never split a buy to get around it unless the person asks |
 | `limit_daily` | the key's buys in the rolling 24 hours would pass Max per day; `remainingDailyUsd` says what is left | report it; it frees up as the 24 hours roll |
 | `insufficient_balance` | the wallet holds less of the stablecoin than the buy, or less of the token than an exact sell `amount` (the message gives both numbers) | the person tops up, or trade less |
+| `insufficient_native_reserve` | `buy_token` on Solana only: after its priority fee and tip the buy would leave less than 0.01 SOL, the reserve a later sell and stop loss need; the message gives what is held and what is needed, for example "Not enough SOL to keep this position closable: 0.0041 SOL on the wallet, 0.0112 SOL needed for this buy and the reserve of 0.01 SOL. Top up SOL on Solana." A buy of SOL itself is never held back; sells, take profits, stop losses and cancels never check it | the person tops up SOL by the difference |
 | `no_position` | the wallet holds none of the token to sell | |
+| `native_coin_sell` | a sell of the chain's native coin (SOL, BNB, ETH), by market, limit order, take profit or stop loss, or take profit / stop loss on a buy of one, or `update_order` on an order that sells one: the native coin pays the wallet's network fees, so an agent never sells it | buy it without take profit and stop loss; do not retry a sell; `cancel_order` still works on such an order |
 | `balance_unavailable` | the balance could not be read, so a percent sale cannot be sized; it is not a zero balance | try again in a minute |
-| `token_not_found` | no live price for the token on that chain right now | check the token with `search_tokens`; try again in a minute |
-| `trigger_already_met` | the price is already past the level | use `buy_token` / `sell_token` now, or another level |
+| `token_not_found` | the token has no price on that chain in Qwerti's market data: a wrong address (a wallet, another chain's token) never gets one | check the token with `get_token_info` or `search_tokens`; do not repeat the same call unless that shows it with a price |
+| `trigger_already_met` | the price is already past the level; with a `triggerDirection` on `create_limit_order`, our price already reached the level on that side, and the message, `referencePriceUsd` and `referencePriceAt` give our price and the time of the call (the price can be up to 10 seconds older) | use `buy_token` / `sell_token` now, or another level |
 | `order_limit_reached` | the account has 200 active orders, or 100 active price alerts | cancel or delete one first |
 | `order_not_found` | no order or alert with that id on this account | read ids with `list_orders` |
-| `order_not_editable` | the order already left `active` (executing, filled, cancelled, expired) | read it with `get_trade_status` |
+| `order_not_editable` | the order already left `active` (executing, filled, cancelled, expired), or `update_order` on a take profit / stop loss still waiting for its buy (`waiting_parent`) | read it with `get_trade_status`; a waiting leg changes after the buy fills, or cancel the buy and place it again with new levels |
 | `person_order` | a buy order or price alert the person placed: an agent may cancel it but not change it | ask the person, or cancel it |
 | `not_started` | the market order could not be handed to the engine; nothing was traded | place it again with a new `idempotencyKey` if still wanted |
 | `account_not_found` | no Qwerti Terminal account behind the connection | the person signs in to the Terminal once |
@@ -384,26 +397,29 @@ A failed transaction's `failReason`: `slippage-exceeded`, `out-of-gas`, `insuffi
 
 | `failCode` | Means |
 |---|---|
-| `price_moved` | before signing, the route's price was further from the price measured at placing than the slippage allows (after up to 3 tries), or the order's price protection tripped; nothing was traded |
+| `price_moved` | before signing, the route's price was further from the price measured at placing than the slippage allows (after up to 3 tries), or the order's price protection tripped; nothing was traded. Copy Trading's sales of a copy are not checked this way: they go at the market, as a stop loss does |
 | `token_high_risk` | the Terminal blocked the buy: the token failed its safety check right before buying |
 | `sell_blocked` | the token cannot be sold right now (honeypot or extreme sell tax) |
-| `route_refused` | the signing policy refused every route tried; nothing was traded |
+| `route_refused` | the signing policy refused every route tried; nothing was traded. The cause is on Qwerti's side, not in the person's settings: do not repeat the trade now (repeated refusals pause signing for the wallet, see `signing_paused`) and tell the person |
+| `signing_paused` | Qwerti's signing service did not sign for this wallet; nothing was traded. Usually a pause of up to an hour after the signing policy refused the wallet's trades several times in a row (it covers every chain of that wallet address); otherwise a fault on Qwerti's side that may clear in minutes, and `failText` says which. It is not Trading mode: switching it off and on does not help and cancels the person's orders. Do not repeat the trade now; tell the person |
 | `no_route` | no route can execute this trade: not enough liquidity for the amount, an amount under the route's minimum, a network fee above what the trade returns, or a token that cannot be traded. The same code is given when no price source answered through the whole attempt, so check once more later before treating the token as untradable |
-| `not_started` | a market order that never started in its 5-minute window (the wallet's other order held the coin, trading was paused, or it was lost in a restart); nothing was traded |
+| `not_started` | a market order that never started, or was still not done, in its window: 5 minutes from placing, 30 seconds for a Copy Trading copy's buy (the wallet's other order held the coin, trading was paused, it was lost in a restart, or a copy's first try failed and the next would come too late); nothing was traded |
 | `insufficient_balance` | when the order ran, the wallet lacked the stablecoin, or the native coin for the network fee; a market buy ends at once |
+| `insufficient_native_reserve` | an agent's limit buy on Solana ended `cancelled` when it fired: after its priority fee and tip it would have left less than 0.01 SOL; `failText` gives the numbers. Not retried: a top-up and a new order are needed |
 | `no_position` | the wallet no longer holds enough of the token to sell; a market sell without the balance ends here at once |
-| `limit_daily` | a buy that fired would pass the key's Max per day, or the wallet's own 24-hour automatic buy ceiling (buys still running count toward it) |
-| `limit_per_trade` | the key's Max per trade was lowered below a placed buy before it fired |
+| `limit_daily` | a buy that reached its level would pass the key's Max per day, or the wallet's own 24-hour automatic buy ceiling (buys still running count toward it) |
+| `limit_per_trade` | the key's Max per trade was lowered below a placed buy before it reached its level |
 | `cancelled` | cancelled by the person or an agent, or with the buy or paired order it belonged to |
 | `agent_stopped` | Stop agent cancelled the agent's pending buys |
 | `grant_inactive` | the key was revoked or expired, so its pending buys were cancelled (its sells stay) |
 | `insufficient_scope` | Auto trading was turned off for the connection, so its pending buys were cancelled |
-| `trading_mode_off` | Trading mode was turned off for the wallet, or the signing service needs it turned on again |
-| `execution_failed` | the transaction could not be completed; `fills[].failText` says how |
+| `trading_mode_off` | Trading mode was turned off for the wallet |
+| `execution_failed` | the transaction could not be completed; `fills[].failText` says how. A buy held unsigned because its quote's price was more than 25 % away from the price measured when it fired (`price_sanity_hold`) says so in `failText` or `lastAttemptFailText` |
 | `outcome_unknown` | sent, not confirmed; `done: false`, `next: check_positions`. Never place it again |
 
 While an order still runs, `lastAttemptFailCode` and `lastAttemptFailText` carry the same codes for its last failed try;
-the Terminal retries on its own. `get_notifications` with `group: "orders"` carries the Terminal's notes on a running
+the Terminal retries on its own. A market order that ended `not_started` after a try keeps them: that try is why
+nothing was traded (a Copy Trading copy's buy lives 30 seconds and gets one try). `get_notifications` with `group: "orders"` carries the Terminal's notes on a running
 order (`gas_unavailable`, `price_sanity_hold`, `sell_retrying`). `list_orders` shows `failReason` (the Terminal's own
 reason name) next to `failCode`.
 
@@ -414,7 +430,31 @@ pool, or for the preset's when `preset` is given (see [Execution settings](#exec
 most the slippage worse than the price measured at placing (`triggerPriceUsd` of a market order); pool fees and price
 impact count as price movement. Otherwise the order fails with `price_moved` after up to 3 tries and nothing is traded.
 The swap is then signed with the same slippage, so the worst fill is about twice the slippage plus the fee away from
-the measured price.
+the measured price. Copy Trading's own sales of a copy (after the copied wallet's sale, or by `close_copy`) skip this
+check: they sell at the market, as a stop loss does, and the slippage only bounds the swap against its own quote.
+
+### When a limit order, take profit or stop loss fires
+
+- **The price it watches** is the Terminal's live price feed: the token's USD price across all its pools, which moves
+  with the token's trades. An order fires on a price update that reaches or passes its level (up to it for a level
+  above the price at placing, down to it for one below; or the side `triggerDirection` named). Updates are pushed to the
+  Terminal as they happen; a backup pass also reads the price of every waiting order once an hour and fires any that is
+  past its level. It works the same on all four chains. No delay is promised: a token that does not trade gives no
+  update. This price can differ from the latest trade on a chart or a trade feed read elsewhere, so a level close to the
+  price may be on the other side of it for the Terminal: the answers of `create_limit_order`,
+  `set_take_profit_stop_loss` and `update_order` (when the level moves) carry `referencePriceUsd`, the price the level
+  was compared with, and `referencePriceAt`, the time of the call (the price itself can be up to 10 seconds older); pass
+  `triggerDirection` when the side matters.
+- **The trade** goes at the market price of the moment it fires: a fresh quote, signed with the order's slippage (Auto
+  unless set). It does not wait for the price to stay past the level. A buy is held and retried if the quote's price per
+  token is above the level by more than the order's price protection (from a preset; off by default): `price_moved` if
+  that lasts; or more than 25 % away from the price it fired at (a broken price; `price_sanity_hold` in
+  `get_notifications`): `execution_failed` if that lasts. A sell (limit sell, take profit, stop loss) has no floor: it sells at the market, so in a fast fall a stop
+  loss sells below its level; the slippage only bounds the swap against its own quote.
+- **Tries**: a buy gets up to 3 tries within 3 minutes of firing (pauses of 30 and 60 seconds), then `failed`. A sell gets
+  the same 3-minute rounds, restarted every hour, up to 12 tries in all, then `failed` (`sell_attempts_exhausted` in
+  `get_notifications`). A try whose transaction was sent but not confirmed is never repeated (`outcome_unknown`). Before a
+  buy trades, the key's limits, the token's safety check and the stablecoin balance are checked again (the outcomes above).
 
 ### Trades at the same time
 
@@ -433,14 +473,16 @@ connected app.
 
 - **New intended trade: new key.**
 - **The same trade again after a timeout, a lost answer or `request_failed`: the SAME key.** The server returns the
-  first call's orders with `replayed: true` and trades nothing new. This is the only safe retry.
+  first call's orders with `replayed: true` and trades nothing new, each as `get_trade_status` reads it now (status and
+  `fills` included). This is the only safe retry.
 - The same key with another tool or other trade details is refused with `invalid_argument` naming the order that key
   already placed.
 - Never retry a refusal that the message says will not change (`invalid_argument`, `limit_per_trade`,
   `trigger_already_met`, …), and never place again an order whose `failCode` is `outcome_unknown`.
 
-`update_order`, `cancel_order` and `delete_price_alert` take no key and are safe to repeat: the same change again changes
-nothing more, and a second cancel or delete answers `order_not_editable` (the order already left `active`).
+`update_order`, `cancel_order`, `cancel_orders` and `delete_price_alert` take no key and are safe to repeat: the same change
+again changes nothing more, a second cancel or delete answers `order_not_editable` (the order already left `active`), and
+a second `cancel_orders` finds nothing left to cancel.
 
 ## Third-party text
 
@@ -467,7 +509,7 @@ Base"). It turns the name into the `id` every other tool needs and says whether 
 | Parameter | Type | Required | Default | Meaning |
 |---|---|---|---|---|
 | `query` | string, 1-50 characters | yes | | symbol, name or exact contract address, e.g. `"USDC"`, `"TRUMP"` |
-| `chainId` | integer, one of the four chains | no | all four | pass it only when the person named the chain |
+| `chainId` | integer, one of the four chains | no | all four | pass it only when the person named the chain; it narrows the rows, and it never turns a verdict into `EXACT`: a clear match that lives on another chain reads `NOT_ON_NETWORK`, and an `IDENTITY_AMBIGUOUS` may carry the same `mostTrustedElsewhere` (see below) |
 
 **Call**
 
@@ -480,8 +522,8 @@ Base"). It turns the name into the `id` every other tool needs and says whether 
 ```json
 {
   "tokens": [
-    { "id": "792703809:DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", "symbol": "BONK", "name": "Bonk", "chainId": 792703809, "chainName": "Solana", "address": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", "decimals": 5, "priceUsd": 0.00000236541637456, "holders": 1024584, "liquidityUsd": 531625, "volume24hUsd": 329000, "marketCapUsd": 208143142, "isVerified": true, "communityRecognized": true },
-    { "id": "56:0xa697e272a73744b343528c3bc4702f2565b2f422", "symbol": "Bonk", "name": "Bonk", "chainId": 56, "chainName": "BNB", "address": "0xa697e272a73744b343528c3bc4702f2565b2f422", "decimals": 5, "priceUsd": 0.0000023586232711, "holders": 58471, "liquidityUsd": 55363, "volume24hUsd": 2112, "marketCapUsd": 207545387, "communityRecognized": true }
+    { "id": "792703809:DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", "symbol": "BONK", "name": "Bonk", "chainId": 792703809, "chainName": "Solana", "address": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", "decimals": 5, "priceUsd": "0.00000236541637456", "holders": 1024584, "liquidityUsd": 531625, "volume24hUsd": 329000, "marketCapUsd": 208143142, "isVerified": true, "communityRecognized": true },
+    { "id": "56:0xa697e272a73744b343528c3bc4702f2565b2f422", "symbol": "Bonk", "name": "Bonk", "chainId": 56, "chainName": "BNB", "address": "0xa697e272a73744b343528c3bc4702f2565b2f422", "decimals": 5, "priceUsd": "0.0000023586232711", "holders": 58471, "liquidityUsd": 55363, "volume24hUsd": 2112, "marketCapUsd": 207545387, "communityRecognized": true }
   ],
   "sameAssetOnChains": [
     { "id": "792703809:DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", "chainId": 792703809, "chainName": "Solana" },
@@ -502,18 +544,32 @@ Base"). It turns the name into the `id` every other tool needs and says whether 
 | `liquidityUsd` | USD in its pools | |
 | `volume24hUsd` | USD traded in 24 hours | |
 | `marketCapUsd` | circulating market cap, USD | |
-| `priceUsd` | USD per token; never judge a token by price alone | |
+| `priceUsd` | USD per token, a decimal string written out in full (`"0.00000000171788114749"`, never an exponent); never judge a token by price alone | absent = no price |
 | `isVerified` | `true` = on Qwerti's allowlist | absent = not on it |
 | `communityRecognized` | `true` = carries the community-recognised badge | absent = no badge, or the badge could not be read in time |
-| `sameAssetOnChains[]` | the same asset on several of the four chains, deepest pool first | absent = found on one chain only |
-| `resolution.state` | the server's verdict on the query: `EXACT`, `NETWORK_AMBIGUOUS`, `IDENTITY_AMBIGUOUS` | `resolution` absent = nothing matched |
+| `sameAssetOnChains[]` | the same asset on several of the four chains, deepest pool first; each row carries only `id`, `chainId` and `chainName`. A copy on one of the four chains is judged against the asset on every chain, those not served here included, so a holder farm cannot pass as the same asset just because the real one lives on another chain | absent = found on one chain only |
+| `resolution.state` | the server's verdict on the query: `EXACT`, `NETWORK_AMBIGUOUS`, `IDENTITY_AMBIGUOUS`, `NOT_ON_NETWORK`, `HOME_CHAIN_UNSUPPORTED` | `resolution` absent = nothing matched clearly enough: show the rows and ask. A state not in this list (a server update after your session began) means the same: show the rows and ask, never pick one. An asset that lives mainly outside the four chains never reads `EXACT`, even when a recognised copy of it is listed: it reads `NETWORK_AMBIGUOUS` when it has recognised copies on several of the four chains, `IDENTITY_AMBIGUOUS` when different tokens share the name, otherwise `HOME_CHAIN_UNSUPPORTED` whenever rows came back, with or without a recognised copy among them (ARB, OP, MKR, LDO). No rows at all: `resolution` absent |
 | `resolution.resolvedTokenId` | present only with `EXACT`: the id to use | |
+| `resolution.mostTrustedElsewhere` | with `chainId` only, one object in both verdicts: always with `NOT_ON_NETWORK`, and with `IDENTITY_AMBIGUOUS` when the most trusted match lives on another of the four chains and the chain named holds no copy of it. `tokenId`, `chainId`, `chainName` say where it lives; `name`, `symbol`, `holders`, `liquidityUsd` are its own row's, read as the rows' fields are, so you can show it to the person without another call | absent otherwise; a figure absent = not sent |
+| `resolution.tokenId`, `resolution.chainId`, `resolution.chainName` | present only with `NOT_ON_NETWORK`: the same `tokenId`, `chainId`, `chainName` as its `mostTrustedElsewhere`, kept for readers of the earlier form | |
 
 | `resolution.state` | Means | Do |
 |---|---|---|
 | `EXACT` | one clear match | use `resolution.resolvedTokenId` |
-| `NETWORK_AMBIGUOUS` | one asset on several chains | ask the person which chain (list `sameAssetOnChains`); never pick one silently |
-| `IDENTITY_AMBIGUOUS` | several different tokens share the name | show up to 3 rows (chain, `holders`, `liquidityUsd`, `isVerified`) and ask which |
+| `NETWORK_AMBIGUOUS` | one asset on several chains | ask the person which chain (list `sameAssetOnChains`); never pick one silently. If the person already named the chain, take that chain's id from `sameAssetOnChains` without asking again; if it is not there, say so and never substitute another. Take it without asking only when that id is also among `tokens` with the first row's `name` and a `liquidityUsd` of the same order; otherwise it may be a different token: show the person its name, address and figures (`get_token_info` for an id not among `tokens`) and ask |
+| `IDENTITY_AMBIGUOUS` | several different tokens share the name; two tokens with the ticker on the chain of the most trusted match are always different tokens, however alike their names, even when one of them is not among the matches | show up to 3 rows (chain, `holders`, `liquidityUsd`, `isVerified`) and ask which. With `mostTrustedElsewhere`: as with `NOT_ON_NETWORK` below, then ask; it is not a claim that they meant that token |
+| `NOT_ON_NETWORK` | only with `chainId`: the one clear match lives on another chain, not on the chain named; the rows are other tokens with this ticker on the chain named | never buy one of those rows as that asset; read `mostTrustedElsewhere`: tell the person the token (its `name`, `symbol`, `holders`, `liquidityUsd`) lives on its `chainName`, that the rows on the chain they named are other tokens, and ask whether they want it there (id `mostTrustedElsewhere.tokenId`) or one of the rows |
+| `HOME_CHAIN_UNSUPPORTED` | the most recognised asset with this name lives on a chain these tools do not trade; the rows are its copies and namesakes on the four chains | show the rows (chain, `name`, `holders`, `liquidityUsd`, `isVerified`, `communityRecognized`) and ask; never pick one yourself, a recognised copy included |
+| any other state | a verdict added after your session read the tool list | treat it as an absent `resolution`: show the rows and ask, never pick one |
+
+`resolution` of `{ "query": "TRUMP", "chainId": 56 }` (our data source through the server's own code, 2026-11-23):
+
+```json
+{
+  "state": "NOT_ON_NETWORK", "tokenId": "792703809:6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN", "chainId": 792703809, "chainName": "Solana",
+  "mostTrustedElsewhere": { "tokenId": "792703809:6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN", "chainId": 792703809, "chainName": "Solana", "name": "TRUMP", "symbol": "TRUMP", "holders": 692865, "liquidityUsd": 2032845 }
+}
+```
 
 **Errors**
 
@@ -525,8 +581,8 @@ Base"). It turns the name into the `id` every other tool needs and says whether 
 
 ### `get_markets`
 
-**Use it when** the person asks what is moving, what launched, the large caps or tokenized stocks: the Terminal's own
-Markets lists. **Not for** one named token (take `search_tokens`) or ranges of your own (take `filter_tokens`).
+**Use it when** the person asks what is moving, what launched or tokenized stocks. `trending`, `newest` and `stocks`
+are the tabs of the Terminal's Markets page. **Not for** one named token (take `search_tokens`) or ranges of your own (take `filter_tokens`).
 
 **Permission** `market:read`. **Cost** 1 unit. **Chains** the four; omit `chainId` for all.
 
@@ -534,9 +590,9 @@ Markets lists. **Not for** one named token (take `search_tokens`) or ranges of y
 
 | Parameter | Type | Required | Default | Meaning |
 |---|---|---|---|---|
-| `list` | `trending`, `newest`, `blueChips`, `stocks` | yes | | hot right now, fresh launches, large caps, tokenized equities |
+| `list` | `trending`, `newest`, `stocks` | yes | | the Markets tab Trending (the market data's own trending score over its default window; without `chainId` the four chains are ranked together in one list), the tab Newest (fresh launches), the tab Stocks (tokenized equities) |
 | `chainId` | integer, one of the four chains | no | all four | one chain |
-| `limit` | integer 1-50 | no | 20 | rows |
+| `limit` | integer 1-49 | no | 20 | rows; the list holds at most 49 |
 
 **Call**
 
@@ -639,7 +695,7 @@ answer: offer to loosen one. Stablecoins and native coins are not left out.
 
 **Use it when** you need market facts for several tokens at once: a list from `get_markets` or `filter_tokens`, a
 watchlist, a portfolio. Up to 100 tokens, any mix of the four chains, for 1 unit. **Not for** a full pre-trade check of
-one token (take `get_token_safety_report`). Its `risk` block is a separate assessment, not Qwerti's safety score.
+one token (take `get_token_safety_report`). It carries no risk rating: the safety score is that report's.
 
 **Permission** `market:read`. **Cost** 1 unit per call (up to 100 tokens). **Chains** the four.
 
@@ -667,8 +723,7 @@ one token (take `get_token_safety_report`). Its `risk` block is a separate asses
       "stats1h": { "volumeUsd": 51976, "priceChangePercent": -0.10772139821973212, "buys": 333, "sells": 389, "uniqueBuyers": 128, "uniqueSellers": 129 },
       "stats24h": { "volumeUsd": 1581046, "priceChangePercent": 0.31110359422857103, "buys": 10765, "sells": 10353, "uniqueBuyers": 1813, "uniqueSellers": 1917 },
       "sniperHeldPercent": null, "bundlerHeldPercent": null, "insiderHeldPercent": null, "devHeldPercent": null,
-      "launchpad": null, "createdAt": "2023-08-28T02:40:47.000Z", "lastTradeAt": "2026-11-19T06:14:35.000Z",
-      "risk": { "verdict": "NEUTRAL", "score": 20, "coverage": "ANALYZED", "reasons": ["HOLD_TOP10_CONCENTRATED"], "buyTaxPercent": 0, "sellTaxPercent": 0 }
+      "launchpad": null, "createdAt": "2023-08-28T02:40:47.000Z", "lastTradeAt": "2026-11-19T06:14:35.000Z"
     }
   ]
 }
@@ -689,12 +744,7 @@ one token (take `get_token_safety_report`). Its `risk` block is a separate asses
 | `launchpad` | `{ name, completed }`: where it launched; `completed` = its bonding curve finished | `null` = no launchpad known |
 | `createdAt` | when our data source first indexed the token (not its mint time), ISO | `null` = not sent |
 | `lastTradeAt` | time of its last trade, ISO | `null` = not sent |
-| `risk` | a separate risk assessment, not Qwerti's score | `null` = not assessed yet, never "clean" |
-| `risk.verdict` | `SCAM`, `HIGH_RISK`, `CAUTION`, `NEUTRAL`, `VERIFIED`, `VERIFIED_CONTESTED` | |
-| `risk.score` | 0-100, larger = MORE risky (opposite of Qwerti's safety score) | usually `null` on `SCAM`, `VERIFIED`, `VERIFIED_CONTESTED` |
-| `risk.coverage` | how much contract analysis stands behind the verdict: `ANALYZED` (ran, decisive), `INCONCLUSIVE` (ran, not decisive), `NOT_ANALYZED` (no honeypot or tax test behind it), `STALE` (expired, waiting for a rerun). Read a value outside this list as `NOT_ANALYZED` | |
-| `risk.reasons[]` | reason codes grouped by prefix: `PROOF_`, `LABEL_`, `AUTH_` (authorities such as mint or freeze), `TAX_`, `LIQ_`, `HOLD_`, `FLOW_`, `REP_` | `[]` is not proof of safety |
-| `risk.buyTaxPercent`, `risk.sellTaxPercent` | percent points (`5` = 5 %) | `null` = that side was never measured: never "no tax" |
+| `creatorAddress` | the wallet that created the token (its developer); its record is in `get_token_onchain` (`dev`) | `null` = the data source names none |
 
 Never present these figures as a buy signal.
 
@@ -711,9 +761,12 @@ Never present these figures as a buy signal.
 ### `get_token_safety_report`
 
 **Use it when** the person asks whether a token is safe, a scam, a honeypot or a rug, and before they trade an
-unfamiliar token. It is Qwerti's own 0-100 safety score with the checks behind it. **Not for** screening many tokens:
-take the `risk` verdict of `get_token_info` (100 tokens per call) and run this report on the shortlist. One token per
-call; there is no batch version.
+unfamiliar token. It is Qwerti's own 0-100 safety score with the checks behind it. **Not for** many tokens at once:
+compare their market facts with `get_token_info` (100 tokens per call) and run this report on the 1 to 3 the person
+picks. One token per call; there is no batch version. Buy and sell taxes come from here: `context` rows `buy_tax_percent`
+and `sell_tax_percent`, a missing row = not measured. On Solana there is no buy row: the buy tax is the transfer fee,
+`sell_tax_now_percent` when that row is there (the fee in force now; `sell_tax_percent` beside it = the higher fee already
+scheduled), else `sell_tax_percent`.
 
 **Permission** `market:read`. **Cost** 5 units. **Chains** the four, and Ethereum (`1`).
 
@@ -754,7 +807,7 @@ call; there is no batch version.
       { "id": "last_transaction_at", "label": "Last transaction", "value": "2026-11-19T06:14:35.000Z" },
       { "id": "sell_tax_percent", "label": "Sell tax %", "value": 0 }
     ],
-    "unchecked": [{ "checkId": "owner_renounced", "reason": "provider_silent" }]
+    "unchecked": [{ "checkId": "owner_renounced", "reason": "source_silent" }]
   }
 }
 ```
@@ -769,7 +822,7 @@ call; there is no batch version.
 | `findings[]` | what lowered the score: `title` (a sentence), `severity` (`LOW`, `MEDIUM`, `HIGH`, `CRITICAL`), `penalty` (points taken), `plane` (`category` = taken inside its section, `direct` = taken from the whole score), `value` when it has one | `[]` = nothing lowered it |
 | `checks[]` | contract and trading checks: `id`, `category`, `status` (`passed` = the risk is absent, `failed` = the risk is present, `not_checked` = no answer) | a check that does not apply to the chain is absent |
 | `context[]` | facts by `id` with a `label` and `value` (liquidity, holders, top-10 share, volume, age, taxes, last transaction time as ISO); informational, present does not mean scored | a row missing = no value |
-| `unchecked[]` | checks the data stayed silent on: `checkId`, `reason` (`provider_silent`) | `[]` = all answered |
+| `unchecked[]` | checks the data stayed silent on: `checkId`, `reason` (`source_silent`) | `[]` = all answered |
 | `generatedAt`, `expiresAt` | when it was built and until when it is reused, ISO | |
 | `scoringVersion` | the scoring rules' version | |
 
@@ -788,10 +841,12 @@ token safe, never show penalty points, severities, section names or check ids, a
 
 ### `get_token_candles`
 
-**Use it when** you need the price history of one token: a chart, the move over a period, highs and lows. **Not for**
-the current price of many tokens (take `get_token_info`).
+**Use it when** you need the price history of one token: a chart, the move over a period, highs and lows, volume, levels
+on a higher timeframe. Several timeframes go in one call: the newest stretch in detail and the token's whole life on a
+larger timeframe. **Not for** the current price of many tokens (take `get_token_info`).
 
-**Permission** `market:read`. **Cost** 1 unit. **Chains** the four.
+**Permission** `market:read`. **Cost** 1 unit per set, whatever its size (a call of 3 sets is 3 units); each set also
+counts as one call of the per-minute limit; older pages cost the same. **Chains** the four.
 
 **Parameters**
 
@@ -799,22 +854,45 @@ the current price of many tokens (take `get_token_info`).
 |---|---|---|---|---|
 | `chainId` | integer, one of the four chains | yes | | |
 | `tokenAddress` | string | yes | | contract address (mint on Solana) |
-| `timeframe` | `1s`, `15s`, `30s`, `1m`, `5m`, `15m`, `30m`, `1H`, `2H`, `4H`, `6H`, `12H`, `1D`, `3D`, `1W` | yes | | candle size; case-sensitive: `1m` = one minute, `1H` = one hour |
-| `count` | integer 1-200 | no | 100 | candles back from now |
+| `sets` | array of 1-3 sets (below) | yes | | each set is one timeframe and its size; one set for one chart |
 
-**Call**
+**Each set**
+
+| Set field | Type | Required | Default | Meaning |
+|---|---|---|---|---|
+| `timeframe` | `1s`, `15s`, `30s`, `1m`, `5m`, `15m`, `30m`, `1H`, `2H`, `4H`, `6H`, `12H`, `1D`, `3D`, `1W` | yes | | candle size; case-sensitive: `1m` = one minute, `1H` = one hour |
+| `count` | integer 1-600 | no | 100 without `from`; all of the period, up to 600, with it | without `from`: the last `count` candle periods up to `before` (or now). With `from`: at most this many of the period's newest candles |
+| `from` | ISO time, UTC | no | | period start: every candle from the one this time falls in (it opens up to one candle earlier: a token's launch candle is included) up to `before` (or now) |
+| `before` | ISO time, UTC | no | now | end: only candles that opened before this time, not at it. To page back, pass the set's `nextBefore`; a time in the future is refused |
+
+**Ceilings.** At most 600 candles per set and 1,000 per call. Sets that ask for more than 1,000 together are refused
+with `invalid_argument` (the message gives each set's share): lower a `count`, or split the sets over two calls. A `from`
+period holding more candles than its set may give is not refused: the set answers with the period's newest candles,
+`truncated: true` and a `note`, and its `nextBefore` continues it.
+
+**Older history.** Call again with the set's `nextBefore` as `before` (keep the same `from` for a truncated period): the
+candle at that time is not repeated, so pages join without overlap. History reaches as far back as our market data holds
+it, on every timeframe, `1m` included: a young token's first trade, an older token's first day in our data, which is
+years back for long-traded tokens. Past that, a set comes back empty, not as an error. An empty set can also be a stretch
+with no trade at all: on a token that went quiet for that long, a `before` further back can still find older candles.
+
+**Call** (the newest 192 fifteen-minute candles and the last 600 hours, one call, 2 units)
 
 ```json
-{ "name": "get_token_candles", "arguments": { "chainId": 792703809, "tokenAddress": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", "timeframe": "1H", "count": 3 } }
+{ "name": "get_token_candles", "arguments": { "chainId": 792703809, "tokenAddress": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", "sets": [{ "timeframe": "15m", "count": 192 }, { "timeframe": "1H", "count": 600 }] } }
 ```
 
-**Answer** (shortened: 1 of 3 candles)
+One chart is one set: `"sets": [{ "timeframe": "1H" }]` (the last 100 hours). A period is `from` (and `before`):
+`"sets": [{ "timeframe": "5m", "from": "2026-11-24T00:00:00Z", "before": "2026-11-25T00:00:00Z" }]` (288 candles).
+
+**Answer** (live 25.11, shortened: the newest candle of each set; the whole answer of 792 candles is about 114,000 characters)
 
 ```json
 {
-  "timeframe": "1H",
-  "candles": [
-    { "t": "2026-11-19T04:00:00.000Z", "o": 0.000002366965547801, "h": 0.000002395895028805, "l": 0.000002357258140991, "c": 0.000002366347531249, "volume": 4984678298.59636 }
+  "columns": ["t", "o", "h", "l", "c", "volume", "volumeUsd"],
+  "sets": [
+    { "timeframe": "15m", "candles": [["2026-11-25T04:15:00Z", 0.0000020860398607, 0.000002094782758564, 0.000002072557297153, 0.000002094771962024, 546047292.41479, 1141.660201282454]], "nextBefore": "2026-11-23T04:30:00Z" },
+    { "timeframe": "1H", "candles": [["2026-11-25T04:00:00Z", 0.000002079288120204, 0.000002094782758564, 0.000002057108793247, 0.000002094771962024, 5282317091.24032, 10992.820387752774]], "nextBefore": "2026-10-31T05:00:00Z" }
   ]
 }
 ```
@@ -823,13 +901,19 @@ the current price of many tokens (take `get_token_info`).
 
 | Field | Meaning | Empty |
 |---|---|---|
-| `candles[]` | oldest first; the last one is the current candle and may still be forming (weekly candles open on Monday) | fewer than asked = no trades in those periods; gaps are normal |
-| `t` | time the candle opened, ISO | |
-| `o`, `h`, `l`, `c` | open, high, low, close: USD per token | |
+| `columns` | the order of the fields in every candle row | |
+| `sets[]` | one per asked set, in the same order | |
+| `sets[].candles` | rows, oldest first; without `before` the last one is the current candle and may still be forming (weekly candles open on Monday) | fewer than asked = no trades in those periods; gaps are normal. `[]` = no trade in that stretch, usually where the history starts |
+| `t` | time the candle opened, ISO UTC to the second | |
+| `o`, `h`, `l`, `c` | open, high, low, close: USD per token; every number of a row is rounded to 8 significant digits | |
 | `volume` | TOKEN units traded in the candle, not USD | |
+| `volumeUsd` | USD traded in the candle, as our market data reports it for that candle | `null` = not reported, never 0 |
+| `sets[].nextBefore` | ISO; pass it as `before` to read the candles before this set | |
+| `sets[].truncated`, `sets[].note` | the `from` period holds more candles than the set gave; these are its newest | absent = the set holds the whole period or the last `count` |
 
-**Errors**: `invalid_argument` (a timeframe outside the list, the address does not fit the chain), `unsupported_chain`,
-`request_failed` (try again in a minute).
+**Errors**: `invalid_argument` (a timeframe outside the list, the address does not fit the chain, `from` or `before` not
+an ISO time, `before` in the future, `from` less than a second before `before` or now, an unknown set field, more than 3 sets, more than 1,000
+candles asked), `unsupported_chain`, `request_failed` (try again in a minute).
 
 ### `get_token_holders`
 
@@ -857,7 +941,7 @@ whether wallets share a funder. **Not for** who traded it this week (take `get_t
 ```json
 {
   "holderCount": 1024584,
-  "top10Percent": 32.6451809830154,
+  "top10Percent": 28.2805,
   "summaryRows": 100,
   "topHoldersSupplyPercent": 77.27784334168938,
   "topHoldersAvgBuyPrice": 0.000011707729253419663, "topHoldersAvgBuyWallets": 6,
@@ -884,7 +968,7 @@ whether wallets share a funder. **Not for** who traded it this week (take `get_t
 | `labels` | `SNIPER`, `WHALE` | absent = nothing known, not "clean" |
 | `winRatePercent7d` | percent points of the wallet's closed trades in 7 days that ended in profit | absent = not sent |
 | `holderCount` | all holders of the token; on a fresh token it can lag and read lower than the rows | absent = not counted, never 0 |
-| `top10Percent` | the data source's top-10 share, percent points; NOT the sum of the first ten rows (different base) | absent = not sent |
+| `top10Percent` | percent points of supply the ten largest holders own, bigger = more concentrated; pools and burned tokens left out (the safety report's figure); when that figure is missing, a second source's, where a pool can be one of the ten; NOT the sum of the first ten rows (different base) | absent = neither source has it |
 | `summaryRows` | how many top holders the `topHolders*` figures cover (up to 100), whatever `limit` you asked | |
 | `topHoldersSupplyPercent` | the `summaryRows` holders' `supplyPercent` summed | absent = not sent |
 | `topHoldersAvgBuyPrice`, `topHoldersAvgSellPrice` | USD per token, plain means over only the holders that carried a price; `topHoldersAvgBuyWallets` / `topHoldersAvgSellWallets` say how many | absent = no holder carried a price |
@@ -1038,11 +1122,11 @@ holds it now (take `get_token_holders`).
 
 **Errors**: `invalid_argument`, `unsupported_chain`, `request_failed`.
 
-### `get_token_kol_trades`
+### `get_token_alpha_trades`
 
-**Use it when** the person asks whether known traders (KOLs, smart money of Qwerti's directory) bought or sold a token,
-and when. **Not for** what they hold now (take `get_kol_holdings`) or what tracked groups are buying across the chain
-(take `get_smart_money_signals`).
+**Use it when** the person asks whether known traders (the Alpha wallets Qwerti tracks: KOLs and Smart Money) bought or
+sold a token, and when. It reads every Alpha wallet, both groups together, and takes no `category`. **Not for** what
+they hold now (take `get_alpha_holdings`) or what they are buying across the chains (take `get_alpha_buys`).
 
 **Permission** `market:read`. **Cost** 1 unit. **Chains** the four.
 
@@ -1052,13 +1136,13 @@ and when. **Not for** what they hold now (take `get_kol_holdings`) or what track
 |---|---|---|---|---|
 | `chainId` | integer, one of the four chains | yes | | |
 | `tokenAddress` | string | yes | | contract address (mint on Solana) |
-| `hours` | integer 1-744 | no | 24 | window back from now, hours (744 = 31 days) |
+| `hours` | integer 1-744 | no | 24 | window back from now, hours (744 = 31 days); when the person named no time, say which you used and offer the others in one short question |
 | `limit` | integer 1-200 | no | 50 | rows |
 
 **Call**
 
 ```json
-{ "name": "get_token_kol_trades", "arguments": { "chainId": 792703809, "tokenAddress": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", "hours": 24, "limit": 3 } }
+{ "name": "get_token_alpha_trades", "arguments": { "chainId": 792703809, "tokenAddress": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", "hours": 24, "limit": 3 } }
 ```
 
 **Answer** (the test server's trade listener is off, so it answers `paused`; a row's fields are listed below)
@@ -1071,9 +1155,9 @@ and when. **Not for** what they hold now (take `get_kol_holdings`) or what track
 
 | Field | Meaning | Empty |
 |---|---|---|
-| `paused` | `true` = our trade listener was down in the window: an empty or short list means UNKNOWN, not "no KOL traded" | |
+| `paused` | `true` = our trade listener was down in the window: an empty or short list means UNKNOWN, not "none of them traded it" | |
 | `truncated` | `true` = older rows were cut (raise `limit` or shorten `hours`) | |
-| `trades[]` | newest first; the directory's KOL and Smart Money wallets together | `[]` with `paused: false` = none traded it |
+| `trades[]` | newest first; the Alpha wallets Qwerti tracks, KOLs and Smart Money together | `[]` with `paused: false` = none traded it |
 | `side` | `buy` or `sell` | |
 | `walletAddress` | the wallet | |
 | `identity` | `{ name, xHandle }` of the person behind it | `null` = nobody named behind the wallet; `xHandle: null` = no X account known |
@@ -1089,7 +1173,8 @@ and when. **Not for** what they hold now (take `get_kol_holdings`) or what track
 ### `get_token_context`
 
 **Use it when** the person asks how a token's situation changed in the last hours: flow of buyers and sellers, holder
-shifts, mentions by KOL accounts on X, distance from its high. **Not for** a safety verdict (take
+shifts, buys and sells of the token by the Alpha traders Qwerti tracks (KOLs and Smart Money) in the last 5 and 15
+minutes, hour and 24 hours (their net flow and their first buy in Qwerti's records), distance from its high. **Not for** a safety verdict (take
 `get_token_safety_report`).
 
 **Permission** `market:read`. **Cost** 2 units. **Chains** the four.
@@ -1117,7 +1202,7 @@ shifts, mentions by KOL accounts on X, distance from its high. **Not for** a saf
     "market": { "marketCap": { "value": null, "change1h": null, "change6h": null, "change24h": null }, "athMarketCap": null, "athAt": null, "ageHours": null, "chainRegime": null },
     "flow": { "uniqueBuyers": { "now": null, "prev": null, "prevSource": null } },
     "holders": { "top10": { "value": 28.8249, "change6h": null, "change24h": null }, "freshWalletSwapShare": { "value": null, "change6h": null } },
-    "attention": { "kols24h": { "accounts": 0, "posts": 0, "maxFollowers": null, "firstMentionAt": null } }
+    "attention": { "kolBuys": { "last1h": { "buyers": 0, "buyUsd": 0, "sellers": 0, "sellUsd": 0, "buyersWhoSold": 0, "buyersWhoSoldBefore": 0, "avgBuyPriceUsd": null, "netFlowUsd": 0, "priceVsAvgBuy": null }, "last24h": null, "firstBuy": null, "recordsSince": "2026-09-15T17:04:39.319Z", "tokenPredatesRecords": true, "coveredUntil": "2026-11-19T06:14:52.000Z" } }
   },
   "unchecked": [
     { "path": "market.marketCap", "reason": "no_sample" },
@@ -1140,40 +1225,236 @@ shifts, mentions by KOL accounts on X, distance from its high. **Not for** a saf
 | `flow.uniqueBuyers`, `uniqueSellers`, `buyVolume`, `sellVolume`, `netFlow`, `buys`, `sells`, `avgTrade` | `now` = this trailing hour, `prev` = the hour before; `prevSource` `history` (measured) or `provider4h` (estimated as (4 h - 1 h) / 3 on a cold start); counts and USD | `null` = not measured |
 | `holders.holders`, `top10`, `devHeld`, `insiderHeld`, `bundlerHeld`, `sniperHeld` | `{ value, change… }`; `top10` = percent of supply with pools and burn excluded; changes of percent fields are in percent POINTS, changes of counts are FRACTIONS | `null` = not measured |
 | `holders.freshWalletSwapShare` | FRACTION 0-1 of 24-hour swaps by wallets younger than a day; its `change6h` is a difference on the same scale (`0.05` = +5 points) | `null` = not measured |
-| `holders.walletAgeAvgDays` | average holder wallet age, days | `null` = not measured |
-| `attention.kols24h` | KOL accounts on X with 5,000+ followers that posted about it in 24 hours: `accounts`, `posts`, `maxFollowers`, `firstMentionAt` (ISO). A measured `0` is real | `null` = not measured |
-| `unchecked[]` | every unmeasured path with its `reason`: `no_sample`, `no_sample_1h`, `no_sample_6h`, `no_sample_24h`, `no_history`, `not_reported`, `zero_base` (no base to compare to), `outside_source_lists` (outside our data source's lists), `source_inconsistent` (the data contradicts itself, e.g. a high under the current cap), `source_timeout`, `source_error`, `not_applicable` | `[]` = all measured |
+| `holders.walletAgeAvgDays` | average wallet age over the day's trades, days: a wallet that traded more weighs more (not the holders' age) | `null` = not measured |
+| `attention.kolBuys` | trades of this token by the Alpha traders Qwerti tracks (KOLs and Smart Money, the Alpha wallets of `get_alpha_buys`; a person's wallets count once), from Qwerti's own records of their wallets, trades of at least `minTradeUsd`. `last5m`, `last15m`, `last1h`, `last24h` (each ends at `at`; the windows are nested, the last 5 minutes are part of the 15 minutes, the hour and the day, so never add them up): `buyers` and `sellers` are separate counts of PEOPLE (a seller may have bought before the window), `buyUsd`, `sellUsd` (USD), `netFlowUsd` (USD bought minus USD sold: positive = net inflow, the Alpha traders bought more than they sold; negative = net outflow), `avgBuyPriceUsd` (the window's buyers' entry: USD spent / tokens bought), `priceVsAvgBuy` (price now against that entry, a FRACTION), `buyersWhoSold` (of the window's buyers, how many sold after their first buy in it), `buyersWhoSoldBefore` (how many of them sold there only before buying: sold, then bought back). A measured `0` is real. `firstBuy` = the first Alpha trader's buy in OUR records `{ at (ISO), priceUsd, marketCapUsd }` (`marketCapUsd` = the report's market cap at that price, `null` = not measured), `null` = none in our records, unless `unchecked` lists `attention.kolBuys.firstBuy` (then not measured); `recordsSince` (ISO) = where our records start, `tokenPredatesRecords` = the token is older, so an earlier buy of theirs may exist; `coveredUntil` (ISO) = up to when the trades feed is covered | the block `null` = not measured; a window `null` = the trades feed did not cover it (`feed_not_covered`) |
+| `unchecked[]` | every unmeasured path with its `reason`: `no_sample`, `no_sample_1h`, `no_sample_6h`, `no_sample_24h`, `no_history`, `not_reported`, `zero_base` (no base to compare to), `outside_source_lists` (outside our data source's lists), `source_inconsistent` (the data contradicts itself, e.g. a high under the current cap), `source_timeout`, `source_error`, `not_applicable`, `feed_not_covered` (the Alpha trades feed did not cover that window), `kol_trades_unavailable` | `[]` = all measured |
 | `version` | the report's format version | |
 
 **Errors**: `invalid_argument`, `unsupported_chain`, `request_failed`.
 
-## Smart money and other wallets
+### `get_token_onchain`
 
-### `get_kol_holdings`
+**Use it when** the person wants the on-chain picture of one token: who bought and sold it and for how much from 5
+minutes to a week, the day's biggest buyers and sellers, wallets trading in circles, large trades of the last hour,
+holder growth and groups of holders funded by one wallet, the launch groups (snipers, bundlers, insiders, developer)
+now and at their peak, and the developer's record. Measured facts with units, no score: the agent draws the
+conclusions. The `token-deep-research` skill reads it next to the safety report, the largest holders, the Alpha trades and the chart. **Not
+for** a safety verdict (take `get_token_safety_report`) or many tokens (take `get_token_info`).
 
-**Use it when** the person asks what known traders hold right now ("what do KOLs hold on Solana"). It reads the wallets
-of Qwerti's KOL directory (known traders and influencers, plus Smart Money wallets). **Not for** what they are buying
-now (take `get_smart_money_signals` or `get_token_kol_trades`): holding is not buying.
-
-**Permission** `market:read`. **Cost** 1 unit. **Chains** the four; omit `chainId` for the top across all.
+**Permission** `market:read`. **Cost** 5 units. **Chains** the four; `organic` on Solana only.
 
 **Parameters**
 
 | Parameter | Type | Required | Default | Meaning |
 |---|---|---|---|---|
-| `chainId` | integer, one of the four chains | no | all four | one chain |
+| `chainId` | integer, one of the four chains | yes | | |
+| `tokenAddress` | string | yes | | contract address (mint on Solana) |
+
+**Call**
+
+```json
+{ "name": "get_token_onchain", "arguments": { "chainId": 56, "tokenAddress": "0xdf42271634e66ae2bb56df0b03f87ec2b57a7777" } }
+```
+
+**Answer** (shortened: a BNB Chain token 25 minutes after its launch on the test server, 04.12.2026; one window, one
+bar and one trade of each list)
+
+```json
+{
+  "chainId": 56, "tokenAddress": "0xdf42271634e66ae2bb56df0b03f87ec2b57a7777", "at": "2026-12-04T07:22:39.409Z",
+  "flow": {
+    "windows": { "h1": { "buyUsd": 13100, "sellUsd": 10995, "netUsd": 2105, "buys": 140, "sells": 100, "buyers": 113, "sellers": 75, "prev": { "buyUsd": 0, "sellUsd": 0, "netUsd": 0, "buys": 0, "sells": 0, "buyers": 0, "sellers": 0 } } },
+    "week": [{ "at": "2026-12-04T04:00:00.000Z", "buyUsd": 13099.8, "sellUsd": 10994.8, "buyers": 113 }],
+    "turnover24h": 13.6361
+  },
+  "participants24h": {
+    "wallets": 108, "complete": true, "top5BuyersPercent": 72.8709,
+    "topBuyers": [{ "address": "0x0caa2a8b6b1ae931b66cdcc050bced9dd923966a", "boughtUsd": 8342.29, "soldUsd": 8738.92 }],
+    "topSellers": [{ "address": "0x0caa2a8b6b1ae931b66cdcc050bced9dd923966a", "boughtUsd": 8342.29, "soldUsd": 8738.92 }],
+    "roundTrip": { "wallets": 13, "turnoverPercent": 80.3587 },
+    "profiled": 67, "experienced": { "wallets": 7, "boughtUsd": 989.874, "soldUsd": 555.832, "netUsd": 434.042 },
+    "newWallets": { "wallets": 15, "boughtUsd": 9111.07, "soldUsd": 9128.34, "netUsd": -17.264 }
+  },
+  "largeTrades": {
+    "thresholdUsd": 501.979, "complete": true,
+    "m5": { "buys": 0, "buyUsd": 0, "sells": 0, "sellUsd": 0 }, "h1": { "buys": 0, "buyUsd": 0, "sells": 2, "sellUsd": 8827.19 },
+    "trades": [{ "at": "2026-12-04T07:10:55.000Z", "side": "sell", "usd": 4939.11, "wallet": "0x0caa2a8b6b1ae931b66cdcc050bced9dd923966a" }]
+  },
+  "holders": { "now": 48, "walletAgeAvgDays": 157.355, "freshWalletTradesPercent": 4.58333, "groups": [], "groupsReliable": true, "holdersChecked": 48 },
+  "launch": {
+    "peaksSince": "2026-12-04T07:07:41.000Z",
+    "snipers": { "wallets": 19, "nowPercent": 1.37996, "peakPercent": 69.6916, "peakAt": "2026-12-04T07:10:58.000Z" },
+    "bundlers": { "wallets": 0, "nowPercent": 0 }, "insiders": { "wallets": 0, "nowPercent": 0 },
+    "dev": { "nowPercent": 0, "peakPercent": 67.8123, "peakAt": "2026-12-04T07:10:58.000Z" }
+  },
+  "dev": {
+    "address": "0x0caa2a8b6b1ae931b66cdcc050bced9dd923966a", "tokensCreated": 2, "tokensMigrated": 1, "tokensRugged": 0,
+    "trades24h": { "buys": 1, "buyUsd": 8342.4, "sells": 2, "sellUsd": 8827.39, "complete": true },
+    "pastTokens": { "checked": 0, "alive": 0, "latest": [] }
+  },
+  "market": { "pools": 5, "topPoolSharePercent": 99.5786, "liquidityToMarketCapPercent": 92.0313 },
+  "unchecked": [
+    { "path": "holders.ago24h", "reason": "not_applicable" },
+    { "path": "organic", "reason": "not_applicable" }
+  ]
+}
+```
+
+**Fields** (shares are percent points 0-100, sums USD, times ISO; fresh for 3 minutes: flow, participants, large
+trades, the developer's trades, organic; for 45 minutes: holder groups and history, launch, the developer's tokens)
+
+| Field | Meaning | Empty |
+|---|---|---|
+| `at` | when the answer was put together, ISO | |
+| `flow.windows.m5`, `h1`, `h4`, `h12`, `h24` | all pools of the token: `buyUsd`, `sellUsd`, `netUsd` (`buyUsd` minus `sellUsd`: above 0 = more bought than sold), `buys`, `sells` (trades), `buyers`, `sellers` (wallets); `prev` = the same for the window of the same length right before. The windows overlap (the hour holds the 5 minutes): never add them | a window or key missing = not measured |
+| `flow.week[]` | 42 bars of 4 hours over the last 7 days, oldest first: `at` (bar start), `buyUsd`, `sellUsd`, `buyers` (that bar's own: bars never add up to the week's buyers, which no source gives). The last bar is still filling (up to `at`): never read it as trading fading. A bar before the token existed is a measured 0, and so is a young token's `prev` | missing = the data source's week did not line up |
+| `flow.turnover24h` | 24-hour volume / liquidity: larger = more turnover on each dollar of liquidity | missing = no liquidity or volume figure |
+| `participants24h.wallets`, `complete` | wallets that traded in the last 24 hours on the list (biggest buyers first, up to 2 000); `complete: false` = the list stopped at 2 000, more traded. The list is the data source's per-wallet tally: its sums need not equal `flow.windows.h24` | block missing = not measured |
+| `participants24h.topBuyers[]`, `topSellers[]` | 10 each, largest first: `address`, `boughtUsd`, `soldUsd`, `identity`; on a cut list the sellers come from a second list ranked by sells (a wallet that only sold falls off a list ranked by buys) | `[]` = nobody bought (sold) |
+| `participants24h.top5BuyersPercent` | the five biggest buyers' buys / all buys of the same list: larger = buying in fewer hands; never above 100 | missing = nobody bought |
+| `participants24h.roundTrip` | `wallets` that bought and sold within 10 % of their own turnover in the day, and `turnoverPercent` = their bought + sold / the list's bought + sold: larger = more volume going in circles | |
+| `participants24h.profiled`, `experienced`, `newWallets` | among the profiles found (`profiled`) of the 50 biggest buyers and 50 biggest sellers: `experienced` = realized profit of at least $1 000 and a win rate of at least 55 % over 30 days, no bot label, at most 3 000 trades in 30 days; `newWallets` = the wallet's first trade on the chain under 7 days ago. Each `{ wallets, boughtUsd, soldUsd, netUsd }` over the day; a measured 0 is real | missing = the profiles were not read (`unchecked`) |
+| `largeTrades` | the token's main pool only. `thresholdUsd` = the larger of 0.5 % of the token's liquidity and 5 average trades of the last hour (hour volume / hour trades, all pools); `m5`, `h1` = `{ buys, buyUsd, sells, sellUsd }` of trades at or above it; `trades[]` = the 20 largest of the hour, largest first (`at`, `side` of THIS token, `usd`, `wallet`, `identity`); `complete: false` = more than one page, the tallies are a floor | `trades: []` = no trade stood out; block missing = no threshold could be set |
+| `holders.now`, `ago24h`, `ago48h`, `ago7d` | holder counts now and back; the history starts on 25.11.2026 | missing = not measured; `not_applicable` = the token was younger |
+| `holders.walletAgeAvgDays` | average wallet age over the day's trades, days: a wallet that traded more weighs more | missing = not measured |
+| `holders.freshWalletTradesPercent` | share of the 24-hour trades made by wallets younger than a day | missing = not measured |
+| `holders.groups[]`, `holdersChecked`, `groupsReliable` | up to 3 groups of 2 or more holders among the `holdersChecked` largest (up to 200) first funded by one wallet (`funder`), holding at least 1 % of supply or 10 % of the checked holders: `wallets`, `supplyPercent`. Exchanges, bridges and services never count as a funder. `groupsReliable: false` on Robinhood Chain, where funders often sit on another chain | `[]` = checked, no group; missing = the list could not be read or anchored |
+| `launch` | `snipers`, `bundlers`, `insiders` = `{ wallets (that still hold), nowPercent, peakPercent, peakAt }`, `dev` = `{ nowPercent, peakPercent, peakAt }`, percent of supply; `peaksSince` = since when peaks are kept (tokens created from 16.11.2026). The groups overlap: never add them | block missing = outside the data source's coverage (`not_covered`); `peak*` missing = no peaks for this token |
+| `dev.address`, `identity`, `labels` | the creator's wallet, its name in Qwerti's directory, the data source's labels (such as `SCAMMER`, `SERIAL_DEPLOYER`: never a verdict alone, quote them with the counts) | missing = none known |
+| `dev.tokensCreated`, `tokensMigrated`, `tokensRugged` | the creator's tokens over its history: created, moved off their launchpad, ended in a rug pull (the last from a second data source, shown only when it names the same creator, counts at least one of its tokens and no more rugs than tokens) | missing = not measured |
+| `dev.trades24h` | the creator's `buys`, `buyUsd`, `sells`, `sellUsd` in this token over 24 hours (counts are transactions); `complete: false` = one page ran out inside the day | missing = not measured |
+| `dev.pastTokens` | over the creator's other tokens, newest first whatever their date (up to 50, this one left out): `checked`, `alive` (liquidity above $1 000 and traded in the last 24 hours), `typicalPeakMarketCapUsd` (median all-time-high market cap), `latest` (5: `chainId`, `address`, `symbol`, `createdAt`, `peakMarketCapUsd`, `liquidityUsd`, `alive`) | `checked: 0` = no other token |
+| `market.pools` | pools of the token, at most 5: `5` = five or more | missing = not measured |
+| `market.topPoolSharePercent` | the largest pool's liquidity / the liquidity of those pools | missing = not measured |
+| `market.liquidityToMarketCapPercent` | liquidity / market cap | missing = not measured |
+| `organic.volume24hPercent` | Solana only: the organic share of the 24-hour volume | missing = not measured or another chain |
+| `identity` | `{ name, xHandle }` from Qwerti's wallet directory (KOLs today) on participants, large trades and the developer | missing = nobody named |
+| `unchecked[]` | every unmeasured path with its `reason`: `not_covered` (outside our data source's coverage), `source_error`, `timeout` (a block that did not answer within 5 seconds), `not_applicable` | `[]` = all measured |
+
+**Errors**: `invalid_argument` (the address does not fit the chain), `unsupported_chain`, `request_failed` (try again in
+a minute). One part that fails does not fail the call: it goes to `unchecked`.
+
+## Alpha wallets and other wallets
+
+### `get_alpha_buys`
+
+**Use it when** the person asks what known traders are buying now ("what did KOLs buy on Solana in the last hour",
+"what is smart money buying"). It counts the trades of the Alpha wallets Qwerti tracks (KOLs and Smart Money), all of
+them or one group (`category`), which Qwerti records around the clock (the same wallets as `get_alpha_holdings` and
+`get_token_alpha_trades`), over a window back from now: per token, their net inflow (bought minus sold), how
+many PEOPLE bought, for how much, at what average entry price, whether the same people sold it in that time, and how
+much the buyers are up or down on those buys, on what they sold and on what they still hold. Three orders: the biggest
+net inflow, bought minus sold (default), the most people who bought, or the most people who bought and still hold at least 10 %
+of it, which finds a token many of them bought with small sums. **Not for** what they hold (take `get_alpha_holdings`).
+
+**Permission** `market:read`. **Cost** 1 unit. **Chains** the four: one, several or, without `chainIds`, all of them
+together.
+
+**Parameters**
+
+| Parameter | Type | Required | Default | Meaning |
+|---|---|---|---|---|
+| `chainIds` | array of 1-4 integers, each one of the four chains | no | all four | the chains to count |
+| `category` | `all`, `kol`, `smart_money` | no | `all` | whose wallets: `all` = every Alpha wallet (KOLs and Smart Money), `kol` = KOLs only, `smart_money` = Smart Money only; with one group every count is that group's, and the answer uses its word ("7 KOLs bought"), not "Alpha traders" |
+| `window` | `5m`, `15m`, `1h`, `4h`, `24h` | no | `1h` | how far back from now; when the person named no time, say which you used and offer the others in one short question |
+| `minTradeUsd` | number from 0 | no | 20 | smallest trade counted, USD; buys and sells alike, so a smaller sell is not counted as one; `0` = every trade with a USD figure |
+| `sortBy` | `netInflow`, `buyers`, `holdingBuyers` | no | `netInflow` | the order before `limit` cuts the list: `netInflow` = the biggest net inflow, bought minus sold (where the money went); `buyers` = the most people who bought (how wide the buying is, some may have sold); `holdingBuyers` = the most people who bought and still hold at least 10 % of what they bought (what many of them bought and still keep) |
+| `limit` | integer 1-50 | no | 20 | tokens |
+
+**Call**
+
+```json
+{ "name": "get_alpha_buys", "arguments": { "chainIds": [792703809], "window": "1h", "limit": 3 } }
+```
+
+**Answer** (shortened to 1 token: a test-server answer of 27.11 with the fields added since; their values here only show
+the shape)
+
+```json
+{
+  "asOf": "2026-11-27T02:52:30.000Z", "from": "2026-11-27T01:52:30.000Z", "to": "2026-11-27T02:52:30.000Z",
+  "chainIds": [792703809], "minTradeUsd": 20, "walletsTracked": 2474, "noWalletsInCategory": false, "feedCoveredUntil": "2026-11-27T02:52:24.000Z", "paused": false, "unpricedTrades": 0,
+  "tokens": [
+    {
+      "id": "792703809:5xrT8y…", "symbol": "…", "name": "…", "netInflowUsd": -4052.11, "buyers": 11, "buyWallets": 11, "buys": 16,
+      "buyUsd": 5234.74, "avgBuyPriceUsd": 0.0000699285, "firstBuyAt": "2026-11-27T02:00:52.000Z", "lastBuyAt": "2026-11-27T02:47:35.000Z",
+      "sellers": 11, "sells": 43, "sellUsd": 9286.85, "buyersWhoSold": 7, "buyersHolding": 4, "names": ["PUNISHEDJINGTAO", "Iced", "Cupsey", "Zyaf", "Apex"],
+      "pnlUsd": -1208.37, "pnlPercent": -23.08, "realizedPnlUsd": -830.52, "unrealizedPnlUsd": -377.85
+    }
+  ]
+}
+```
+
+**Fields** (in the order `sortBy` picks: `netInflow` = by `netInflowUsd`, most first, then `buyers`, then `buyUsd`;
+`buyers` = by `buyers`, then `netInflowUsd`, then `buyUsd`; `holdingBuyers` = by `buyersHolding`, then `netInflowUsd`, then
+`buyUsd`)
+
+| Field | Meaning | Empty |
+|---|---|---|
+| `from`, `to` | the window counted, ISO | |
+| `chainIds` | the chains counted | |
+| `walletsTracked` | Alpha wallets the count covers, of the `category` asked | |
+| `noWalletsInCategory` | `true` only with one `category`: Qwerti tracks no wallets of this group yet, so `tokens` is empty and `walletsTracked` 0; say exactly "Qwerti tracks no wallets of this group yet", never that none of them bought | `false` = the group has wallets |
+| `feedCoveredUntil` | up to when the trades are recorded, ISO; more than 5 minutes behind `asOf` = tell the person how fresh the data is | `null` = not known |
+| `unpricedTrades` | trades of the window without a USD figure: not counted | |
+| `paused` | `true` = our trade listener for these wallets is down now (the rule of `get_token_alpha_trades`) | |
+| `netInflowUsd` | `buyUsd` minus `sellUsd`, USD: their net inflow into the token in the window; negative = they sold more than they bought | |
+| `buyers` | PEOPLE who bought: one person's several wallets count once, a wallet with nobody named behind it counts as its own | |
+| `buyWallets`, `buys` | their wallets, their buy trades | |
+| `buyUsd` | USD, the sum of the counted buys | |
+| `avgBuyPriceUsd` | average entry price: USD spent divided by tokens bought, USD per token | `null` = no buy carried a price |
+| `firstBuyAt`, `lastBuyAt` | ISO | |
+| `sellers`, `sells`, `sellUsd` | the same people selling this token in the same window, whether they bought in it or not: people, trades, USD | `0` = none sold |
+| `buyersWhoSold` | of the people who bought in the window, how many sold some or all of it after their first buy there (one who sold and bought back is not counted); it does not say they are out | |
+| `buyersHolding` | of the people who bought in the window, how many still hold at least 10 % of the tokens they bought there (left = tokens bought less tokens sold after their first buy there, trades with a price); one whose buys carried no price counts when he sold nothing after his first buy there | |
+| `realizedPnlUsd` | the buyers' result on the part they sold, USD (signed): what they sold for after their first buy in the window, less what that part cost them (each person's sold share of his buys: tokens sold over tokens bought, at most all); a buyer who sold more than he bought in the window (older stock) counts only the share he bought | `null` = no buy carried a price |
+| `unrealizedPnlUsd` | the buyers' result on the part they still hold, USD (signed): those tokens at the price at `asOf`, less what they cost them | `0` = they hold none of it; `null` = no buy carried a price, or they hold some and the price now is not known |
+| `pnlUsd`, `pnlPercent` | the whole result of the people who bought in the window on those buys at `asOf`: `realizedPnlUsd` plus `unrealizedPnlUsd`, USD (signed), and that in percent points of what they paid. Network and platform fees are not included | `null` = not known (see the two above): say nothing, never 0 |
+| `names[]` | up to 5 buyers with the largest buys; a buyer with no name adds none | `[]` = none named |
+| `symbol`, `name` | | `null` = not known |
+
+An empty `tokens` list means none of them bought in the window only when `noWalletsInCategory` and `paused` are `false`
+and `feedCoveredUntil` is at or after `from`. With `paused: true`, a `feedCoveredUntil` before `from`, or
+`feedCoveredUntil: null`, the count is unknown: tell the person "Qwerti's Alpha trade feed is behind for this time, so I
+cannot say what they bought", never "nobody bought". Left out: the Terminal's payment stablecoins and each chain's
+native coin. Counted again at most once a minute. An Alpha trader's buy is a lead to research, never a reason to buy.
+
+**Errors**: `alpha_buys_failed` (try again in a minute), `unsupported_chain` (a chain outside the four), `invalid_argument`
+(an empty `chainIds`, or a window, category or limit outside the lists).
+
+### `get_alpha_holdings`
+
+**Use it when** the person asks what known traders hold ("what do KOLs hold on Solana", "what does smart money hold").
+It reads the Alpha wallets Qwerti tracks (KOLs and Smart Money), all of them or one group (`category`), and answers a
+ranking, not every token of every wallet: up to 50 tokens (default and max), with up to 5 names each, only tokens
+someone trades; a snapshot at most 15 minutes old. Two orders, each ranking every token they hold: the most USD held
+(default), where their money sits, or the most people holding at least 10 USD of it, what the most of them have. A large
+sum can sit with one or two people, so say both numbers in every line. With one group, the ranking is picked from the
+tokens that group holds, and its people and USD are counted alone. **Not for** what they are buying now (take
+`get_alpha_buys` first, then `get_token_alpha_trades`): holding is not buying.
+
+**Permission** `market:read`. **Cost** 1 unit. **Chains** the four: one, several or, without `chainIds`, the top across
+all of them.
+
+**Parameters**
+
+| Parameter | Type | Required | Default | Meaning |
+|---|---|---|---|---|
+| `chainIds` | array of 1-4 integers, each one of the four chains | no | all four | the chains to rank across |
+| `category` | `all`, `kol`, `smart_money` | no | `all` | whose wallets: `all` = every Alpha wallet (KOLs and Smart Money), `kol` = KOLs only, `smart_money` = Smart Money only; with one group the ranking is picked from the tokens it holds, `holders`, `wallets` and `valueUsd` count it alone, and the answer uses its word ("12 KOLs hold") |
+| `sortBy` | `valueUsd`, `holders` | no | `valueUsd` | the order before `limit` cuts the list: `valueUsd` = the most USD held first, then the most holders (where their money sits); `holders` = the most people holding it first, then the most USD (what the most of them have). Each order ranks every token they hold, not the top of the other |
 | `limit` | integer 1-50 | no | 50 | tokens |
 
 **Call**
 
 ```json
-{ "name": "get_kol_holdings", "arguments": { "chainId": 792703809, "limit": 3 } }
+{ "name": "get_alpha_holdings", "arguments": { "chainIds": [792703809], "sortBy": "valueUsd", "limit": 3 } }
 ```
 
-**Answer** (the test server's directory is empty; a filled row has the fields listed below)
+**Answer** (the test server tracks no Alpha wallets; a filled row has the fields listed below)
 
 ```json
-{ "asOf": "2026-11-19T05:20:19.860Z", "walletsCount": 0, "chainId": 792703809, "tokens": [] }
+{ "asOf": "2026-11-19T05:20:19.860Z", "walletsCount": 0, "noWalletsInCategory": false, "chainIds": [792703809], "sortBy": "valueUsd", "tokens": [] }
 ```
 
 **Fields**
@@ -1181,79 +1462,31 @@ now (take `get_smart_money_signals` or `get_token_kol_trades`): holding is not b
 | Field | Meaning | Empty |
 |---|---|---|
 | `asOf` | when the holdings were read, ISO. A snapshot is rebuilt at most every 15 minutes in the background, so it can be older while a new one is built: say how old it is | |
-| `walletsCount` | directory wallets the snapshot covered | `0` = the directory was not read: the list says nothing, not "they hold nothing" |
-| `chainId` | the request echoed | `null` = all chains |
-| `tokens[]` | sorted by `holders`, then `valueUsd` | `[]` with `walletsCount` above 0 = nothing held above $10 |
+| `walletsCount` | tracked Alpha wallets of the `category` asked the snapshot covered | `0` with `noWalletsInCategory: false` = none was read: the list says nothing, not "they hold nothing" |
+| `noWalletsInCategory` | `true` only with one `category`: the directory was read and Qwerti tracks no wallets of this group yet, so `tokens` is empty and `walletsCount` 0; say exactly "Qwerti tracks no wallets of this group yet", never that they hold nothing | `false` = the group has wallets, or nothing was read |
+| `chainIds` | the chains covered: the ones asked, or all four | |
+| `sortBy` | the order of `tokens`: `valueUsd` = by `valueUsd`, then `holders`; `holders` = by `holders`, then `valueUsd` | |
+| `tokens[]` | in the order `sortBy` names | `[]` with `walletsCount` above 0 = nothing held above $10 in a token someone trades |
 | `id`, `chainId`, `tokenAddress`, `symbol` | the token; `id` works with `get_token_info` | `symbol: null` = not known |
-| `holders` | PEOPLE of the directory holding at least $10 of it (one person's several wallets count once; a wallet with nobody named behind it counts as its own holder) | |
-| `wallets` | directory wallets behind those holders | |
+| `holders` | tracked PEOPLE holding at least $10 of it (one person's several wallets count once; a wallet with nobody named behind it counts as its own holder) | |
+| `wallets` | their wallets behind those holders | |
 | `valueUsd` | the sum of those holdings, USD (live balance x price) | |
 | `names[]` | up to 5 people behind the largest holdings | a wallet with nobody named adds no name |
 
-Left out: stablecoins, native coins and their wrapped versions, holdings under $10. Only tokens bought through a swap
-are seen; tokens that arrived by transfer or airdrop are not.
+Left out: stablecoins, native coins and their wrapped versions, holdings under $10, and tokens nobody traded in the last
+24 hours, with liquidity under $5,000 or without market data: a holder cannot sell a token nobody trades. Only tokens
+bought through a swap are seen; tokens that arrived by transfer or airdrop are not.
 
 **Errors**
 
 | Code | When | Do |
 |---|---|---|
 | `warming_up` | the first snapshot is being built | call again in 30 seconds |
-| `kol_holdings_failed` | building it failed, or it could not be read | the next build starts in a few minutes; call again then |
-
-### `get_smart_money_signals`
-
-**Use it when** the person asks what smart money, KOLs or whales are BUYING now on one chain. Each signal means several
-wallets of one tracked group bought the same token. These are the tracking lists of our market data, not Qwerti's KOL
-directory. **Not for** what they hold (take `get_kol_holdings`).
-
-**Permission** `market:read`. **Cost** 1 unit. **Chains** the four; one per call.
-
-**Parameters**
-
-| Parameter | Type | Required | Default | Meaning |
-|---|---|---|---|---|
-| `chainId` | integer, one of the four chains | yes | | |
-| `walletType` | `smart_money`, `kol`, `whale` | no | all three | one group |
-| `limit` | integer 1-100 | no | 20 | signals, newest first |
-
-**Call**
-
-```json
-{ "name": "get_smart_money_signals", "arguments": { "chainId": 792703809, "limit": 2 } }
-```
-
-**Answer** (shortened: 1 of 2 signals)
-
-```json
-{
-  "asOf": "2026-11-19T06:15:21.243Z",
-  "chainId": 792703809,
-  "signals": [
-    { "at": "2026-11-19T06:12:31.095Z", "id": "792703809:7oDMYSNNdSdK3QEjuzopwYtvyVaLxvVkBpH9ZEqCpump", "symbol": "2027", "name": "2027", "walletType": "smart_money", "walletCount": 3, "wallets": ["6gwTAyKVg1zH77JWhZceuHFXH3bJz8jaRyrYrHYaXuqz", "8ye8pkkJowEwFBSdgRALWoc9mAoHUuHmPNKwMpXB68WP", "ETGitphAfFHhZ8hG752MURh4nziYGFAaQw3APrYYodEE"], "amountUsd": 44.15372608486, "soldPercent": 87.15, "priceUsd": 0.00007196859972864175, "marketCapUsd": 78549.624491284, "holders": 249, "top10HolderPercent": 31.155 }
-  ]
-}
-```
-
-**Fields** (refreshed at most once a minute)
-
-| Field | Meaning | Empty |
-|---|---|---|
-| `asOf` | when the data was last read, ISO | |
-| `signals[]` | newest first | `[]` = the group was quiet: a real answer |
-| `at` | when the signal fired, ISO | |
-| `id`, `symbol`, `name` | the token | `null` = not sent |
-| `walletType` | `smart_money`, `kol`, `whale` | `null` = a group this server does not know yet |
-| `walletCount`, `wallets[]` | how many wallets bought, and their addresses (`get_wallet_profile` reads any of them) | |
-| `amountUsd` | USD, the signal's transaction amount as our data source reports it | `null` = not sent |
-| `soldPercent` | percent points 0-100, the share sold as our data source reports it; its base is not documented, so do not explain it further | `null` = not sent |
-| `priceUsd` | USD per token AT THE MOMENT the signal fired | `null` = not sent |
-| `marketCapUsd`, `holders`, `top10HolderPercent` | CURRENT, as of `asOf`, not at the signal: never quote this cap as "the cap they bought at" | `null` = not sent |
-
-**Errors**: `signals_failed` (try again in a minute), `unsupported_chain`, `invalid_argument`.
+| `alpha_holdings_failed` | building it failed, or it could not be read | the next build starts in a few minutes; call again then |
 
 ### `get_wallet_leaderboard`
 
-**Use it when** the person asks for the best wallets of a chain: top smart money, KOLs, snipers or token creators by
+**Use it when** the person asks for the best wallets of a chain: top Smart Money, KOLs, snipers or token creators by
 profit, win rate, activity or volume. **Not for** judging one known wallet (take `get_wallet_profile`).
 
 **Permission** `market:read`. **Cost** 1 unit. **Chains** the four; one per call.
@@ -1263,8 +1496,8 @@ profit, win rate, activity or volume. **Not for** judging one known wallet (take
 | Parameter | Type | Required | Default | Meaning |
 |---|---|---|---|---|
 | `chainId` | integer, one of the four chains | yes | | |
-| `list` | `smart-money`, `kols`, `snipers`, `devs` | no | `smart-money` | `smart-money` is the whole ranking |
-| `period` | `1d`, `3d`, `7d`, `30d`, `90d` | no | `7d` | the window every figure covers |
+| `list` | `smart_money`, `kol`, `sniper`, `dev` | no | `smart_money` | `smart_money` is the whole ranking |
+| `period` | `1d`, `3d`, `7d`, `30d`, `90d` | no | `7d` | the window every figure covers; when the person named no period, say which you used and offer the others in one short question |
 | `sort` | `pnl`, `winRate`, `txs`, `volume` | no | `pnl` | descending |
 | `cursor` | string | no | first page | `nextCursor` of the previous answer, verbatim |
 | `limit` | integer 1-50 | no | 20 | rows |
@@ -1299,7 +1532,7 @@ profit, win rate, activity or volume. **Not for** judging one known wallet (take
 | `txs` | transactions | absent = not sent |
 | `lastActiveAt` | last activity, ISO | absent = not sent |
 | `topPnlTokens[]` | up to 3: `tokenAddress`, `tokenSymbol`, `pnlUsd`, `pnlPercent` | |
-| `identity` | `{ name, xHandle }` from Qwerti's directory | absent = we do not know the wallet |
+| `identity` | `{ name, xHandle }` when Qwerti knows the wallet as a trader or KOL | absent = we do not know the wallet |
 | `nextCursor` | the next page | `null` = no more rows; `wallets: []` with `null` = nobody ranked |
 
 **Errors**: `invalid_argument` (also a cursor this tool did not issue), `unsupported_chain`, `request_failed`.
@@ -1308,7 +1541,7 @@ profit, win rate, activity or volume. **Not for** judging one known wallet (take
 
 **Use it when** the person pastes a wallet and asks if it is any good, what it made, what it holds, what it traded. Any
 public wallet: an EVM address is read on BNB Chain, Base and Robinhood Chain together, a Solana address on Solana. **Not
-for** the person's own wallets (take `get_wallet_balances`, `get_positions`) or one token of the wallet (take
+for** the person's own wallets (take `get_my_balances`, `get_positions`) or one token of the wallet (take
 `get_wallet_token_activity`).
 
 **Permission** `market:read`. **Cost** 5 units per call, any section.
@@ -1318,10 +1551,13 @@ for** the person's own wallets (take `get_wallet_balances`, `get_positions`) or 
 | Parameter | Type | Required | Default | Meaning |
 |---|---|---|---|---|
 | `address` | string, 20+ characters | yes | | EVM `0x…` or Solana base58 |
-| `section` | `summary`, `holdings`, `positions`, `activity` | no | `summary` | which view |
+| `section` | `summary`, `holdings`, `positions`, `activity`, `created` | no | `summary` | which view |
 | `period` | `1d`, `7d`, `30d`, `1y` | no | `30d` | `summary` only |
-| `cursor` | string | no | first page | `positions` / `activity`: `nextCursor` of the previous answer, verbatim |
-| `limit` | integer 1-100 | no | 20 | rows of `holdings`, `positions`, `activity` |
+| `from` | ISO time, UTC | no | 30 days before `to` | `activity` only: the window's start (when the person named no time, say which you used and offer the others in one short question); at most 179 days back, an earlier start is cut; later than `to` = `invalid_argument` |
+| `to` | ISO time, UTC | no | now | `activity` only: the window's end; earlier than 179 days back = `invalid_argument` naming the earliest time |
+| `chainId` | integer, one of the four chains | no | all four | `created` only |
+| `cursor` | string | no | first page | `positions` / `activity` / `created`: `nextCursor` of the previous answer, verbatim; it keeps its own window |
+| `limit` | integer 1-100 | no | 20 | rows of `holdings`, `positions`, `activity`, `created` |
 
 **Call**
 
@@ -1387,8 +1623,9 @@ for** the person's own wallets (take `get_wallet_balances`, `get_positions`) or 
 | `volumeUsd` | USD traded | |
 | `lastTransactionAt` | ISO | absent = not sent |
 | `fundedBy` | the wallet's first funder: `address`, `label` (when it is an exchange), `fundedAt` (ISO), `chainId`, `tokenAddress` and `tokenSymbol` of the funding coin, `amountRaw` (its smallest units), `amount` (human units, native coin only), `transactionHash` | absent = not known |
-| `tokensCreatedCount` | tokens this wallet created | absent = not sent |
+| `tokensCreatedCount` | tokens this wallet created on every chain the data source covers, dead ones included; section `created` lists only the live ones on the four chains, so it is usually larger | absent = not sent |
 | `topTokens[]`, `topTokensPeriod` | the best 3 tokens by profit (`chainId`, `tokenAddress`, `tokenSymbol`, `pnlUsd`, `pnlPercent`) over `topTokensPeriod` (`90d` when `period` is `1y`) | |
+| `windows` | summary only: `1d`, `7d`, `30d` and `1y`, each with `realizedPnlUsd`, `realizedPnlPercent`, `winRatePercent`, `wins`, `losses`, `trades`, `tokensTraded`, `volumeUsd`, from the same read as the period's figures and at the same cost | a window without trades has `trades`, `volumeUsd`, `realizedPnlUsd`, `wins` and `losses` at 0 and no `winRatePercent` or `realizedPnlPercent`; `1y` is the last 365 days, not the calendar year; absent with `found: false` |
 
 **Fields, `holdings`**: `balances[]` richest first, with `chainId`, `tokenAddress`, `symbol`, `name`, `tokenAmount`
 (human units, decimal string), `priceUsd` and `valueUsd` (USD, decimal strings). Spam tokens and rows under $0.01 are
@@ -1413,10 +1650,20 @@ left out; `hiddenRows` counts them. `name: null` = not known.
 | `failedChainIds` | chains whose read failed: their rows are missing | `[]` = all read |
 | `nextCursor` | next page | `null` = no more rows |
 
-**Fields, `activity`** (DEX trades, newest first; the window is `from` to `to`, ISO, the last 30 days by default):
+**Fields, `activity`** (DEX trades, newest first; the window is `from` to `to`, ISO, the last 30 days by default; the
+answer's `from` and `to` are the window actually read, after a start more than 179 days back was cut):
 `type` (`buy` or `sell`), `amount` (token units, decimal string), `valueUsd`, `priceUsd`, `marketCapUsd` (USD),
 `pnlUsd` (realised profit of a sell row, USD; on other rows it carries no meaning), `time` (ISO), plus `failedChainIds`
 and `nextCursor` as above.
+
+**Fields, `created`** (the tokens this wallet created, as the wallet page's DEV tab lists them, newest first): `tokens[]`
+with the rows of `get_markets` (`id`, `symbol`, `name`, `chainId`, `address`, `priceUsd`, `marketCapUsd`,
+`liquidityUsd`, `holders`, `volume24hUsd`, `priceChange24hPercent`) plus `createdAt` (when the data source first indexed
+the token, ISO; `null` = not known), and `nextCursor`. Only live tokens on the four chains are listed: a token with
+neither liquidity nor 24-hour volume is left out. Read it beside summary's `tokensCreatedCount` as "created N in all, M
+of them still trade here"; the count can be absent: then the list stands alone, with no pair. A page can come back short or empty while `nextCursor` is present: ask again.
+A 0 in a row (holders, liquidity, volume) can mean the data source sent nothing, as in `get_markets`. Known limit:
+without `chainId` the list pages across the four chains by offset, and a token can come twice at a page border.
 
 **Errors**: `invalid_argument` (a malformed address, a cursor this tool did not issue, a period outside the list),
 `request_failed`.
@@ -1424,7 +1671,7 @@ and `nextCursor` as above.
 ### `get_wallet_identity`
 
 **Use it when** you have wallet addresses (from signals, holders, trades) and want to know who is behind them: names
-from Qwerti's directory of known traders and KOLs. Up to 200 addresses per call. **Not for** a wallet's results (take
+for wallets Qwerti knows as traders or KOLs; any other wallet has no name, which does not mean nobody. Up to 200 addresses per call. **Not for** a wallet's results (take
 `get_wallet_profile`).
 
 **Permission** `market:read`. **Cost** 1 unit.
@@ -1441,7 +1688,7 @@ from Qwerti's directory of known traders and KOLs. Up to 200 addresses per call.
 { "name": "get_wallet_identity", "arguments": { "addresses": ["23cKMyD5BLnSyy7riTCjgbNj4sTbPQrC1Ei69X6HuAea"] } }
 ```
 
-**Answer** (this wallet is not in the directory)
+**Answer** (Qwerti does not know this wallet as a trader or KOL)
 
 ```json
 { "identities": {} }
@@ -1453,8 +1700,8 @@ from Qwerti's directory of known traders and KOLs. Up to 200 addresses per call.
 |---|---|---|
 | `identities` | an object keyed by address: EVM addresses lowercased, Solana addresses as they are | an address we do not know is simply absent; never invent a name |
 | `name` | the person's display name | |
-| `handle` | the directory's handle for the person (without `@`) | |
-| `xHandle`, `xUrl` | their account on X; quote `xHandle` as the X account, not `handle` | absent = the directory has no X link |
+| `handle` | Qwerti's handle for the person (without `@`) | |
+| `xHandle`, `xUrl` | their account on X; quote `xHandle` as the X account, not `handle` | absent = no X link is known |
 | `verified` | `true` = the source itself confirmed the address belongs to that person (not our own check) | |
 
 **Errors**: `invalid_argument`, `request_failed`.
@@ -1519,7 +1766,7 @@ it they answer `account_not_found`.
 ### `get_my_wallets`
 
 **Use it when** another tool needs one of the person's wallet addresses, or the person asks which wallets they have
-and whether trading is on for them. **Not for** balances (take `get_wallet_balances`).
+and whether trading is on for them. **Not for** balances (take `get_my_balances`).
 
 **Permission** `wallet:read`. **Cost** 1 unit.
 
@@ -1553,9 +1800,10 @@ and whether trading is on for them. **Not for** balances (take `get_wallet_balan
 
 **Errors**: `account_not_found`, `request_failed`.
 
-### `get_wallet_balances`
+### `get_my_balances`
 
-**Use it when** you need what the person holds now: before a buy (is there enough stablecoin), for a portfolio view.
+**Use it when** you need what the person holds now: before a buy (is there enough stablecoin, is the native coin above
+`nativeReserve`), for a portfolio view.
 **Not for** cost and realised profit of positions (take `get_positions`).
 
 **Permission** `wallet:read`. **Cost** 1 unit. **Chains** every terminal chain of the wallets read.
@@ -1571,7 +1819,7 @@ and whether trading is on for them. **Not for** balances (take `get_wallet_balan
 **Call**
 
 ```json
-{ "name": "get_wallet_balances", "arguments": { "limit": 20 } }
+{ "name": "get_my_balances", "arguments": { "limit": 20 } }
 ```
 
 **Answer** (illustrative values)
@@ -1582,7 +1830,8 @@ and whether trading is on for them. **Not for** balances (take `get_wallet_balan
   "balances": [
     { "chainId": 792703809, "symbol": "USDC", "tokenAddress": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", "wallet": "7Xq2kGvJ3mN9pR4sT6uW8yZ1aB3cD5eF7gH9iJ2kL4mN", "amount": "48.25", "priceUsd": "1", "valueUsd": "48.25" }
   ],
-  "total": 7
+  "total": 7,
+  "nativeReserve": [{ "chainId": 792703809, "symbol": "SOL", "amount": "0.01" }]
 }
 ```
 
@@ -1597,6 +1846,7 @@ and whether trading is on for them. **Not for** balances (take `get_wallet_balan
 | `priceUsd`, `valueUsd` | USD per token and USD value, decimal strings | |
 | `riskToken` | `true` = the Terminal flags the token as spam | absent = not flagged |
 | `total` | every row the wallets hold, before dust is left out and before `limit` | |
+| `nativeReserve[]` | the SOL an agent's buy on Solana must leave on the wallet after its priority fee and tip, so the position can still be sold and its stop loss run: `chainId`, `symbol`, `amount` (decimal string). Fixed by the Terminal, the same for every wallet; the other chains have none | |
 
 **Errors**: `wallet_not_owned` (the wallet is not the person's), `no_wallets`, `account_not_found`, `request_failed`.
 
@@ -1604,7 +1854,7 @@ and whether trading is on for them. **Not for** balances (take `get_wallet_balan
 
 **Use it when** you need what the person paid for what they hold through Terminal trades: cost, average entry, realised
 profit. **Not for** the live value (pass the ids to `get_token_info` for prices) or holdings that did not come from
-Terminal trades (take `get_wallet_balances`).
+Terminal trades (take `get_my_balances`).
 
 **Permission** `wallet:read`. **Cost** 1 unit.
 
@@ -1654,7 +1904,8 @@ An estimated open result = current price (from `get_token_info`) x `amount` - `c
 
 **Use it when** the person asks which orders and alerts they have, or before creating one (so the same one is not made
 twice). It lists limit orders, take profit / stop loss, market trades and price alerts, named as `get_trade_status`
-names them. **Not for** one order in full (take `get_trade_status`). Read-only.
+names them. **Not for** one order in full (take `get_trade_status`). Read-only. Newest first, at most 100 orders a page:
+when `total` is above what you have read, read the next `page`.
 
 **Permission** `wallet:read`. **Cost** 1 unit.
 
@@ -1663,7 +1914,8 @@ names them. **Not for** one order in full (take `get_trade_status`). Read-only.
 | Parameter | Type | Required | Default | Meaning |
 |---|---|---|---|---|
 | `status` | `active`, `triggered`, `executing`, `filled`, `failed`, `cancelled`, `expired`, `fired`, `waiting_parent`, `cancel_pending` | no | all | one status (meanings in [Order statuses](#order-statuses)) |
-| `limit` | integer 1-200 | no | 50 | rows |
+| `limit` | integer 1-100 | no | 50 | orders a page, newest first |
+| `page` | integer from 1 | no | 1 | the page, 1 = the newest orders |
 
 **Call**
 
@@ -1671,13 +1923,15 @@ names them. **Not for** one order in full (take `get_trade_status`). Read-only.
 { "name": "list_orders", "arguments": { "status": "active" } }
 ```
 
-**Answer** (illustrative row; the test account has no orders and answers `{ "total": 0, "orders": [] }`)
+**Answer** (illustrative row; the test account has no orders and answers `total: 0` with an empty `orders`)
 
 ```json
 {
   "total": 1,
+  "page": 1,
+  "totalPages": 1,
   "orders": [
-    { "orderId": "6f1c2a4e-1b2c-4d5e-8f90-a1b2c3d4e5f6", "kind": "order", "side": "buy", "immediate": false, "status": "active", "placedBy": "agent", "agentName": "My bot", "chainId": 8453, "tokenAddress": "0x940181a94a35a4569e4529a3cdfb74e38fd98631", "tokenSymbol": "AERO", "payToken": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913", "payTokenSymbol": "USDC", "amount": "25", "triggerDirection": "below", "triggerPriceUsd": "0.40", "createdAt": "2026-11-19T06:20:00.000Z", "expiryAt": "2026-11-26T06:20:00.000Z", "fillsCount": 0 }
+    { "orderId": "6f1c2a4e-1b2c-4d5e-8f90-a1b2c3d4e5f6", "kind": "order", "side": "buy", "immediate": false, "status": "active", "placedBy": "agent", "agentName": "My bot", "chainId": 8453, "tokenAddress": "0x940181a94a35a4569e4529a3cdfb74e38fd98631", "tokenSymbol": "AERO", "payToken": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913", "payTokenSymbol": "USDC", "amount": "25", "triggerDirection": "below", "triggerPriceUsd": "0.40", "createdAt": "2026-11-19T06:20:00.000Z", "expiryAt": "2026-11-26T06:20:00.000Z", "fillsCount": 0, "settings": { "slippagePercent": "auto", "priceProtectionPercent": null } }
   ]
 }
 ```
@@ -1686,6 +1940,8 @@ names them. **Not for** one order in full (take `get_trade_status`). Read-only.
 
 | Field | Meaning | Empty |
 |---|---|---|
+| `total` | every order of the filter, all pages together | |
+| `page`, `totalPages` | this page (1 = the newest orders) and how many pages of this `limit` there are | |
 | `orderId` | the id every order tool takes | |
 | `kind` | `order` or `alert` | |
 | `side` | `buy` or `sell` | |
@@ -1696,9 +1952,13 @@ names them. **Not for** one order in full (take `get_trade_status`). Read-only.
 | `payToken`, `payTokenSymbol` | the stablecoin paid (buy) or received (sell) | |
 | `amount` | decimal string: the stablecoin to spend on a buy, TOKEN units on a sell; on an alert it is not a size | |
 | `triggerDirection` | `above` or `below`: fires when the price rises to or falls to the level | |
-| `triggerPriceUsd` | the level, USD per token; a percent take profit / stop loss shows a placeholder until its buy fills | |
+| `triggerPriceUsd` | the level, USD per token | `null` = a take profit / stop loss set as a percent whose buy has not filled yet |
+| `triggerPercent` | a take profit / stop loss set as a percent from the buy's actual entry; it describes the level it was armed at, so once the level is moved (by the person in the Terminal, or with `update_order`) it is gone and `triggerPriceUsd` alone is the level | absent on a level set in USD, and on a moved level |
 | `createdAt`, `expiryAt`, `filledAt` | ISO | `filledAt` absent until filled |
 | `fillsCount` | on-chain transactions so far (`get_trade_status` lists them) | |
+| `parentOrderId` | on a take profit / stop loss leg: the buy it belongs to, as `buy_token` and `get_trade_status` give it | absent otherwise |
+| `ocoGroupId` | the pair a take profit and a stop loss form (when one executes the other is cancelled), as `buy_token` and `get_trade_status` give it | absent otherwise |
+| `settings` | what the order asks for when it executes, as [`get_trade_status`](#get_trade_status) gives it: asked for, not paid | absent on a price alert |
 | `failReason` | the Terminal's own reason name on a failed or cancelled order | absent otherwise |
 | `failCode`, `failText` | the same as `get_trade_status` gives: the code and the words to pass on | absent otherwise |
 
@@ -1734,7 +1994,7 @@ a sale realised. **Not for** orders still waiting (take `list_orders`).
 {
   "total": 1,
   "trades": [
-    { "tokenId": "792703809:DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", "side": "buy", "tokenAmount": "2113500", "usdAmount": "5", "priceUsd": "0.0000023657", "realizedPnlUsd": null, "entryPriceUsd": null, "orderId": "6f1c2a4e-1b2c-4d5e-8f90-a1b2c3d4e5f6", "status": "completed", "createdAt": "2026-11-19T06:20:08.000Z", "completedAt": "2026-11-19T06:20:11.000Z" }
+    { "tokenId": "792703809:DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", "side": "buy", "tokenAmount": "2113500", "usdAmount": "5", "priceUsd": "0.0000023657", "realizedPnlUsd": null, "entryPriceUsd": null, "orderId": "6f1c2a4e-1b2c-4d5e-8f90-a1b2c3d4e5f6", "status": "completed", "placedBy": "agent", "agentName": "Claude Code", "createdAt": "2026-11-19T06:20:08.000Z", "completedAt": "2026-11-19T06:20:11.000Z" }
   ]
 }
 ```
@@ -1750,7 +2010,9 @@ a sale realised. **Not for** orders still waiting (take `list_orders`).
 | `realizedPnlUsd` | a sell that moved a known position: USD realised, signed | `null` on buys and unknown positions |
 | `entryPriceUsd` | that position's average entry before the sale | `null` = not a sell; `"0"` = cost unknown |
 | `orderId` | the order that made the trade | `null` = a trade made by hand |
-| `status` | the on-chain TRANSACTION's state: `completed`, `failed`, `in-progress`, `action-required`, `cancelled` | |
+| `placedBy` | `agent` = an agent's trade, `user` = the person's (by hand or by their own order), as `list_orders` names it | absent = an old trade, origin not recorded |
+| `agentName` | the key or app that placed an agent's trade | absent on the person's trades |
+| `status` | always `completed`: the history holds completed trades only (running and failed orders are in `list_orders` / `get_trade_status`) | |
 | `createdAt`, `completedAt` | ISO | `completedAt: null` until the transaction ends |
 
 **Errors**: `wallet_not_owned`, `no_wallets`, `invalid_argument` (the address does not fit the chain),
@@ -1836,7 +2098,7 @@ the trade; absent without a rate), `marketCapUsd` (at the trade), `tradeTime` (I
 
 ### `get_notifications`
 
-**Use it when** the person asks what happened while they were away: alerts that fired, orders that filled, failed or
+**Use it when** the person asks what happened while they were away: price alerts whose level was reached, orders that filled, failed or
 expired, agent actions. Reading marks nothing as read.
 
 **Permission** `wallet:read`. **Cost** 1 unit.
@@ -1845,9 +2107,15 @@ expired, agent actions. Reading marks nothing as read.
 
 | Parameter | Type | Required | Default | Meaning |
 |---|---|---|---|---|
-| `group` | `alerts`, `orders` | yes | | `alerts` = fired price alerts, `orders` = order events |
+| `group` | `alerts`, `orders` | yes | | `alerts` = price alerts whose level was reached, `orders` = order events |
 | `cursor` | string | no | newest page | `cursor` of the previous answer, verbatim |
+| `since` | ISO time, UTC | no | everything | only items created after this time: the `createdAt` of the newest item you already read |
 | `limit` | integer 1-100 | no | 50 | rows |
+
+**Polling for what is new.** Keep the `createdAt` of the newest item you read and pass it as `since` next time: only
+items created after it come back, newest first. `cursor` then says whether there is more that is new: `null` = the page
+reached `since` and nothing new is left; a cursor = the page was full of new items, so read the next one with that
+`cursor` and the same `since`.
 
 **Call**
 
@@ -1872,16 +2140,17 @@ expired, agent actions. Reading marks nothing as read.
 | Field | Meaning | Empty |
 |---|---|---|
 | `unread` | `{ alerts, orders }`: the unread count of EACH group, whatever `group` you asked | |
-| `items[]` | newest first | `[]` = nothing in that group |
+| `items[]` | newest first | `[]` = nothing in that group (with `since`: nothing new since then) |
 | `event` | `alerts`: `alert_fired`. `orders`: `order_filled`, `order_cancelled`, `expired`, `position_gone`, `sell_blocked`, `gas_unavailable`, `price_sanity_hold`, `price_protection_triggered`, `sell_retrying`, `sell_attempts_exhausted`, `agent_order_created`, `agent_order_edited`, `agent_order_failed` | |
 | `orderId` | the order or alert the event is about | absent on account-level events |
 | `createdAt`, `readAt` | ISO | `readAt` absent = unread |
 | `tokenTicker` | the token | absent = not known |
 | `payload` | the event's figures as the Terminal stored them, only those the event has: `chainId`, `triggerPrice`, `firedPriceUsd`, `amount` (strings), `token`, `triggerDirection`, `failReason`, `agentName`, `side` | |
 | `order` | `{ kind, side, isLeg (a take-profit / stop-loss leg), immediate (a market trade) }` | absent on account-level events |
-| `cursor` | the next (older) page | `null` = no older page |
+| `cursor` | the next (older) page | `null` = no older page (with `since`: nothing new left) |
 
-**Errors**: `invalid_argument` (a cursor this tool did not issue), `account_not_found`, `request_failed`.
+**Errors**: `invalid_argument` (a cursor this tool did not issue, `since` not an ISO time), `account_not_found`,
+`request_failed`.
 
 ## Editing the person's lists
 
@@ -1984,7 +2253,7 @@ does not fit the chain), `list_full` (100 tokens: remove one first), `unsupporte
 **Use it when** the person asks how much they would get ("what do 50 USDC buy of BONK"), or before a buy to show the
 expected output, fees and price impact. It prices the swap exactly as the Terminal would execute it, from the person's
 own wallet. It is an estimate: nothing is signed or sent. **Not for** a check of the balance: the quote does not read
-it (take `get_wallet_balances`).
+it (take `get_my_balances`).
 
 **Permission** `quote:read`. **Cost** 1 unit. **Chains** the four, both sides.
 
@@ -1993,7 +2262,7 @@ it (take `get_wallet_balances`).
 | Parameter | Type | Required | Default | Meaning |
 |---|---|---|---|---|
 | `fromChainId` | integer, one of the four chains | yes | | chain of the token paid |
-| `fromToken` | string | yes | | address of the token paid (a native coin: its native address as the Terminal reports it) |
+| `fromToken` | string | no | the chain's stablecoin, as `buy_token` pays by default | address of the token paid (a native coin: its native address as the Terminal reports it) |
 | `toChainId` | integer, one of the four chains | yes | | chain of the token bought |
 | `toToken` | string | yes | | address of the token bought |
 | `amount` | string or number | yes | | amount of the FROM token, human units: `"0.5"` or `0.5`, never base units |
@@ -2011,8 +2280,8 @@ it (take `get_wallet_balances`).
 ```json
 {
   "quoteId": "q_3f9a2c71",
-  "from": { "chainId": 792703809, "token": "USDC", "amount": "10", "usd": "10", "wallet": "7Xq2kGvJ3mN9pR4sT6uW8yZ1aB3cD5eF7gH9iJ2kL4mN" },
-  "to": { "chainId": 792703809, "token": "BONK", "amount": "4205391.42", "usd": "9.94" },
+  "from": { "chainId": 792703809, "token": "USDC", "tokenAddress": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", "amount": "10", "usd": "10", "wallet": "7Xq2kGvJ3mN9pR4sT6uW8yZ1aB3cD5eF7gH9iJ2kL4mN" },
+  "to": { "chainId": 792703809, "token": "BONK", "tokenAddress": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", "amount": "4205391.42", "usd": "9.94" },
   "fees": { "provider": { "usd": "0", "tokenAmount": "0", "percent": "0" }, "qwerti": { "usd": "0.05", "tokenAmount": "0.05", "percent": "0.5" } },
   "priceImpactPercent": "0.01",
   "priceImpactUsd": "0.001",
@@ -2029,6 +2298,7 @@ it (take `get_wallet_balances`).
 |---|---|---|
 | `quoteId` | informational only | |
 | `from.amount`, `from.usd` | what is spent: FROM-token units and USD (decimal strings); `from.wallet` the wallet quoted from | |
+| `from.tokenAddress`, `to.tokenAddress` | the address of each side's token: with `fromToken` left out, the stablecoin the quote spent | |
 | `to.amount`, `to.usd` | expected output: units of the token bought and USD (decimal strings) | |
 | `fees.provider`, `fees.qwerti` | the route's fee and Qwerti's fee: `usd`, `tokenAmount` (FROM-token units), `percent` (percent points of the amount) | `"0"` = no such fee |
 | `priceImpactPercent`, `priceImpactUsd` | how much the trade moves the price: percent points and USD (decimal strings); larger = worse | |
@@ -2052,9 +2322,11 @@ it (take `get_wallet_balances`).
 Trading tools work only on a key or connection made with Auto trading on (`trade:execute`, `orders:manage`). They
 trade from the person's terminal wallet: a buy pays the chain's stablecoin (see [Tokens and chains](#tokens-and-chains))
 and may buy any token of the chain, a native coin (SOL, BNB, ETH) included, which arrives as the native coin; a sell
-returns a stablecoin. Native coins cannot be sold or spent by the agent. Buys are capped by the person's Max per trade
+returns a stablecoin. Native coins cannot be sold or spent by the agent: a sell of one (market, limit order, take
+profit, stop loss) and take profit / stop loss on a buy of one are refused with `native_coin_sell`, since the native
+coin pays the wallet's network fees. Buys are capped by the person's Max per trade
 and Max per day for this key; sells are not. Every answer is `orders` (see [Life of a trade or
-order](#life-of-a-trade-or-order)); refusals are listed there too. Trading tools cost no units and do not count in the
+order](#life-of-a-trade-or-order)), except `cancel_orders`; refusals are listed there too. Trading tools cost no units and do not count in the
 per-minute limit; creating, changing and cancelling orders counts in the 30 order changes per minute.
 
 ### Execution settings: presets, priority fee, tip, MEV protection
@@ -2078,12 +2350,16 @@ against their ranges on every chain: a value outside its range is refused on BNB
 - SOL amounts are decimals with at most 9 decimals (one lamport). A value outside its range is refused with
   `invalid_argument` naming that parameter, never rounded into the range.
 - The priority fee and the tip are paid from the person's SOL on every trade, on top of the trade itself.
+- Every order in an answer shows in `settings` what it was placed with, read from the order itself, in the same units:
+  `slippagePercent` (`"auto"` = Auto), `priceProtectionPercent` (`null` = off) and, on Solana orders only, `solana` with
+  `priorityFeeSol`, `bribeSol` and `mevProtect`. These are the values asked for, not fees paid. The `preset` number is not
+  kept with the order.
 
 ### `get_trade_presets`
 
 **Use it when** the person says "use my preset", or asks what slippage, priority fee or tip their trades use. It reads
-the person's three presets from the Terminal and which one is active. Read-only: only the person changes presets, in the
-Terminal.
+the person's three presets from the Terminal and which one is active. To change one, on the person's word, take
+`update_trade_preset`.
 
 **Permission** `wallet:read`. **Cost** 1 unit.
 
@@ -2123,10 +2399,63 @@ Terminal.
 **Errors**: `insufficient_scope`, `account_not_found` and `access_denied` (do not retry), `request_failed` (try again in
 a minute).
 
+### `update_trade_preset`
+
+**Use it when** the person asks to change a preset ("set preset 2 to 10 % slippage", "turn the tip off in my fast
+preset"), or says yes to a change you proposed. Never in an unattended round. Show the values before and after first:
+these are also the settings of the person's own trading in the Terminal, and every trade made with the preset pays its
+priority fee and tip in SOL and accepts its slippage. **Not for** one trade's settings (pass them to the trading tool).
+
+**Permission** `trade:execute` (Auto trading). **Cost** 1 unit.
+
+**Parameters** (only `preset` is required; pass only what changes, in the units of `get_trade_presets`)
+
+| Parameter | Type | Required | Default | Meaning |
+|---|---|---|---|---|
+| `preset` | integer 1-3 | yes | | which preset |
+| `slippagePercent` | number or `"auto"` | no | unchanged | percent points 0.1-50, at most one decimal; `"auto"` = sized from the pool's liquidity |
+| `priorityFeeSol` | string or number | no | unchanged | Solana priority fee in SOL, 0.00001 to 0.01 |
+| `bribeSol` | string or number | no | unchanged | Solana tip in SOL, 0.000005 to 0.03, or `"0"` for no tip |
+| `mevProtect` | boolean | no | unchanged | Solana MEV protection on or off |
+| `priceProtectionPercent` | number or `null` | no | unchanged | limit buys: percent points 0.1-50, at most one decimal; `null` = off |
+| `makeActive` | boolean | no | unchanged | `true` = also make it the preset the Terminal uses |
+
+**Call**
+
+```json
+{ "name": "update_trade_preset", "arguments": { "preset": 2, "slippagePercent": 10, "bribeSol": "0" } }
+```
+
+**Answer**
+
+```json
+{
+  "activePreset": 1,
+  "before": { "preset": 2, "slippagePercent": "auto", "priorityFeeSol": "0.001", "bribeSol": "0.001", "mevProtect": true, "priceProtectionPercent": null },
+  "after": { "preset": 2, "slippagePercent": 10, "priorityFeeSol": "0.001", "bribeSol": "0", "mevProtect": true, "priceProtectionPercent": null }
+}
+```
+
+Everything not passed stays as it was: the other fields of this preset, the two other presets and the person's amount
+sets. The Terminal checks the values as its own settings form does; a Terminal tab already open shows them after a
+reload. One call at a time: two at once can lose one change; after a change read `get_trade_presets` again.
+
+**Errors**
+
+| Code | When | Do |
+|---|---|---|
+| `invalid_argument` | nothing to change, a value out of range (the message names the field and its range) or SOL not as a plain decimal | fix that field; never repeat the same call |
+| `agent_stopped` | the person pressed Stop agent: a preset sets the fee, tip and slippage of their next trades, so nothing changes | tell them; they resume it in Settings, Connected agents |
+| `presets_not_saved` | the person never saved trade settings to the account (`get_trade_presets` `saved: false`): they still live in the browser and move to the account the next time the person opens the Terminal | ask them to open the Terminal once, then try again |
+| `insufficient_scope` | the connection has no Auto trading, read now as a trade reads it: switched off after the token was issued counts too | tell the person; a key with Auto trading is needed |
+| `grant_inactive` | the key or connection was revoked or has expired | tell the person; a new key or sign-in is needed |
+| `account_not_found`, `access_denied`, `request_failed` | as for `get_trade_presets` | |
+
 ### `buy_token`
 
 **Use it when** the person asks to buy a token now for an amount ("buy $50 of BONK", "ape 20 USDC into this"),
-optionally with take profit and stop loss attached. **Not for** a buy at a lower price later (take
+optionally with take profit and stop loss attached. They arm when the buy fills and each lives 7 days after the fill:
+extend one with `update_order` `expiryAt` (at most 30 days from now). **Not for** a buy at a lower price later (take
 `create_limit_order`) or research (take `get_token_safety_report`).
 
 **Permission** `trade:execute`. **Cost** 0 units. **Chains** the four.
@@ -2144,10 +2473,10 @@ optionally with take profit and stop loss attached. **Not for** a buy at a lower
 | `priorityFeeSol` | string or number | no | the preset's, else 0.0002 | Solana: priority fee in SOL, 0.00001 to 0.01 |
 | `bribeSol` | string or number | no | the preset's, else no tip | Solana: tip in SOL, 0.000005 to 0.03, or `"0"` |
 | `mevProtect` | boolean | no | `true` | Solana: protection against front-running and sandwich attacks |
-| `takeProfit` | object | no | | a take-profit sell that waits until the buy fills: exactly one of the two fields below |
+| `takeProfit` | object | no | | a take profit sell that waits until the buy fills: exactly one of the two fields below |
 | `takeProfit.priceUsd` | string | no | | the level, USD per token, decimal string |
 | `takeProfit.percent` | number above 0 | no | | distance above the actual entry price, percent (`50` = +50 %) |
-| `stopLoss` | object | no | | a stop-loss sell that waits until the buy fills: exactly one of the two fields below |
+| `stopLoss` | object | no | | a stop loss sell that waits until the buy fills: exactly one of the two fields below |
 | `stopLoss.priceUsd` | string | no | | the level, USD per token, decimal string |
 | `stopLoss.percent` | number above 0 | no | | distance below the actual entry price, percent (`20` = -20 %) |
 | `idempotencyKey` | string, 1-200 characters | yes | | a fresh unique id per intended buy; the SAME one on a retry (see [Retries](#retries-and-idempotencykey)) |
@@ -2169,6 +2498,7 @@ optionally with take profit and stop loss attached. **Not for** a buy at a lower
       "chainId": 792703809, "tokenAddress": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", "payToken": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
       "amount": "5", "triggerDirection": "above", "triggerPriceUsd": "0.0000023654", "placedBy": "agent", "agentName": "My bot", "attempts": 1,
       "createdAt": "2026-11-19T06:20:08.000Z", "expiryAt": "2026-11-19T06:25:08.000Z", "filledAt": "2026-11-19T06:20:11.000Z",
+      "settings": { "slippagePercent": "auto", "priceProtectionPercent": null, "solana": { "priorityFeeSol": "0.0002", "bribeSol": "0", "mevProtect": true } },
       "fills": [{ "status": "completed", "txHash": "4qQm8b2vR6nT1sYx9cZ3wE5uJ7kL2pA4dF6gH8jK1mN3oP5rS7tU9vW2xY4zA6bC8dE1fG3hJ5kL7mN9pQ2rS4tU6v", "spent": "5", "spentToken": "USDC", "received": "2113500", "receivedToken": "BONK", "spentUsd": "5", "receivedUsd": "4.9984", "explorerUrl": "<link to the transaction on the chain explorer>", "completedAt": "2026-11-19T06:20:11.000Z" }]
     },
     { "orderId": "9a8b7c6d-5e4f-4a3b-9c2d-1e0f9a8b7c6d", "kind": "order", "side": "sell", "immediate": false, "status": "active", "done": false, "next": "wait", "parentOrderId": "6f1c2a4e-1b2c-4d5e-8f90-a1b2c3d4e5f6", "ocoGroupId": "c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f", "fills": [] }
@@ -2177,18 +2507,25 @@ optionally with take profit and stop loss attached. **Not for** a buy at a lower
 }
 ```
 
-**Fields**: `orders[0]` is the buy, then its take-profit and stop-loss legs (each a sell order; together they form a
+**Fields**: `orders[0]` is the buy, then its take profit and stop loss legs (each a sell order; together they form a
 pair, `ocoGroupId`, and each points to the buy with `parentOrderId`). Every order has the shape in the
-[`get_trade_status`](#get_trade_status) card. `remainingDailyUsd`: USD this key may still buy in the rolling 24 hours,
-decimal string; `null` = Unlimited. `replayed: true` = the same `idempotencyKey` already placed these orders and
-nothing new was bought.
+[`get_trade_status`](#get_trade_status) card. The legs are read after the buy's wait: once it filled they are `active`,
+with `triggerPriceUsd` counted from the actual entry and an `expiryAt` of their own (7 days); a leg still
+`waiting_parent` had not armed when it was read (the buy still running, or filled later in the call): read it again with
+`get_trade_status` or `list_orders` before telling the person the position is protected. `remainingDailyUsd`: USD this key may still buy in the rolling 24 hours,
+decimal string; `null` = Unlimited. It is read with the outcome, by the same count as `get_usage`'s: a sent buy counts by
+the USD value of the stablecoin its transaction spends, a buy not yet sent by its `amount`. `replayed: true` = the same `idempotencyKey` already placed these orders and
+nothing new was bought; they read as `get_trade_status` reads them now, `fills` included, and `remainingDailyUsd` is
+there too, read now.
 
 **How to read the answer.** The call waits up to 15 seconds for the outcome, so `status` is often final. Act on `next`:
 `final` (report `fills[0].spent` / `received`, or `failText`), `poll` (call `get_trade_status` in 3 to 5 seconds),
 `check_positions` (never buy again). A buy whose stablecoin balance is short is refused at once with
-`insufficient_balance` and nothing is placed. Price check: see [Price check and slippage](#price-check-and-slippage).
+`insufficient_balance` and nothing is placed. On Solana a buy that would leave less than 0.01 SOL after its priority fee and tip (`nativeReserve` in
+`get_my_balances`) is refused at once with `insufficient_native_reserve`. Price check: see [Price check and slippage](#price-check-and-slippage).
 
-**Errors**: the refusals and outcomes in [Life of a trade or order](#life-of-a-trade-or-order). Live example on a
+**Errors**: the refusals and outcomes in [Life of a trade or order](#life-of-a-trade-or-order); a buy of a native coin
+with `takeProfit` or `stopLoss` is refused with `native_coin_sell` (the legs would sell it). Live example on a
 connection without Auto trading:
 
 ```json
@@ -2229,13 +2566,15 @@ capped). A market sell whose token balance is gone ends `no_position` at once.
 
 **Errors**: as for `buy_token`; specific to sells: `no_position` (none of the token held), `insufficient_balance` (an
 exact `amount` above the balance), `balance_unavailable` (the balance could not be read to size a percent),
-`invalid_argument` (both or neither of `percent` and `amount`, or a share under the token's smallest unit).
+`invalid_argument` (both or neither of `percent` and `amount`, or a share under the token's smallest unit),
+`native_coin_sell` (the chain's native coin, SOL, BNB or ETH, is never sold: it pays the network fees).
 
 ### `get_trade_status`
 
 **Use it when** you need where one order, market trade or alert stands: after `buy_token` / `sell_token` answered
 `next: poll`, when the person asks about an order, or to read an order id from `list_orders` in full. Works for any
-order of the account, placed by the person or an agent.
+order of the account, placed by the person or an agent. It needs `orders:manage`, which comes with Auto trading;
+without it `list_orders` shows the same orders.
 
 **Permission** `orders:manage`. **Cost** 0 units.
 
@@ -2262,7 +2601,8 @@ order of the account, placed by the person or an agent.
       "chainId": 8453, "tokenAddress": "0x940181a94a35a4569e4529a3cdfb74e38fd98631", "payToken": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
       "amount": "25", "triggerDirection": "above", "triggerPriceUsd": "0.4416", "placedBy": "agent", "agentName": "My bot", "attempts": 1,
       "lastAttemptFailCode": "price_moved", "lastAttemptFailText": "The price moved more than the slippage from the measured price, so nothing was bought or sold",
-      "createdAt": "2026-11-19T06:20:08.000Z", "expiryAt": "2026-11-19T06:25:08.000Z", "fills": []
+      "createdAt": "2026-11-19T06:20:08.000Z", "expiryAt": "2026-11-19T06:25:08.000Z",
+      "settings": { "slippagePercent": 3, "priceProtectionPercent": null }, "fills": []
     }
   ]
 }
@@ -2283,16 +2623,22 @@ order of the account, placed by the person or an agent.
 | `payToken` | the stablecoin paid (buy) or received (sell) | |
 | `amount` | decimal string: the stablecoin spent on a buy, TOKEN units on a sell | |
 | `triggerDirection` | `above` or `below` | |
-| `triggerPriceUsd` | USD per token: the level of a limit order, take profit, stop loss or alert; on a market order the price measured when it was placed | |
+| `triggerPriceUsd` | USD per token: the level of a limit order, take profit, stop loss or alert; on a market order the price measured when it was placed | `null` = a take profit / stop loss set as a percent whose buy has not filled yet: its level is counted from the actual entry then |
+| `triggerPercent` | a take profit / stop loss set as a percent from the buy's actual entry (`30` = 30 %); gone once the level is moved, by the person or with `update_order` | absent on a level set in USD, and on a moved level |
 | `placedBy`, `agentName` | `user` or `agent`; the key or app as the person named it | `agentName` absent on the person's own orders |
 | `attempts` | tries so far | |
 | `failCode`, `failText` | on `failed` or `cancelled`: the code and the words to pass on ([Outcomes](#outcomes-of-a-finished-order-failcode-with-failtext-to-relay)) | absent otherwise |
 | `failReason` | the Terminal's own reason name | absent unless failed or cancelled |
-| `lastAttemptFailCode`, `lastAttemptFailText` | while it still runs: why its last try failed; it retries on its own | absent when no try failed |
-| `parentOrderId` | on a take-profit / stop-loss leg: the buy it belongs to | absent otherwise |
+| `lastAttemptFailCode`, `lastAttemptFailText` | while it still runs: why its last try failed, it retries on its own; on a market order that ended `not_started` after a try: why that try failed | absent when no try failed |
+| `parentOrderId` | on a take profit / stop loss leg: the buy it belongs to | absent otherwise |
 | `ocoGroupId` | the pair a leg belongs to | absent otherwise |
 | `createdAt`, `expiryAt` | ISO; a market order's `expiryAt` closes its 5-minute window to start | |
 | `filledAt`, `cancelledAt` | ISO | absent until it happens |
+| `settings` | what the order asks for when it executes, read from the order itself; the values asked for, not fees paid (the call's `preset` number is not kept) | absent on a price alert |
+| `settings.slippagePercent` | percent points (`2` = 2 %) | `"auto"` = Auto, sized from the pool when it executes |
+| `settings.priceProtectionPercent` | limit buys: the buy does not execute while its price per token is more than this many percent above its level | `null` = off |
+| `settings.solana.priorityFeeSol`, `bribeSol` | Solana priority fee and tip, SOL, decimal strings | `bribeSol: "0"` = no tip; an order without its own priority fee shows the Terminal's default, as `get_trade_presets` does |
+| `settings.solana.mevProtect` | `true` = sent with protection against front-running and sandwich attacks | `solana` absent on BNB Chain, Base and Robinhood Chain |
 | `fills[]` | its on-chain transactions | `[]` = nothing sent yet |
 | `fills[].status` | the TRANSACTION's state, not the order's: `in-progress`, `completed`, `failed`, `action-required`, `cancelled` | |
 | `fills[].txHash`, `explorerUrl` | the transaction and its page on the chain explorer | `txHash: null` = not sent yet; `explorerUrl` absent = no on-chain link yet |
@@ -2307,8 +2653,12 @@ order of the account, placed by the person or an agent.
 ### `create_limit_order`
 
 **Use it when** the person wants to buy or sell when the price reaches a level ("buy $100 if it drops to $0.40", "sell
-half at $2"). Below the current price it waits for a fall, above for a rise. **Not for** now (take `buy_token` /
-`sell_token`) or protecting a position already held (take `set_take_profit_stop_loss`).
+half at $2", "buy the breakout above $0.0023"). Its side: `triggerDirection` `above` fires on a rise to the level,
+`below` on a fall to it. Without it the level picks the side against our price at placing (below it waits for a fall,
+above for a rise), so a level close to the price may land on the side you did not mean: pass `triggerDirection` whenever
+the side matters. A `triggerDirection` whose level our price has already reached is refused with `trigger_already_met`,
+naming our price; the side is never turned over. **Not for** now (take `buy_token` / `sell_token`) or protecting a
+position already held (take `set_take_profit_stop_loss`).
 
 **Permission** `orders:manage`. **Cost** 0 units; counts in the 30 order changes per minute. **Chains** the four.
 
@@ -2320,6 +2670,7 @@ half at $2"). Below the current price it waits for a fall, above for a rise. **N
 | `chainId` | integer: `792703809`, `56`, `8453`, `4663` | yes | | |
 | `tokenAddress` | string | yes | | the token |
 | `triggerPriceUsd` | string | yes | | the level, USD per token, decimal string |
+| `triggerDirection` | `above`, `below` | no | from the level against our price | `above` = fire when the price rises to the level, `below` = when it falls to it |
 | `amount` | string or number | no | | buy: stablecoin to spend (required for a buy); sell: TOKEN units |
 | `percent` | number above 0, up to 100 | no | | sell only: share of the balance at placing time (instead of `amount`) |
 | `payToken` | string | no | the chain's first stablecoin | the stablecoin a buy pays or a sell receives |
@@ -2329,10 +2680,10 @@ half at $2"). Below the current price it waits for a fall, above for a rise. **N
 | `priorityFeeSol` | string or number | no | the preset's, else 0.0002 | Solana: priority fee in SOL, 0.00001 to 0.01 |
 | `bribeSol` | string or number | no | the preset's, else no tip | Solana: tip in SOL, 0.000005 to 0.03, or `"0"` |
 | `mevProtect` | boolean | no | `true` | Solana: protection against front-running and sandwich attacks |
-| `takeProfit` | object | no | | buy only: a take-profit leg armed after the buy fills; exactly one field |
+| `takeProfit` | object | no | | buy only: a take profit leg armed after the buy fills; exactly one field |
 | `takeProfit.priceUsd` | string | no | | the level, USD per token |
 | `takeProfit.percent` | number above 0 | no | | distance above the actual entry, percent |
-| `stopLoss` | object | no | | buy only: a stop-loss leg armed after the buy fills; exactly one field |
+| `stopLoss` | object | no | | buy only: a stop loss leg armed after the buy fills; exactly one field |
 | `stopLoss.priceUsd` | string | no | | the level, USD per token |
 | `stopLoss.percent` | number above 0 | no | | distance below the actual entry, percent |
 | `idempotencyKey` | string, 1-200 characters | yes | | a fresh unique id per intended order |
@@ -2343,19 +2694,32 @@ half at $2"). Below the current price it waits for a fall, above for a rise. **N
 { "name": "create_limit_order", "arguments": { "side": "buy", "chainId": 8453, "tokenAddress": "0x940181a94A35A4569E4529A3CDfB74e38FD98631", "triggerPriceUsd": "0.40", "amount": "25", "expiryDays": 7, "idempotencyKey": "limit-aero-2026-11-19-001" } }
 ```
 
-**Answer**: `orders` with the order first, `status: "active"`, `next: "wait"`, then its legs (`waiting_parent`). A buy
-also carries `remainingDailyUsd`. The key's Max per trade is checked now; Max per day and the stablecoin balance are
-checked again when it fires, and it can be refused then (`limit_daily`, `insufficient_balance`). When it fires it takes
-its turn behind other trades spending the same coin from this wallet on this chain.
+**Answer**: `orders` with the order first, `status: "active"`, `next: "wait"`, then its legs (`waiting_parent`; a leg
+set as a percent reads `triggerPriceUsd: null` with its `triggerPercent` until the buy fills). The answer carries
+`referencePriceUsd`, our USD price per token the level was compared with, and `referencePriceAt`, ISO, the time of the
+call (the price itself can be up to 10 seconds older):
+our price follows the token's trades across its pools and can differ from the latest trade on a chart or trade feed
+read elsewhere. The key's Max per trade is checked now; Max per day and the stablecoin balance are
+checked again when it fires, and it can be refused then (`limit_daily`, `insufficient_balance`). A buy on Solana placed
+while the wallet holds less SOL than its priority fee, tip and the reserve is placed all the same, with `nativeReserveWarning` in the
+answer (the numbers and what to top up); if it fires still short, it ends `cancelled` with `insufficient_native_reserve`.
+Sells never check the reserve. When it fires it takes
+its turn behind other trades spending the same coin from this wallet on this chain. Which price fires it, at what price
+it then trades, and how often it retries: [When a limit order, take profit or stop loss
+fires](#when-a-limit-order-take-profit-or-stop-loss-fires).
 
-**Errors**: `trigger_already_met` (the price is already past the level: offer `buy_token` / `sell_token` now),
-`invalid_argument` (a buy without `amount`, legs on a sell, a malformed level or expiry), `order_limit_reached`, and the
-other refusals in [Life of a trade or order](#refusals-when-placing-error-nothing-was-placed).
+**Errors**: `trigger_already_met` (the level is at our price, or our price already reached it on the side
+`triggerDirection` named; the message, `referencePriceUsd` and `referencePriceAt` give our price: offer `buy_token` /
+`sell_token` now, or another level), `invalid_argument` (a buy without `amount`, legs on a sell, a malformed level or
+expiry, a `triggerDirection` other than `above` or `below`), `native_coin_sell` (a sell of
+the chain's native coin, or legs on a buy of it), `no_position` (a sell of a token the wallet does not hold),
+`order_limit_reached`, and the other refusals in [Life of a trade or order](#refusals-when-placing-error-nothing-was-placed).
 
 ### `set_take_profit_stop_loss`
 
 **Use it when** the person holds a token and wants it protected: sell a share when the price rises to a target, falls to
-a stop, or both. With both, they form a pair: when one executes, the other is cancelled. These sells stay active even if
+a stop, or both. With both, they form a pair: when one executes, the other is cancelled. Each lives 7 days unless you
+pass `expiryDays` (up to 30) and can be extended later with `update_order` `expiryAt`; these sells stay active even if
 the key is revoked later. **Not for** a new buy with protection (take `buy_token` with `takeProfit` / `stopLoss`).
 
 **Permission** `orders:manage`. **Cost** 0 units; counts in the 30 order changes per minute. **Chains** the four.
@@ -2367,10 +2731,11 @@ the key is revoked later. **Not for** a new buy with protection (take `buy_token
 | `chainId` | integer: `792703809`, `56`, `8453`, `4663` | yes | | |
 | `tokenAddress` | string | yes | | the token held |
 | `percent` | number above 0, up to 100 | yes | | share of the current balance to sell, rounded down |
-| `takeProfit` | object | no | | the take-profit level, the same object as `buy_token`'s leg without `percent` |
+| `takeProfit` | object | no | | the take profit level, the same object as `buy_token`'s leg without `percent` |
 | `takeProfit.priceUsd` | string | yes, inside `takeProfit` | | USD per token, above the current price |
-| `stopLoss` | object | no | | the stop-loss level |
+| `stopLoss` | object | no | | the stop loss level |
 | `stopLoss.priceUsd` | string | yes, inside `stopLoss` | | USD per token, below the current price |
+| `expiryDays` | integer 1-30 | no | `7` | days until each order expires |
 | `receiveToken` | string | no | the chain's first stablecoin | the stablecoin to receive |
 | `slippagePercent` | number 0.1-50 | no | the preset's, else Auto | tolerance, percent points |
 | `preset` | integer 1-3 | no | | the person's preset (see [Execution settings](#execution-settings-presets-priority-fee-tip-mev-protection)) |
@@ -2386,17 +2751,29 @@ the key is revoked later. **Not for** a new buy with protection (take `buy_token
 ```
 
 **Answer**: `orders` with one sell, or the two legs of the pair (`status: "active"`, `next: "wait"`, a shared
-`ocoGroupId`).
+`ocoGroupId`), and `referencePriceUsd` / `referencePriceAt`: our USD price per token the levels were compared with (take
+profit above it, stop loss below) and the time of the call (the price can be up to 10 seconds older). A level fires on the Terminal's live price and the sell then goes at the market, with no floor at the
+level: see [When a limit order, take profit or stop loss fires](#when-a-limit-order-take-profit-or-stop-loss-fires).
 
 **Errors**: `invalid_argument` (neither level, take profit not above or stop loss not below the price), `no_position`,
-`balance_unavailable`, and the refusals in [Life of a trade or order](#refusals-when-placing-error-nothing-was-placed).
+`balance_unavailable`, `native_coin_sell` (the chain's native coin is never sold), and the refusals in [Life of a trade
+or order](#refusals-when-placing-error-nothing-was-placed).
 
 ### `update_order`
 
 **Use it when** the person asks to move an order's level or expiry ("move my stop to $1.40"). Works on an `active`
 order placed through an agent (any key of the account) and on every sell (take profit, stop loss, limit sell). A buy
-order or price alert the person placed is theirs: it is refused with `person_order` (you may still cancel it). The
-person is notified of every change.
+order or price alert the person placed is theirs: it is refused with `person_order` (you may still cancel it). An
+order that sells the chain's native coin (SOL, BNB, ETH) is refused with `native_coin_sell`, whoever placed it (you may
+still cancel it). The person is notified of every change.
+
+**An order keeps its side.** One that waits for a fall (a stop loss, a limit buy) takes a new level only below our
+price; one that waits for a rise (a take profit, a limit sell, a breakout buy) only above it. A level on the other side
+is refused with `trigger_already_met`, naming our price, and nothing changes: a stop loss pulled above the price would
+otherwise wait for a rise and never sell on the fall. To wait on the other side, cancel the order and place a new one. A
+price alert takes its side from the new level, as when it was placed (below the price it alerts on a fall, above on a
+rise). Before moving a stop up, read the price: the new level must be under it. A take profit / stop loss still waiting for its buy (`waiting_parent`) cannot be changed until
+the buy fills (`order_not_editable`): to change it before that, cancel the buy (its legs go with it) and place it again.
 
 **Permission** `orders:manage`. **Cost** 0 units; counts in the 30 order changes per minute.
 
@@ -2414,14 +2791,18 @@ person is notified of every change.
 { "name": "update_order", "arguments": { "orderId": "9a8b7c6d-5e4f-4a3b-9c2d-1e0f9a8b7c6d", "triggerPriceUsd": "0.0000021" } }
 ```
 
-**Answer**: `orders` with the changed order. **Errors**: `person_order`, `order_not_editable` (no longer `active`),
-`order_not_found`, `invalid_argument`, and the other refusals in [Life of a trade or
+**Answer**: `orders` with the changed order and its `triggerDirection` (unchanged for an order); when the level moved, also
+`referencePriceUsd` (our USD price per token the new level was compared with) and `referencePriceAt` (ISO, the time of the
+call; the price can be up to 10 seconds older). **Errors**: `person_order`,
+`native_coin_sell` (the order sells the chain's native coin), `order_not_editable` (no longer `active`, or a leg waiting
+for its buy), `trigger_already_met` (the new level is on the other side of our price: the text says which side the
+order waits on and our price), `order_not_found`, `invalid_argument`, and the other refusals in [Life of a trade or
 order](#refusals-when-placing-error-nothing-was-placed).
 
 ### `cancel_order`
 
-**Use it when** the person asks to cancel an order that has not started executing (`active`, or a take-profit /
-stop-loss leg waiting for its buy). Works on any order of the account, the person's own included; the person is
+**Use it when** the person asks to cancel an order that has not started executing (`active`, or a take profit /
+stop loss leg waiting for its buy). Works on any order of the account, the person's own included; the person is
 notified. A market trade already running cannot be cancelled. For a price alert use `delete_price_alert`.
 
 **Permission** `orders:manage`. **Cost** 0 units; counts in the 30 order changes per minute.
@@ -2440,6 +2821,545 @@ notified. A market trade already running cannot be cancelled. For a price alert 
 
 **Answer**: `orders` with the order `cancelled` (`failCode: "cancelled"`). **Errors**: `order_not_editable` (already
 executing or finished), `order_not_found`, `invalid_argument` (an alert id: use `delete_price_alert`).
+
+### `cancel_orders`
+
+**Use it when** the person asks to cancel what this agent placed, all at once or for one token ("cancel all your orders",
+"clear your BONK orders before the new grid"). It cancels every order and price alert that THIS connection (this API
+key or this sign-in) placed and that has not started executing. **Not for** the person's own orders or those of their
+other agents: those stay, cancel them one by one with `cancel_order`.
+
+**Permission** `orders:manage` (price alerts also need `account:write`). **Cost** 0 units; one call counts as one order
+change in the 30 per minute, however many orders it cancels.
+
+**Parameters** (all optional; `chainId` and `tokenAddress` together or not at all)
+
+| Parameter | Type | Required | Default | Meaning |
+|---|---|---|---|---|
+| `chainId` | integer: `792703809`, `56`, `8453`, `4663` | no | every chain | with `tokenAddress`: that token's orders only |
+| `tokenAddress` | string | no | every token | with `chainId`: the token bought, sold or watched |
+| `side` | `buy`, `sell` | no | both, and price alerts | `buy` = buy orders only, `sell` = sell orders only (take profits, stop losses, limit sells; a take profit / stop loss still waiting for its buy stays); with a `side`, price alerts stay |
+
+**Call**
+
+```json
+{ "name": "cancel_orders", "arguments": { "chainId": 792703809, "tokenAddress": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", "side": "buy" } }
+```
+
+**Answer** (illustrative: a limit buy cancelled with its two legs, a second buy already executing)
+
+```json
+{
+  "cancelled": [
+    { "orderId": "6f1c2a4e-1b2c-4d5e-8f90-a1b2c3d4e5f6", "kind": "order", "side": "buy", "chainId": 792703809, "tokenAddress": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263" },
+    { "orderId": "9a8b7c6d-5e4f-4a3b-9c2d-1e0f9a8b7c6d", "kind": "order", "side": "sell", "chainId": 792703809, "tokenAddress": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", "parentOrderId": "6f1c2a4e-1b2c-4d5e-8f90-a1b2c3d4e5f6" },
+    { "orderId": "0b1c2d3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e", "kind": "order", "side": "sell", "chainId": 792703809, "tokenAddress": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", "parentOrderId": "6f1c2a4e-1b2c-4d5e-8f90-a1b2c3d4e5f6" }
+  ],
+  "notCancelled": [
+    { "orderId": "3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f", "code": "order_not_editable" }
+  ]
+}
+```
+
+**Fields**
+
+| Field | Meaning | Empty |
+|---|---|---|
+| `cancelled[]` | each order or alert this call cancelled: `orderId`, `kind`, `side`, `chainId`, `tokenAddress` (the token bought, sold or watched) | `[]` = nothing was cancelled |
+| `cancelled[].parentOrderId` | on a take profit / stop loss leg that went with a buy cancelled in this call: that buy | absent otherwise |
+| `notCancelled[]` | each order or alert of this connection that stays, with its `code` | `[]` = everything picked was cancelled |
+| `notCancelled[].code` | `order_not_editable`: already running (`triggered`, `executing`, or a take profit / stop loss parked while its pair executes), or a take profit / stop loss still waiting for its buy, which this call did not cancel; `insufficient_scope`: a price alert, and the connection lacks `account:write` | |
+| `notCancelled[].parentOrderId` | on a take profit / stop loss leg kept with its buy: that buy | absent otherwise |
+| `notCancelled[].message` | on such a leg: why it stays and how to remove it (cancel its buy) | absent otherwise |
+
+Both lists empty = this connection has nothing live to cancel (with the filters given); it is not an error.
+
+**How to read the answer.** A buy's take profit and stop loss, three cases:
+
+- **Its buy still waits for its price.** They go with that buy and are listed with `parentOrderId`. With `side: "sell"`
+  (the buy is not picked) they stay, so the buy keeps its stop loss: `notCancelled` lists each with
+  `order_not_editable`, its `parentOrderId` and a `message`; to remove it, cancel its buy (`cancel_order`, or
+  `cancel_orders` without `side: "sell"`).
+- **Its buy is executing now.** They stay, whatever the filter (`order_not_editable`), and arm when it fills.
+- **Its buy has filled.** They are ordinary live sell orders: `side: "sell"` or no `side` cancels them, like the take
+  profits and stop losses this connection set on positions already held, and that position is left without
+  protection: tell the person before the call. The
+person gets one notice for the call, in the Terminal and in a linked Telegram: a single cancelled order is named with its
+token, two or more read as one line, "<agent> cancelled N orders". An order in `notCancelled` keeps running: read it with
+`get_trade_status`.
+
+**Errors**: `invalid_argument` (only one of `chainId` and `tokenAddress`, or an address that does not fit the chain),
+`unsupported_chain`, `agent_stopped` (Stop agent is on), `insufficient_scope`, `grant_inactive`, `request_failed` (call it
+again: what is already cancelled is not cancelled twice).
+
+## Copy Trading
+
+A copy rule tells Qwerti's server to copy one wallet. The agent sets the rule once; from then on the server watches
+the wallet around the clock and trades by itself, within seconds, with no agent and no computer running. The agent
+only reads the journal. Each copy is a trade of the key that set the rule: it goes through the same checks as
+`buy_token` (the key's Max per trade and Max per day, Stop agent, Trading mode, the stablecoin balance, the Terminal's
+own high-risk check) and shows in the person's notifications.
+
+- **The wallet buys a token** → the server buys a copy, sized by the rule. Only the wallet's first buy of a token is
+  copied: while the rule holds a copy of the token, its further buys of it are skipped (`already_open`); after the
+  copy is closed, its next buy of that token is a first buy again.
+- **The wallet sells that token, even a part of it** → the server cancels the copy's take profit and stop loss and
+  sells the whole copy: the amount the copy's buy received less the person's own sales of it (below), never a share
+  of the wallet. If the copy's take profit or stop loss has already sold it, the server sells nothing; if one of
+  them has fired and is still executing, the server waits for it and sells only when it ended without selling. If the
+  sale does not go through, the copy's stop loss is put back at the same level as soon as that sale has ended (within an hour when the Terminal's own check before a try ended it), whatever the rule's state, unless the price is already below its level, the key may no longer place orders, or Trading mode is off for the wallet (no order until it is back on, and the server does not retry then): then the sell row reads `stopRestored: false`. If the wallet holds less than the
+  copy's amount (the person sold it by hand, or the token takes a fee on transfers), the server sells what is left:
+  sold, or nothing left but dust, closes the copy; a sale of what is left that fails for another reason leaves the
+  copy held with that smaller amount and its stop loss put back. A trade of the server that was sent and never
+  confirmed (`outcome_unknown`) is not retried: the server does not know whether it went through. There is no setting
+  to keep a copy when the wallet sells (`followSells` no longer exists).
+- **A sell the feed missed is caught on chain.** The server learns of the wallet's trades from a feed, and the feed
+  loses a few of them (about 2 % of the sells of the copied wallets in a day). So once an hour the server reads the
+  copied wallet's balance of each copied token on chain and compares it with the balance it remembered right after the
+  copy's buy (or at a later check): lower means the wallet sold (even a part) or sent coins to another wallet, and the
+  whole copy is sold the same way as after the wallet's sell (`closeReason` `wallet_balance_fell`, a sell row with
+  `seenOnChain: true`); higher is remembered. A sale that does not go through is tried again every hour while the rule
+  is active, on the same row, for a day from its first try; after that the check stops (`retriesEnded` on the row), the
+  copy stays in the wallet with its stop loss and the person can sell it with `close_copy`; a sale the wallet made while the rule was paused is caught within an hour after `resume`. A balance it could not read is not taken for zero: it tries again ten times, ten seconds apart, and
+  then leaves the copy for the next hour. A wallet that bought more and sold part within the same hour can end higher
+  than remembered: then nothing is sold. A token whose balance changes with no trade (a fee on transfers) can close a
+  copy this way.
+- **Not copied:** a buy that reached the server more than 2 minutes after the wallet made it; a trade whose size in
+  USD is not known; a buy smaller than the rule's `minWalletUsd`; a buy while our price is more than the rule's
+  `maxPriceAbovePercent` above the price the wallet bought at (refused as `price_above_limit`). That is a check
+  before the buy, not a cap on the price paid: it compares the Terminal's own price, which can be up to 10 seconds
+  old, and the buy then goes at the market with the preset's slippage, so the fill can end up a few percent above that
+  line (in a test, a 25 % ceiling was checked at +23.6 % and the copy filled at +27.8 %).
+- **A copy's buy lives 30 seconds.** If it has not filled 30 seconds after it was placed (its first try failed and the
+  next would come later), it ends `failed` with the reason of that try, or `not_started` when it got no try at all, and
+  is not tried again: by then the wallet may be out.
+- **Closing a copy by hand: only `close_copy`.** It takes the copy's take profit and stop loss off first and sells what
+  is left of the copy, as the wallet's sell does. A copy sold with `sell_token` counts as sold too (next point), but
+  its take profit and stop loss stay on the old amount while that sale runs and are cut only after it.
+- **The person's own sales count against their copy.** Any sale of the token from their wallet in the Terminal after a
+  copy's buy filled (by hand, `sell_token`, their own or an agent's limit order, take profit or stop loss) is taken
+  from the copies of that wallet, oldest first, each sale once: a copy closed since keeps what it took. Right after
+  that trade in the Terminal the copy's take profit and stop loss are cut to what is left, the same orders at the same
+  levels, or taken off when nothing is left, also under Stop agent or when the rule's key is gone; an hourly check is
+  the backup. The next wallet sell or `close_copy` counts them too. A sale outside the Terminal (another wallet app, coins sent away) is not seen: the copy keeps its
+  amount and its orders.
+- **Stopping.** Pausing or deleting a rule, Stop agent, and a key that is revoked, expires or loses Auto trading all
+  stop new copies. None of them sells anything: open copies stay in the wallet with their take profit and stop loss.
+  Stop agent pauses every active rule of the person at once (`stateReason: "agent_stopped"`) and lifting it resumes
+  none; a key that loses Auto trading has its rules paused (`auto_trading_off`) and they stay paused when Auto trading
+  is back, until `update_copy_rule` resumes them; a revoked or expired key ends its rules for good.
+- A token the wallet buys and sells in the same second: when its sell reaches the server first or together with the
+  buy, the buy is not copied (`wallet_already_sold`); when the buy arrives first, the copy is bought and sold again
+  seconds later, and the person pays both trades' fees and slippage.
+- The person's own Terminal wallets cannot be copied. Two keys of one person may each copy the same wallet: these are
+  two rules, and each buys its own copy.
+- A new wallet is heard within about a minute of its rule; what it traded before that is not copied.
+- A key copies up to 100 wallets. The rule tools and `close_copy` cost 1 unit a call; the server's copies cost nothing,
+  and so does a `close_copy` answered `alreadyClosed` (no new sale: an earlier one's sale had closed the copy).
+- **What a copy costs the network.** On Solana (02.12, SOL about 71 USD): about 0.015 USD a trade, about 0.03 USD a
+  copy bought and sold, that is 3 % of a 1 USD copy and 0.3 % of a 10 USD one. The first buy of a coin also puts a
+  deposit of about 0.0015 SOL (about 0.11 USD) into that coin's account in the wallet: it is not spent, but the Terminal
+  does not close empty coin accounts yet, so it stays there and the SOL on the wallet goes down by it. Copies need SOL
+  above the reserve (`nativeReserve` in `get_my_balances`): a buy that would leave less is refused
+  `insufficient_native_reserve`, and `list_copy_rules` marks an active rule `buyBlocked`.
+
+### `set_copy_rule`
+
+**Use it when** the person asks to copy a wallet ("copy alpha with $20 a trade"), or to change the rule this key
+already has for it. It spends real money without asking again, so call it only on the person's word, and never choose
+the three required values for them: ask. **Not for** watching a wallet (`track_wallet`) or one buy now (`buy_token`).
+
+**Permission** `trade:execute` (Auto trading). **Cost** 1 unit.
+
+**Parameters** (a new rule needs `wallet`, the size, `minWalletUsd` and `maxPriceAbovePercent`; on a change pass only
+what changes, `null` clears an optional value)
+
+| Parameter | Type | Required | Default | Meaning |
+|---|---|---|---|---|
+| `wallet` | string | yes | | the wallet's address, or the name the person gave it in their Tracker |
+| `sizeMode` | `"fixed"` or `"wallet_percent"` | new rule | unchanged | `fixed` = every copy spends `sizeUsd`; `wallet_percent` = `sizePercent` of the wallet's own buy in USD, at most `sizeCapUsd` |
+| `sizeUsd` | string or number | with `fixed` | unchanged | USD one copy spends, floored to the cent |
+| `sizePercent` | number | with `wallet_percent` | unchanged | percent points of the wallet's own buy, 0.01 to 100 |
+| `sizeCapUsd` | string or number | with `wallet_percent` | unchanged | the most one copy may spend, USD |
+| `minWalletUsd` | string or number | new rule | unchanged | the wallet's buys smaller than this many USD are not copied; `"0"` = any size |
+| `maxPriceAbovePercent` | number | new rule | unchanged | percent points, 0 to 10000: no copy while our price (up to 10 seconds old) is more than this above the price the wallet bought at; a check before the buy, not a cap on the price paid; 0 = not above the wallet's price at all |
+| `stopLossPercent` | number or `null` | no | none | stop loss on every copy, percent below our entry price, 0.1 to under 100; goes a little against copying: the wallet may sit through a −99 % fall, and the stop can sell the copy before the wallet sells |
+| `takeProfitPercent` | number or `null` | no | none | take profit on every copy, percent above our entry price, 0.1 to 10000 |
+| `followSells` | boolean | no | | no longer exists (05.12): a copy is always sold when the wallet sells. `false` is refused with `invalid_argument` and nothing is saved; `true` changes nothing. Leave it out |
+| `chainIds` | array of integers or `null` | no | all chains | copy only on these chains |
+| `maxDailyUsd` | string, number or `null` | no | none | the most this rule may spend on copies in a rolling 24 hours, on top of the key's Max per day |
+| `maxOpenCopies` | integer or `null` | no | none | how many copies the rule may hold open at once |
+| `preset` | integer 1-3 or `null` | no | none | the person's trade preset for the copies (`get_trade_presets`); none = the same defaults as `buy_token` |
+| `minLiquidityUsd` | string, number or `null` | no | none | a token with less liquidity than this many USD is not copied |
+| `minMarketCapUsd` | string, number or `null` | no | none | a token with a smaller market cap than this many USD is not copied |
+| `sizeByMarketCap` | array of 1-3 steps or `null` | no | none | another size for smaller tokens: each step is `belowMarketCapUsd` plus a size given like the rule's own (`sizeMode` with `sizeUsd`, or with `sizePercent` and `sizeCapUsd`). Steps go from the smallest `belowMarketCapUsd` up; sent whole, it replaces the steps the rule had |
+
+**Token filters and size by market cap.** All three are optional and have no defaults: offer them once, do not
+insist. The figures are the liquidity and market cap the Terminal's token page shows for the token, read at the
+moment the wallet buys. `get_token_info` can show a different liquidity, often about half of the page's: take a
+liquidity floor from the token page, or ask the person. A step applies to a token whose market cap is **below** its `belowMarketCapUsd`; a token exactly at it, or above the last step, gets the
+next step or the rule's own size. A figure the rule needs that is missing from the Terminal's live read when the
+wallet buys is never read as zero and never waved through: that buy is not copied (`liquidity_not_measured`,
+`market_cap_not_measured` in the journal). A fresh token with a huge supply can show a very large market cap on a
+tiny pool, and the figure is not wrong (measured 30.11 on Base Newest: 10 of 14 tokens had a cap of 1M USD or more
+with liquidity under 50 000 USD; one showed 760M USD on 2 824 USD of liquidity). So set size steps by market cap
+together with a liquidity floor, and when the person asks for steps without one, tell them so.
+
+**Call**
+
+```json
+{ "name": "set_copy_rule", "arguments": { "wallet": "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU", "sizeMode": "fixed", "sizeUsd": "20", "minWalletUsd": "500", "maxPriceAbovePercent": 10, "stopLossPercent": 25 } }
+```
+
+The same arguments with filters added: no token under 30 000 USD of liquidity, 5 USD a copy under a 100 000 USD
+market cap, 10 USD under 1 M, the rule's 20 USD from there:
+
+```json
+{
+  "minLiquidityUsd": "30000",
+  "sizeByMarketCap": [
+    { "belowMarketCapUsd": "100000", "sizeMode": "fixed", "sizeUsd": "5" },
+    { "belowMarketCapUsd": "1000000", "sizeMode": "fixed", "sizeUsd": "10" }
+  ]
+}
+```
+
+**Answer**
+
+```json
+{
+  "created": true,
+  "rule": {
+    "id": "0d3c1f6e-7a52-4a0b-9f0e-3f1d2c4b5a69", "walletAddress": "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU", "walletType": "svm",
+    "state": "active", "ownKey": true, "agentName": "My bot",
+    "sizeMode": "fixed", "sizeUsd": "20", "minWalletUsd": "500", "maxPriceAbovePercent": 10, "stopLossPercent": 25,
+    "copies24h": 0, "sized24hUsd": "0", "openCopies": 0,
+    "createdAt": "2026-11-29T10:30:00.000Z", "updatedAt": "2026-11-29T10:30:00.000Z"
+  }
+}
+```
+
+`created: false` = the key already had a rule for this wallet and it was changed; a change applies to the next copy,
+open copies keep the take profit and stop loss they were bought with. A value that was never set is absent from the
+rule (`takeProfitPercent`, `chainIds`, `maxDailyUsd`, `maxOpenCopies`, `preset`, `minLiquidityUsd`,
+`minMarketCapUsd`, `sizeByMarketCap`). Show the saved rule to the person.
+
+**Errors**
+
+| Code | When | Do |
+|---|---|---|
+| `invalid_argument` | a required value is missing on a new rule, a value is out of range, the size (the rule's or a step's) is above the key's Max per trade, the steps of `sizeByMarketCap` are not in rising order or one is not above `minMarketCapUsd`, `wallet` is neither an address nor one Tracker name, or it is one of the person's own Terminal wallets (the message says which) | ask the person for the value; never fill it in yourself |
+| `rule_limit_reached` | the key already copies 100 wallets | delete a rule first |
+| `agent_stopped` | the person pressed Stop agent | tell them; they resume it in Settings, Connected agents |
+| `insufficient_scope` | the connection has no Auto trading, read now as a trade reads it; or it may buy and sell but not place and cancel orders, which a rule needs to take a copy's stop loss off and put it back | a key with Auto trading is needed |
+| `grant_inactive` | the key or connection was revoked or has expired | a new key or sign-in is needed |
+| `account_not_found`, `access_denied`, `request_failed` | as for `get_trade_presets` | |
+
+### `list_copy_rules`
+
+**Use it when** the person asks what is being copied, or before changing or stopping a rule.
+
+**Permission** `wallet:read`. **Cost** 1 unit. No parameters.
+
+**Call**
+
+```json
+{ "name": "list_copy_rules", "arguments": {} }
+```
+
+**Answer**
+
+```json
+{
+  "rules": [
+    {
+      "id": "0d3c1f6e-7a52-4a0b-9f0e-3f1d2c4b5a69", "walletAddress": "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU", "walletType": "svm",
+      "state": "paused", "stateReason": "agent_stopped", "ownKey": true, "agentName": "My bot",
+      "sizeMode": "wallet_percent", "sizePercent": 10, "sizeCapUsd": "50", "minWalletUsd": "500", "maxPriceAbovePercent": 10,
+      "stopLossPercent": 25, "chainIds": [792703809], "maxDailyUsd": "200",
+      "copies24h": 3, "sized24hUsd": "74.5", "openCopies": 2,
+      "createdAt": "2026-11-28T08:00:00.000Z", "updatedAt": "2026-11-29T09:12:44.000Z"
+    }
+  ],
+  "maxRulesPerKey": 100
+}
+```
+
+| Field | Meaning | Empty value |
+|---|---|---|
+| `state` | `active` = the server copies the wallet now; `paused` = no new copies and its sells are not followed (a sale made while paused is caught by the hourly balance check within an hour after `resume`) | |
+| `stateReason` | on a paused rule: `by_person` = paused through `update_copy_rule`; `agent_stopped` = the person pressed Stop agent, which pauses every active rule at once (lifting it resumes none); `auto_trading_off` = the key lost Auto trading, resume the rule once it is back | absent on an active rule |
+| `ownKey` | `true` = this key set the rule and can change it; `false` = another key of the person did (`agentName`) | |
+| `copies24h` | copies the server placed in the last 24 hours | `0` = none |
+| `sized24hUsd` | USD those copies were sized at, decimal string; what `maxDailyUsd` is checked against | `"0"` |
+| `openCopies` | copies held now | `0` |
+| `buyBlocked` | an active rule's last buys could not be made although it reads `active`: since its last copy placed (bought or failed), the Terminal refused its buys for the wallet or the key, never for the token. `reason` = the newest such refusal: `insufficient_native_reserve` (SOL was short of the reserve plus a trade's fee), `insufficient_balance` (the stablecoin was short), `limit_daily` or `limit_per_trade` (the key's ceilings; with a size as a share of the wallet's buy or by market cap the size changes from trade to trade, so a `limit_per_trade` mark can come and go), `trading_mode_off`, `trading_paused` (automatic trading paused for everyone); `since` and `lastAt` = ISO times of the first and the newest of them; `refused` = how many. It goes away only with the rule's next copy placed, not with a top-up: on `insufficient_native_reserve` read `get_my_balances` first; SOL now at least `nativeReserve` plus about 0.003 SOL (one copy: the fees of its buy and sale, a new coin's deposit, and often a deposit for an account of a coin the route passes through) = it was short from `since` to `lastAt` and has been topped up, the next copy will confirm it, do not ask for a top-up; otherwise say how much SOL there is, how much is needed and how many copies it will cover after a top-up | absent = the rule is paused, or no such refusal since its last copy |
+
+Every live rule of the person is listed, whichever key set it. Deleted rules, and the rules of a revoked or expired
+key, are not; their rows stay in `get_copy_trades`.
+
+**Errors**: `grant_inactive`, `account_not_found`, `request_failed` (try again in a minute).
+
+### `update_copy_rule`
+
+**Use it when** the person asks to stop copying a wallet for now, to copy it again, or to remove the rule. **Not for**
+changing a rule's values (`set_copy_rule`) or closing the copies it holds (`close_copy`).
+
+**Permission** `trade:execute` (Auto trading). **Cost** 1 unit.
+
+**Parameters**
+
+| Parameter | Type | Required | Default | Meaning |
+|---|---|---|---|---|
+| `wallet` | string | yes | | the wallet's address, or its name in the person's Tracker |
+| `action` | `"pause"`, `"resume"` or `"delete"` | yes | | `pause` = no new copies, its sells are not followed; `resume` = copy again from the wallet's next trade (a sale made while paused is caught by the hourly balance check within an hour); `delete` = the rule is gone for good |
+
+**Call**
+
+```json
+{ "name": "update_copy_rule", "arguments": { "wallet": "alpha", "action": "pause" } }
+```
+
+**Answer**
+
+```json
+{
+  "action": "pause",
+  "rule": {
+    "id": "0d3c1f6e-7a52-4a0b-9f0e-3f1d2c4b5a69", "walletAddress": "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU", "walletType": "svm",
+    "state": "paused", "stateReason": "by_person", "ownKey": true, "agentName": "My bot",
+    "sizeMode": "fixed", "sizeUsd": "20", "minWalletUsd": "500", "maxPriceAbovePercent": 10, "stopLossPercent": 25,
+    "copies24h": 3, "sized24hUsd": "60", "openCopies": 2,
+    "createdAt": "2026-11-28T08:00:00.000Z", "updatedAt": "2026-11-29T11:40:02.000Z"
+  }
+}
+```
+
+None of the three touches an open copy: its coins stay in the wallet with their take profit and stop loss. A buy the
+wallet made while the rule was paused is not copied; a sale it made of a copied token is caught by the hourly balance
+check, which sells that copy within an hour after `resume`. A deleted rule answers with `state: "ended"`. Pausing a paused
+rule or resuming an active one changes nothing and answers with the rule as it is.
+
+**Errors**
+
+| Code | When | Do |
+|---|---|---|
+| `rule_not_found` | this key has no rule for that wallet | `list_copy_rules` shows the rules and which key set each |
+| `agent_stopped` | `resume` while the person's Stop agent is on | tell them; they lift it in Settings first |
+| `invalid_argument` | `wallet` is neither an address nor one Tracker name | fix it; never repeat the same call |
+| `insufficient_scope`, `grant_inactive` | as for `set_copy_rule`; a rule paused with `auto_trading_off` resumes only after the person gives the key Auto trading back | |
+| `account_not_found`, `access_denied`, `request_failed` | as for `get_trade_presets` | |
+
+### `close_copy`
+
+**Use it when** the person asks to close a copy now ("sell the BONK copy", "close all my copies"), or after
+`stopRestored: false` or `stopActive: false` when they would rather sell than protect it. The server takes the copy's
+take profit and stop loss off first, then sells what is left of the copy, the way it does when the copied wallet sells.
+**Not for** a position of the person's own (`sell_token`).
+
+**The person's own sales count against their copy.** Any sale of the token from their wallet after the copy's buy
+filled (in the Terminal, with `sell_token`, by their own or an agent's limit order, take profit or stop loss) is taken
+from the copy first, from the oldest copy of the token when there are several, each sale once. The server sells only
+what is left of the copy; when their sales covered it whole it sells nothing, takes its take profit and stop loss off and closes it
+(`sold_by_hand`). Say it to the person in these words: "your sale of a coin after a copy bought it counts as a sale of
+the copy". Never ask them whether they sold the copy. A sale outside the Terminal (another wallet app, coins sent away)
+is not seen: the copy keeps its amount, and `close_copy` sells that amount of the token from the wallet.
+
+**Permission** `trade:execute` (Auto trading; the key needs `orders:manage` too, as for `set_copy_rule`). **Cost** 1 unit.
+Any key of the person with Auto trading may close any of their copies, also those of a paused or deleted rule; the rule
+itself is not changed.
+
+**Parameters**
+
+| Parameter | Type | Required | Default | Meaning |
+|---|---|---|---|---|
+| `copyId` | string | yes | | the `id` of the copy's row in `get_copy_trades`: a buy row with `decision: "copied"` and `state: "open"` |
+
+**Call**
+
+```json
+{ "name": "close_copy", "arguments": { "copyId": "498" } }
+```
+
+**Answer**
+
+```json
+{
+  "outcome": "sold",
+  "outcomeText": "sold: the copy's own amount was sold and the copy is closed (closeReason closed_by_person, or remainder_sold when the wallet held less than the copy); its stop loss and take profit were taken off first",
+  "orderId": "c41e0b77-2a9d-4f61-8e0b-6f1d2a3b4c5d",
+  "copy": {
+    "id": "498", "ruleId": "0d3c1f6e-7a52-4a0b-9f0e-3f1d2c4b5a69", "walletAddress": "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU",
+    "side": "buy", "chainId": 792703809, "tokenAddress": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", "tokenSymbol": "BONK",
+    "decision": "copied", "sizeUsd": "20", "copyAmount": "930232.55", "boughtAmount": "930232.55", "spentUsd": "20", "ourPriceUsd": 0.0000215,
+    "state": "closed", "closeReason": "closed_by_person", "closedAt": "2026-11-29T12:05:41.000Z",
+    "closeOrderId": "c41e0b77-2a9d-4f61-8e0b-6f1d2a3b4c5d", "receivedUsd": "21.48", "exitPriceUsd": 0.00002309, "exitAt": "2026-11-29T12:05:43.000Z"
+  }
+}
+```
+
+| `outcome` | Meaning | Do |
+|---|---|---|
+| `sold` | what was left of the copy was sold and it is closed: `closeReason` `closed_by_person`, or `remainder_sold` when the wallet held less than that | tell the person the price and USD from the copy's row |
+| `selling` | the sale (`orderId`) is still executing; the copy's stop loss and take profit are off meanwhile; if it does not go through, the server puts the stop loss back by itself as soon as the sale ends (within an hour when the Terminal's own check before a try ended it), not the take profit, unless the price is already below its level, the key may no longer place orders, or Trading mode is off for the wallet (no order until it is back on, and the server does not retry then) (the copy's row then reads `stopActive: false`) | call `close_copy` again in a minute: it says how the sale ended and, if it failed, sells again |
+| `not_sold` | the sale did not go through (`reason`, e.g. `no_route`, `execution_failed`); the copy is still in the wallet | `stopRestored: true` = its stop loss is back at the same level; `false` = it has NO stop loss now, tell the person at once; absent = it never had one. Its take profit is not put back |
+| `sold_by_hand` | the person's own sales of the token after the copy's buy had covered it; nothing sold now, its take profit and stop loss are off, the copy is closed | what it made is not known |
+| `closed_by_leg` | its own stop loss or take profit had sold it; nothing sold now | |
+| `position_gone` | its coins were no longer in the wallet (sold by hand, or only dust); nothing sold, the copy is closed | |
+| `outcome_unknown` | a sale of the copy (ours, or its own leg) was sent and never confirmed | never repeat; the person checks the wallet |
+| `amount_unknown` | the copy's token amount never reached the server; nothing sold | `sell_token` if the person asks |
+
+The copy's take profit and stop loss show in `list_orders` as `cancelled` ("An agent cancelled it": a list carries no
+detail); `get_trade_status` on such an order says Copy Trading took it off. A call after `selling` that finds the copy
+closed by that sale answers `sold` (or `outcome_unknown`) with its `orderId` and `alreadyClosed: true`, not
+`copy_closed`; so does any later call on a copy a `close_copy` sold. Such a call makes no new sale: `outcome` is how
+the earlier `close_copy`'s sale ended. After a `selling` answer it is that sale's result: tell the person what it got
+(`receivedUsd`, `exitPriceUsd`). After a `sold` answer, do not count its `receivedUsd` a second time. It costs no unit,
+as a refusal does.
+
+**Errors**
+
+| Code | When | Do |
+|---|---|---|
+| `copy_not_found` | no copy with this id on this account, or the row is not a copy the server bought (a skip, a refusal, a sell row, a buy that failed) | take the id from `get_copy_trades` |
+| `copy_closed` | the copy is already closed; the message says how | nothing to do; `get_copy_trades` shows the close |
+| `copy_busy` | another sale is closing it right now (the copied wallet sold, or another `close_copy`), its buy is still executing, or its own stop loss or take profit is executing; nothing sold | read `get_copy_trades` in a minute |
+| `agent_stopped` | the person's Stop agent is on and the copy is still open (a closed copy is answered as above also then) | tell them; they lift it in Settings first |
+| `insufficient_scope`, `grant_inactive` | as for `set_copy_rule` | |
+| `account_not_found`, `access_denied`, `request_failed` | as for `get_trade_presets` | |
+
+### `get_copy_trades`
+
+**Use it when** the person asks what was copied, what was skipped and why, or how the copies are doing.
+
+**Permission** `wallet:read`. **Cost** 1 unit.
+
+**Parameters**
+
+| Parameter | Type | Required | Default | Meaning |
+|---|---|---|---|---|
+| `wallet` | string | no | every copied wallet | one wallet's rows: its address, or its name in the person's Tracker |
+| `ruleId` | string | no | every rule | one rule's rows: its `id` from `list_copy_rules` (two keys may copy one wallet) |
+| `decision` | array of `"copied"`, `"skipped"`, `"refused"`, `"failed"`, `"pending"` | no | all | only rows with one of these decisions |
+| `state` | `"open"` | no | every row | only the copies held now (bought, not closed): for `close_copy` or a check of their stop loss |
+| `limit` | integer 1-200 | no | 50 | rows a page, newest first |
+| `cursor` | string | no | | `nextCursor` of the previous page |
+
+A busy wallet gives dozens of skipped rows an hour (tester run 6: 137 rows in two hours, most of them
+`below_min_wallet_usd` and `already_open`). For a report, read the rows that moved or tried to move money with
+`decision: ["copied", "refused", "failed", "pending"]`, and the skips from the `summary` of a call with
+`decision: ["skipped"]` and `limit: 1`: the summary counts every row of the filter, not one page. Every copy held now:
+`state: "open"`, page by page through `nextCursor` to the end.
+
+**Call**
+
+```json
+{ "name": "get_copy_trades", "arguments": { "wallet": "alpha", "decision": ["copied", "refused", "failed", "pending"], "limit": 20 } }
+```
+
+**Answer**
+
+```json
+{
+  "summary": [
+    { "side": "buy", "decision": "copied", "rows": 1 },
+    { "side": "buy", "decision": "refused", "reason": "price_above_limit", "rows": 1 },
+    { "side": "sell", "decision": "copied", "rows": 1 }
+  ],
+  "trades": [
+    {
+      "id": "512", "ruleId": "0d3c1f6e-7a52-4a0b-9f0e-3f1d2c4b5a69", "walletAddress": "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU", "side": "sell", "chainId": 792703809,
+      "tokenAddress": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm", "tokenSymbol": "WIF", "txHash": "4sGjMW1sUnHzSxGspuhpqLDx6wiyjNtZAMdL4VZHirAn",
+      "walletTradeTime": "2026-11-29T11:40:01.000Z", "createdAt": "2026-11-29T11:40:03.412Z",
+      "walletPriceUsd": 1.43, "walletUsd": 2600, "decision": "copied", "orderId": "8b1f6f0e-3a57-4d1c-9a43-2f6d1e0c7b55"
+    },
+    {
+      "id": "505", "ruleId": "0d3c1f6e-7a52-4a0b-9f0e-3f1d2c4b5a69", "walletAddress": "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU", "side": "buy", "chainId": 792703809,
+      "tokenAddress": "J1SfZbdPaAyt8fnBBBtvdBPjZ8jPB7XJXLqz7oBHpump", "tokenSymbol": "XYZ", "txHash": "3Hq8xU2cRZ1xN7vTmGkq9pWbEJ8yKJdWqk7zYbP4nJxF",
+      "walletTradeTime": "2026-11-29T11:02:10.000Z", "createdAt": "2026-11-29T11:02:11.900Z",
+      "walletPriceUsd": 0.004, "walletUsd": 750, "decision": "refused", "reason": "price_above_limit", "sizeUsd": "20",
+      "ruleMinWalletUsd": "500", "ruleMaxPriceAbovePercent": 10, "referencePriceUsd": 0.00456, "referencePriceAt": "2026-11-29T11:02:12.300Z",
+      "reasonText": "not bought: our price was 0.00456 USD at 2026-11-29T11:02:12.300Z, 14.0 % above the wallet's 0.004 USD, over the rule's ceiling of 10 % then"
+    },
+    {
+      "id": "498", "ruleId": "0d3c1f6e-7a52-4a0b-9f0e-3f1d2c4b5a69", "walletAddress": "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU", "side": "buy", "chainId": 792703809,
+      "tokenAddress": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm", "tokenSymbol": "WIF", "txHash": "5UfDuX7WXYZxK2PaCFPBXRx2s3zVJ3b7mC6Jm1Mq1d5E",
+      "walletTradeTime": "2026-11-29T10:31:07.000Z", "createdAt": "2026-11-29T10:31:09.120Z",
+      "walletPriceUsd": 1.41, "walletUsd": 1900, "decision": "copied", "sizeUsd": "20", "ruleMinWalletUsd": "500", "ruleMaxPriceAbovePercent": 10,
+      "orderId": "3c1d9a2b-6e4f-4b7a-8c1d-0f9e8d7c6b5a", "copyAmount": "14.08", "boughtAmount": "14.08", "spentUsd": "20", "ourPriceUsd": 1.42,
+      "state": "closed", "closeReason": "wallet_sold", "closedAt": "2026-11-29T11:40:05.000Z",
+      "closeOrderId": "8b1f6f0e-3a57-4d1c-9a43-2f6d1e0c7b55", "receivedUsd": "20.07", "exitPriceUsd": 1.4254, "exitAt": "2026-11-29T11:40:06.000Z"
+    }
+  ],
+  "nextCursor": "498"
+}
+```
+
+One row per wallet trade and rule. The rules of every key of the person are in it, deleted ones included.
+
+| Field | Meaning | Empty value |
+|---|---|---|
+| `summary` | every row the filters match, all pages together, counted by `side`, `decision` and `reason` (`rows`), largest first; the same on every page and with no time window; read it before the rows | `[]` = no row matches |
+| `id` | the row; on a copied buy it is the copy's id for `close_copy` | |
+| `ruleId` | the rule the row belongs to (`list_copy_rules` `id`) | |
+| `walletTradeTime`, `createdAt` | when the wallet traded (to the second) and when the server handled it, ISO 8601 UTC; on a row with `seenOnChain`, when the server saw the sell (the trade itself was earlier) | |
+| `seenOnChain` | `true` = the hourly balance check's sell: the copied wallet held less of the token on chain than the balance remembered for the copy, or none while none was remembered (a sale the feed missed, a sale the server could not complete before, or coins sent away). Such a row has no `txHash` and no `walletPriceUsd`, and `reasonText` says so; `refused` or `failed` on it = the copy is still held and the next hourly check tries again on the same row while the rule is active, for a day from the first try (`walletTradeTime`) | absent = the row came from the feed |
+| `retriesEnded` | `true` on a `seenOnChain` row that is `refused` or `failed`: the check tried that sale every hour for a day from its first try and has stopped; the copy is still in the wallet with its stop loss (see the copy's `stopActive`): tell the person and offer `close_copy` | absent = the check still tries, the copy was closed another way (by hand, its stop, a later sell), or the row is not such a sell |
+| `walletPriceUsd` | USD per token the wallet traded at | absent on a row with `seenOnChain` |
+| `walletUsd` | USD size of the wallet's trade | absent = not known; such a buy is not copied |
+| `decision` | what the server did, see below | |
+| `reason`, `reasonText` | the code and, where there are words for it, the reason in words | absent on a copied row |
+| `sizeUsd` | buy: USD the copy was sized at; with `sizeByMarketCap`, by the step `tokenMarketCapUsd` fell in; also on a `max_daily_usd` skip: the size that would have passed the rule's day | absent = the decision came before any size |
+| `ruleMinWalletUsd`, `ruleMaxPriceAbovePercent` | a buy: the rule's `minWalletUsd` (USD, decimal string) and `maxPriceAbovePercent` (percent points) when this buy was decided. Judge a skip or a refusal by them, never by today's rule | absent on sells and on rows written before 02.12.2026 |
+| `referencePriceUsd`, `referencePriceAt` | a buy refused `price_above_limit`: our price, USD per token, and when it was measured; above `walletPriceUsd` × (1 + `ruleMaxPriceAbovePercent` / 100) | absent on other rows and on rows written before 02.12.2026 |
+| `tokenLiquidityUsd`, `tokenMarketCapUsd` | a buy of a rule with token filters or sizes by market cap: the liquidity and market cap the Terminal's token page showed then, USD | absent = the rule reads neither, the trade was refused before the read, or the figure was not measured |
+| `orderId` | the server's order: the copy's buy, or the sale that closed it; on a sell skipped `position_gone`, our sale that found nothing to sell; read it with `get_trade_status` | absent = no order was placed |
+| `boughtAmount` | a filled copy: tokens its buy received, read from the buy's fill | absent until the buy has filled |
+| `copyAmount`, `spentUsd`, `ourPriceUsd` | a filled copy: tokens left of it now (on a closed copy, what it held when it closed), USD spent, USD per token bought (spent divided by tokens bought, fees inside). `copyAmount` goes down by the person's own sales of the token after the copy's buy, and to what the wallet really held when a sale found less and could not sell it. When it is below `boughtAmount`, show the copy as "bought X, left Z: Y less than bought (sold by hand, or not found in the wallet)" (Y = `boughtAmount` − `copyAmount`; a token that takes a fee on transfers, or a sale outside the Terminal, also leaves less), never `copyAmount` as what was bought | absent until the buy has filled |
+| `state` | a copied buy: `open` or `closed` | absent on other rows |
+| `closeReason`, `closedAt` | `wallet_sold` = sold after the wallet's sell; `wallet_balance_fell` = sold after the server's hourly check found the copied wallet's balance of the token on chain below the one it remembered for the copy (a sell the feed missed or one it could not complete before, or coins sent away); `closed_by_person` = sold by `close_copy`; `sold_by_hand` = the person's own sales of the token after the copy's buy covered it whole: its take profit and stop loss were taken off, the server sold nothing; `closed_by_leg` = its own take profit or stop loss sold it; `remainder_sold` = the wallet held less than the copy and what was left was sold; `position_gone` = the coins were no longer in the wallet, or only dust too small to sell; `amount_unknown` = the buy's token amount never reached the server: the position stays in the wallet and the server will not sell it; `outcome_unknown` = a sale of the copy (the server's, or its own stop loss or take profit) was sent and never confirmed: sold or not is not known, the server will not touch it again, the person checks the wallet | absent while open |
+| `closeOrderId` | a closed copy: the order that sold it (our sale, or its own take profit or stop loss); with `outcome_unknown`, the sale sent and never confirmed | absent = no order sold it (`position_gone`, `amount_unknown`, `sold_by_hand`) |
+| `receivedUsd`, `exitPriceUsd`, `exitAt` | a copy sold: USD the sale received (decimal string), USD per token sold and the ISO time it filled, read from that order's fill when the journal is read. Take the time of the exit from `exitAt`, never from `closedAt` (when the journal closed the copy: for a sale, the moment it was decided). The result of the copy is `receivedUsd` − `spentUsd` only when that order sold the whole copy as bought (`wallet_sold`, `wallet_balance_fell`, `closed_by_leg`, `closed_by_person`, and `copyAmount` equal to `boughtAmount`); after `remainder_sold`, `sold_by_hand` or a part sold by hand first it is not known | absent = no fill of that order is known |
+| `stopRestored` | a sell row whose copy is still held: `true` = a stop loss is alive on the copy again, `false` = its stop loss was taken off for the sale and is not back, so the copy has no stop loss now (on a `pending` row with `orderId`: off for the sale still executing; if it fails, back as soon as it ends, within an hour in some cases, unless the price is already below its level, the key may no longer place orders, or Trading mode is off for the wallet (no order until it is back on, and the server does not retry then)) | absent = the copy never had a stop loss, its stop was not touched, or the copy is no longer held (sold or closed) |
+| `copyHeld`, `copyBuying`, `stopActive` | a sell row still `pending`: the copy's coins are in the wallet; its buy is still executing, so nothing is held yet and its stop loss waits for the buy; an armed stop loss guards it right now. All in words in `reasonText` | absent on every other row, except `stopActive` below |
+| `stopActive` on an open copy | its buy filled and it has or had a stop loss: `true` = an armed stop loss guards it now; `false` = it has NO stop loss now (taken off for a sale that did not go through and the server could not put it back, cancelled by hand, or firing right now; a stop taken off for a sale comes back as soon as that sale fails (within an hour in some cases), also at a paused or deleted rule, unless the price is already below its level, the key may no longer place orders, or Trading mode is off for the wallet (no order until it is back on, and the server does not retry then), and nothing else puts one back): tell the person and offer `set_take_profit_stop_loss` or `close_copy`, unless `closingOrderId` is there, or `saleEnded` (Copy Trading's sale of it ended without a fill: the server puts the stop back within the hour, nothing needs doing) | absent = it never had a stop loss, or its buy has not filled |
+| `closingOrderId` | an open copy a sale of Copy Trading is closing right now (`close_copy`, or the sale after the wallet's): that sale's order. Its stop loss and take profit were taken off for that sale; nothing needs doing, `reasonText` says so | absent otherwise |
+| `saleEnded` | a waiting sell row, or an open copy: Copy Trading's sale of the copy ended without a fill and the server has not finished it yet. Its hourly step puts the stop loss back within the hour, unless the price is already below its level, the key may no longer place orders, or Trading mode is off for the wallet; nothing needs doing meanwhile | absent otherwise |
+| `nextCursor` | pass as `cursor` for the next page | absent = no more rows |
+
+`decision` on a buy: `copied` = the server placed the buy; `skipped` = a rule said no (`trade_too_old`,
+`no_usd_amount`, `chain_not_allowed`, `below_min_wallet_usd`, `already_open`, `max_open_copies`, `max_daily_usd`,
+`wallet_already_sold`, `size_too_small`, `below_min_liquidity`, `below_min_market_cap`, and
+`liquidity_not_measured` or `market_cap_not_measured` = the rule needs that figure and the Terminal's live figure was
+missing when the wallet bought);
+`refused` = the Terminal refused it, `reason` is the same code `buy_token`
+answers with (`price_above_limit`, `limit_per_trade`, `limit_daily`, `insufficient_balance`, `insufficient_native_reserve` = at that
+moment less SOL than the reserve plus the buy's network fee (read `get_my_balances` before asking for a top-up: it may
+have been topped up since), `trading_mode_off`, `agent_stopped`, …); `failed` = the buy was placed and did not execute, `reason` is its `failCode`: `token_high_risk`,
+`price_moved`, `no_route`, `execution_failed` (the transaction could not be completed; `get_trade_status` says why: `failText`, or
+`lastAttemptFailText` when the buy's 30 seconds ran out after a try):
+a copy's buy lives 30 seconds from placing and `reason` is why its try failed; `not_started` = it got no try within
+those 30 seconds; either way nothing was bought and it is not tried again, `outcome_unknown` (it was sent and never confirmed: the server does not know whether it
+went through, the person checks the wallet; until it is confirmed either way, and for 24 hours at most, the rule
+copies no other buy of this token, `already_open`); `pending` = being placed right now. On a sell: `copied` = the
+copy was sold; `skipped` = nothing was sold: `no_open_copy` = no copy of the token was held at
+this sell (the rule bought none, its buy did not go through, or how the copy ended was already said on the wallet's
+previous sell of the token); `closed_by_leg`, `closed_by_person` (closed with `close_copy`), `sold_by_hand` (the
+person's own sales covered it), `amount_unknown`, `outcome_unknown`, `position_gone` = the copy had already ended that
+way before this sell, said once, on the wallet's first sell after it; `position_gone` also = this sell found the copy's
+coins no longer in the wallet, or only dust no route takes: the copy is closed and nothing is held; `pending` = the copy's buy, or its own stop loss or take profit, is still executing and the
+server waits: it never gives the sale up and tries it again at every later trade of the copied wallet; with `orderId`, Copy Trading's own sale of the copy is executing: the row settles as soon as it ends (within an hour when the Terminal's own check before a try ended it), and a sale that does not go through gets the stop loss back then, unless the price is already below its level, the key may no longer place orders, or Trading mode is off for the wallet (no order until it is back on, and the server does not retry then) (`stopRestored: false`); see `copyHeld`,
+`copyBuying` and `stopActive` (only `copyHeld: true` with `stopActive: false` and no `orderId` is worth the person's attention);
+`refused` or `failed` = the sale did not go through and the copy is still in the wallet, unless the copy's own row says it closed since (e.g. sold by hand), then nothing is held whatever `stopRestored` says (`outcome_unknown` = sent and
+never confirmed). If the rule holds two copies of the token (a buy confirmed late), one sell of the wallet closes both.
+The copy's own row says what became of it: `state: "open"` = the copy is still held, see `stopRestored`: the person
+sees the copy still in the wallet with its stop loss and without its take profit, which is not put back.
+`wallet_already_sold` on a buy = the wallet bought and sold the token in the same second, or its sell reached the
+server before the buy.
+
+**Errors**: `invalid_argument` (`wallet` is not an address or one Tracker name, `decision` names an unknown decision,
+`state` is not `"open"`, or `cursor` is not one this tool gave), `grant_inactive`, `account_not_found`, `request_failed` (try again in a
+minute).
 
 ## Price alerts
 
@@ -2476,7 +3396,8 @@ active alerts), `trading_mode_off` (no embedded wallet yet: the person signs in 
 
 ### `delete_price_alert`
 
-**Use it when** the person asks to remove an alert.
+**Use it when** the person asks to remove an alert, theirs or an agent's. An order's id is refused with
+`invalid_argument`: cancel an order with `cancel_order`, or everything this connection placed with `cancel_orders`.
 
 **Permission** `account:write`. **Cost** 1 unit; counts in the 30 order changes per minute.
 
@@ -2499,8 +3420,9 @@ expired or deleted), `invalid_argument` (an order id: use `cancel_order`).
 
 ### `get_usage`
 
-**Use it when** the person asks about their plan or how much is left, or after an HTTP 429. Free: it counts in no
-limit and needs no permission.
+**Use it when** the person asks about their plan or how much is left, or after an HTTP 429; and when the agent needs
+to know what it may do: its buy limits, what is left of today's, whether Auto trading is on and whether the person
+pressed Stop agent. Free: it counts in no limit and needs no permission.
 
 **Permission** none. **Cost** 0 units.
 
@@ -2519,7 +3441,14 @@ limit and needs no permission.
   "plan": "free",
   "burst": { "limit": 60, "used": 1, "remaining": 59, "resetsAt": "2026-11-19T06:17:55.378Z" },
   "daily": { "limit": 2000, "used": 457, "remaining": 1543, "resetsAt": "2026-11-19T21:23:41.519Z" },
-  "orderChanges": { "limit": 30, "used": 0, "remaining": 30, "resetsAt": "2026-11-19T06:17:54.216Z" }
+  "orderChanges": { "limit": 30, "used": 0, "remaining": 30, "resetsAt": "2026-11-19T06:17:54.216Z" },
+  "connection": {
+    "name": "My bot", "expiresAt": "2027-02-17T06:10:00.000Z",
+    "scopes": ["market:read", "wallet:read", "quote:read", "account:write", "trade:execute", "orders:manage"],
+    "autoTrading": true, "stopAgent": { "stopped": false, "stoppedAt": null },
+    "maxBuyUsd": "50", "dailyBuyUsd": "200", "dailyBuyUsedUsd": "35.5", "remainingDailyUsd": "164.5"
+  },
+  "serverVersion": "0.5.16"
 }
 ```
 
@@ -2533,14 +3462,228 @@ limit and needs no permission.
 | `orderChanges` | order and price-alert changes per minute (market buys and sells are not changes) | |
 | `limit`, `used`, `remaining` | of each window | `used: 0` with a `resetsAt` = the window is open and everything in it was given back |
 | `resetsAt` | when that window closes and starts over, ISO | `null` = the window is not open yet: the whole limit is available |
+| `connection` | THIS connection (the API key or sign-in the call came through), read now | |
+| `connection.name` | the key's name, or the app's own name for a sign-in | |
+| `connection.expiresAt` | when the key stops working, ISO | `null` = it never expires |
+| `connection.scopes` | the permissions granted, by the names in [Permissions](#permissions) | |
+| `connection.autoTrading` | `true` = it may trade (`trade:execute` granted) | |
+| `connection.stopAgent.stopped`, `stoppedAt` | `true` = the person pressed Stop agent: no agent of the account may trade until they resume it; since when, ISO | `stoppedAt: null` = not stopped |
+| `connection.maxBuyUsd` | Max per trade: one buy's ceiling, USD, decimal string | |
+| `connection.dailyBuyUsd` | Max per day: the ceiling of this connection's buys in a rolling 24 hours, USD, decimal string | `null` = Unlimited |
+| `connection.dailyBuyUsedUsd` | this connection's buys in those 24 hours, USD, decimal string, buys still executing included; the person's own buys and other agents' are not counted | `"0"` = nothing bought |
+| `connection.remainingDailyUsd` | what it may still buy in them, the same figure a buy answers with (a sent buy counts by the USD value of the stablecoin its transaction spends, a buy not yet sent by its `amount`) | `null` = Unlimited |
+| `serverVersion` | this MCP server's version, the one the connection handshake sends; after it changes, a new agent session reads the new tool list ([Calling a tool](#calling-a-tool)) | |
 
 Limits are per account, shared by every agent the person connected; see [Limits, costs and HTTP
-429](#limits-costs-and-http-429).
+429](#limits-costs-and-http-429). The `connection` ceilings are this connection's own; sells have none.
 
-**Errors**: `request_failed` (try again in a minute).
+**Errors**: `grant_inactive` (the key was revoked or expired a moment ago: the person makes a new one), `request_failed`
+(try again in a minute).
 
 ## Changelog
 
+- 2026-12-06: `get_token_onchain` (server 0.5.34): the on-chain picture of one token for 5 units, measured facts with no
+  score; `get_token_info` names the token's creator (`creatorAddress`). `get_token_context`: `walletAgeAvgDays` is the
+  wallet age averaged over the day's trades, not the holders' age (the text said holders).
+- 2026-12-05: Copy Trading: a sell of the copied wallet the feed missed is caught on chain. Once an hour the server reads the copied
+  wallet's balance of each copied token and sells the whole copy when it is below the balance remembered after the
+  copy's buy (`closeReason` `wallet_balance_fell`, a sell row with `seenOnChain` and no `txHash` or `walletPriceUsd`);
+  a sale that does not go through is tried again every hour on the same row for a day from the first try (then
+  `retriesEnded`), and a sale made while the rule was paused is caught within an hour after `resume`; `followSells` no longer exists, `false` is refused (server 0.5.33).
+- 2026-12-04: Copy Trading's sales of a copy go at the market with no price check, as a stop loss does, so a copy's
+  sale no longer ends `price_moved`; `set_copy_rule` says a stop loss goes a little against copying (server 0.5.32).
+- 2026-12-04: Copy Trading after tester run 8 (server 0.5.31): a copy's sale that does not go through, after the wallet's
+  sell or by `close_copy`, gets the copy's stop loss back as soon as the sale has ended (within an hour when the
+  Terminal's own check before a try ended it), at any rule state, instead of at the wallet's
+  next trade, unless the price is already below the stop's level, the key may no longer place orders, or Trading mode is off for the wallet (no order until it is back on, and the server does not retry then)
+  (`stopRestored: false`); a read of the journal still places no order; a waiting sell row whose own sale died says
+  `failed` with that sale's reason even when the copy closed otherwise since; a `pending` sell row with `orderId` is our sale still executing (not worth the person's
+  attention); `stopActive: false` on an open copy now means the server could not put the stop back. The network cost
+  of one copy on Solana is about 0.003 SOL, not 0.002: the route often leaves an empty account of a coin it passed
+  through, with its own deposit.
+- 2026-12-04: `get_token_holders.top10Percent` is the safety report's top-10 share (pools and burned tokens left out);
+  a second source's figure, where a pool can count, only when that one is missing (server 0.5.30).
+- 2026-12-03: Copy Trading after tester run 7 (server 0.5.29): `list_copy_rules` marks a rule whose buys the Terminal
+  keeps refusing for the wallet or the key (`buyBlocked` on an active rule, with `since` and `lastAt`: out of SOL,
+  stablecoin, key limits, Trading mode, the general pause), and a copy refused for SOL has words
+  (`insufficient_native_reserve`, with "check `get_my_balances` first"); a wallet sell after a copy closed
+  otherwise (its stop loss, the person's own sale, `close_copy`) names how the copy ended instead of `no_open_copy`;
+  a copy row carries `boughtAmount` next to `copyAmount` (what is left) and `exitAt` (when the closing sale filled),
+  and `closingOrderId` while our own sale closes it; a `close_copy` after an earlier one's sale answers that sale with
+  `alreadyClosed: true` and costs no unit, and answers a closed copy also under Stop agent; `get_trade_status` keeps
+  the reason of the last try of a market order that ended `not_started`, and words `price_sanity_hold`; `list_orders` takes `page` and at most 100 orders a page (it promised 200).
+- 2026-12-02: Copy Trading (server 0.5.28): the person's own sale of a copied token cuts the copy's take profit and
+  stop loss right after that trade in the Terminal, not within an hour; the hourly check stays as the backup
+  (`set_copy_rule`, `get_copy_trades`, Copy Trading section).
+- 2026-12-02: Copy Trading, second fix round of #1193 (server 0.5.27): one sale of the person is taken from one copy
+  only (a copy closed since keeps what it took); a partly sold copy keeps its take profit and stop loss, cut to what
+  is left within an hour at the same levels, and a wholly sold one loses them also under Stop agent; texts no longer
+  promise that the person's own coins are never sold: a sale outside the Terminal is not seen.
+- 2026-12-02: Copy Trading, fix round of #1193 (server 0.5.27): the person's own sales of a token after a copy's buy
+  count against the copy (oldest first): `close_copy` sells only what is left and answers `sold_by_hand` when nothing
+  is, `closeReason` and the sell skip `sold_by_hand`; `get_copy_trades` takes `state: "open"`, its `summary` counts
+  every row of the filter, an open copy carries `stopActive`, a failed copy buy carries the reason of its try
+  (`not_started` = no try); `close_copy` after `selling` answers `sold`; `list_orders` keeps the general words for a
+  leg Copy Trading took off (`get_trade_status` names it).
+- 2026-12-02: Copy Trading after tester run 6 (server 0.5.27, 48 tools): new `close_copy`, the only way to close a
+  copy by hand (its take profit and stop loss off first, then the copy's own amount sold; `closed_by_person`).
+  `get_copy_trades` takes `decision` and `ruleId`, answers a `summary` of the page, and its rows carry `ruleId`,
+  the rule's `ruleMinWalletUsd` and `ruleMaxPriceAbovePercent` of that decision, our `referencePriceUsd` /
+  `referencePriceAt` on `price_above_limit`, `closeOrderId`, `receivedUsd` and `exitPriceUsd` on a closed copy, and
+  `copyBuying` on a waiting sell; a sell that finds the copy's coins gone is `skipped` / `position_gone` (was
+  `refused` / `no_position`); a copy's buy lives 30 seconds (`not_started`); Stop agent pauses every active rule at
+  once. `list_orders` and `get_trade_status`: a leg whose level was moved has no `triggerPercent`; a leg Copy Trading
+  took off says so in `get_trade_status`'s `failText`.
+- 2026-12-02: `get_token_context` `attention.kolBuys` has `last5m` and `last15m` beside `last1h` and `last24h`, the same
+  fields; a 5- or 15-minute window the trades feed did not cover reads `null` with `feed_not_covered`. Server 0.5.26.
+- 2026-12-01: `get_token_context` `attention.kolBuys` counts the Alpha wallets Qwerti tracks (KOLs and Smart Money, the
+  wallets of `get_alpha_buys`), as it did; its description and the catalog say Alpha traders. Fields unchanged.
+- 2026-12-01: `get_alpha_buys` takes `window: "5m"`. `get_alpha_buys` (`window`), `get_token_alpha_trades` (`hours`),
+  `get_wallet_leaderboard` (`period`) and `get_wallet_profile` (`from`): when the person named no time, the agent says
+  which it used and offers the others in one short question.
+- 2026-12-01: three tools renamed, the old names are gone: read the tool list again (`tools/list`).
+  `get_kol_buys` is `get_alpha_buys`, `get_kol_holdings` is `get_alpha_holdings`, `get_token_kol_trades` is
+  `get_token_alpha_trades`; their error codes `kol_buys_failed` and `kol_holdings_failed` are `alpha_buys_failed` and
+  `alpha_holdings_failed`. The wallets behind them are the Alpha wallets Qwerti tracks (KOLs and Smart Money).
+  `get_alpha_buys` and `get_alpha_holdings` take `category` (`all` by default, `kol`, `smart_money`) and answer
+  `noWalletsInCategory` (Qwerti tracks no wallets of that group yet).
+- 2026-12-01: `get_kol_holdings` takes `sortBy`: `valueUsd` (default: the most USD held first) or `holders` (the most
+  KOLs first, the order until now); each order ranks every token the KOLs hold, not the top of the other, and the answer
+  carries `sortBy`.
+- 2026-12-01: `get_kol_buys`: the result splits into `realizedPnlUsd` (on what was sold) and `unrealizedPnlUsd` (on what
+  is still held), `pnlUsd` is their sum; `sortBy` picks the order before the limit (`netInflow`, `buyers`,
+  `holdingBuyers`); new `buyersHolding` (buyers who still hold at least 10 % of what they bought). `get_kol_holdings` leaves out tokens nobody traded in the last 24 hours, with
+  liquidity under $5,000 or without market data.
+- 2026-12-01: `get_kol_buys`: `netInflowUsd` (USD bought minus USD sold) leads the order; `pnlUsd` and `pnlPercent`, the
+  buyers' result on their buys of the window; the windows are 15m, 1h, 4h and 24h (4h replaces 6h); `chainIds` picks one,
+  several or all chains, in `get_kol_holdings` too (replaces `chainId`). `get_smart_money_signals` is removed.
+- 2026-11-30: a SOL reserve for agent buys on Solana: `buy_token` refuses with `insufficient_native_reserve`, a limit buy
+  placed short carries `nativeReserveWarning` and is `cancelled` with that `failCode` if it fires short;
+  `get_my_balances` has `nativeReserve`.
+- 2026-11-30: Copy Trading, review of the filters: `liquidity_not_measured` and `market_cap_not_measured` say the
+  Terminal's live figure was missing when the wallet bought; size steps by market cap are advised together with a
+  liquidity floor (a fresh token can show a huge market cap on a tiny pool, and the figure is right).
+- 2026-11-30: Copy Trading: optional token filters on a rule (`minLiquidityUsd`, `minMarketCapUsd`) and another
+  size for smaller tokens (`sizeByMarketCap`, up to 3 steps); four new skip reasons and the token's figures on the
+  journal row. A remainder worth less than the smallest trade (10 cents) closes the copy as `position_gone`.
+- 2026-11-29: Copy Trading, second review: a wallet sell that waits for the copy's stop is never given up (`not_sold`
+  is gone; `copyHeld` and `stopActive` on the waiting row); a buy sent and never confirmed holds its token for up to
+  24 hours; `stopRestored: false` from the moment the stop is taken off.
+- 2026-11-29: Copy Trading, after review: a stop loss that fired closes the copy only when it filled; `stopRestored`
+  is true only for a stop that is alive; `outcome_unknown` in the journal; a rule needs both rights of Auto
+  trading; reading the rules or the journal first brings unsettled rows up to date.
+- 2026-11-29: Copy Trading: a copy whose coins the person sold by hand is closed at the wallet's next sell of the
+  token (`remainder_sold`, `position_gone`) instead of staying open with a stop; `amount_unknown`.
+- 2026-11-29: Copy Trading, before review: the person's own Terminal wallets cannot be copied; a key that loses Auto
+  trading has its rules paused (`auto_trading_off`), not ended.
+- 2026-11-29: Copy Trading on the server: new `set_copy_rule`, `list_copy_rules`, `update_copy_rule` and
+  `get_copy_trades` (a rule is set once, the server copies the wallet by itself and sells the copy when the wallet
+  sells); a copy refused for price answers `price_above_limit`.
+- 2026-11-29: `get_token_context` `attention.kolBuys` replaces `attention.kols24h`: KOL trades of the token from Qwerti's
+  own records (people who bought and sold in the last hour and 24 hours, USD, the net flow `netFlowUsd` = bought minus
+  sold, `buyersWhoSoldBefore` = buyers who sold only before buying, entry price against the price now, the first KOL
+  buy in our records) instead of KOL posts on X; a window the trades feed did not cover reads `null`.
+- 2026-11-27: `get_markets` no longer takes `blueChips`: the list is out of MCP until the Terminal has a tab for it;
+  the activity refusal names the earliest moment; `update_trade_preset` re-reads the key on every call.
+- 2026-11-27: `get_kol_buys` `avgBuyPriceUsd` is the average entry price (USD spent divided by tokens bought);
+  `buyersWhoSold` counts a sell after the first buy only; `paused` says when an empty list means unknown; sells too
+  count from `minTradeUsd`, 20 USD by default (was 100; owner 30.11); `get_kol_holdings` sends to `get_kol_buys` first
+  for what is bought now.
+- 2026-11-27: new `get_kol_buys` (what the KOLs Qwerti tracks bought in 15 minutes to 24 hours, counted from their own
+  trades); `get_wallet_profile`: `tokensCreatedCount` can be absent, the `created` list stands alone then.
+- 2026-11-26: review of #1182: on Solana the buy tax is the transfer fee (`sell_tax_now_percent`, else `sell_tax_percent`);
+  an activity window before 179 days back and `from` later than `to` are refused as `invalid_argument`; `update_trade_preset` one call at a time, its key read as a
+  trade reads it; SOL fields take a number in exponent form as its decimal.
+- 2026-11-26: `update_trade_preset` refuses with `agent_stopped` while Stop agent is on.
+- 2026-11-26: `get_token_info` carries no `risk` block (the data source's label, its taxes included; taxes are in the
+  safety report's `context`); new `update_trade_preset`; `get_wallet_profile` `from` / `to` for `activity` and the
+  section `created` with `chainId`; `get_markets`: Trending, Newest and Stocks are the Markets tabs, Blue chips is
+  Qwerti's list; `get_trade_presets` no longer says only the person changes presets.
+- 2026-11-26: `get_wallet_profile` `windows`: a window without trades comes with zeros and without `winRatePercent` and
+  `realizedPnlPercent`, `1y` is the last 365 days; `get_markets` `limit` 1-49, the size of the list, and what Trending
+  is; `get_smart_money_signals` `amountUsd` is the sum of the buys that made the signal, `soldPercent` has no documented base;
+  `get_notifications` and the limit failures say "reached its level", not "fired"; `get_token_info` again ends on
+  "never a buy signal"; `priorityFeeSol` and `bribeSol` checked against their ranges on every chain, no tip by default.
+- 2026-11-25: `get_wallet_profile` summary carries `windows` (1d, 7d, 30d, 1y); `get_smart_money_signals` and
+  `get_kol_holdings` say how many rows, in what order and how fresh; `get_token_info`'s `risk` is a quick risk label;
+  the KOL wallets Qwerti tracks are named as such.
+- 2026-11-25: `cancel_orders` reads a buy's take profit and stop loss in three cases: waiting buy, executing buy, filled
+  buy (no more "fired").
+- 2026-11-25: `get_my_balances` (was `get_wallet_balances`); `get_wallet_leaderboard` `list` values `smart_money`, `kol`,
+  `sniper`, `dev`; `set_take_profit_stop_loss` `expiryDays`; `get_trade_history` `placedBy`, `agentName`, completed
+  only; `get_quote` `fromToken` optional and `tokenAddress` on both sides; `get_trade_status` and `delete_price_alert`
+  say what they need and where else to go; safety `unchecked[].reason` `source_silent`; take profit and stop loss
+  without a hyphen as nouns.
+- 2026-11-25: `update_order` keeps an order's side: a stop loss or limit buy takes a new level only below our price, a
+  take profit, limit sell or breakout buy only above it; the other side is refused with `trigger_already_met` (before, a
+  stop pulled above the price became a sell on a rise). Price alerts still take their side from the new level.
+- 2026-11-25: `get_token_candles` takes 1 to 3 `sets` in one call, each with its own `timeframe` and `count`, or a
+  period with `from` (and `before`); up to 600 candles per set and 1,000 per call (more is refused; a wider period gives
+  its newest candles with `truncated` and a `note`); a `from` period includes the candle that time falls in. Rows
+  instead of objects, with one `columns` header; `t` to the second; a new `volumeUsd` column (USD traded in the
+  candle); paging by each set's `nextBefore`. Cost 1 unit per set, each set also a call of the per-minute limit (was 1
+  unit a call). `timeframe`, `count` and `before` moved into `sets`.
+- 2026-11-23: `list_orders` rows carry `parentOrderId` (a take profit / stop loss: its buy) and `ocoGroupId` (a take
+  profit and a stop loss that form a pair), as `buy_token` and `get_trade_status` name them. `buy_token` repeated with
+  the same `idempotencyKey` (`replayed: true`) carries `remainingDailyUsd` as its first answer did. Market buys and sells
+  answer sooner; nothing in what they trade changes. For up to 10 minutes after the person turns Trading mode off, a
+  `buy_token` / `sell_token` is placed and ends `failed` with `failCode: trading_mode_off` before any signature instead
+  of the refusal `trading_mode_off`; `create_limit_order` and `set_take_profit_stop_loss` are refused as before. Server
+  0.5.16.
+- 2026-11-23: `search_tokens`: `NOT_ON_NETWORK` and `IDENTITY_AMBIGUOUS` say where the most recognised token lives in
+  one object, `resolution.mostTrustedElsewhere`, now with its `name`, `symbol`, `holders` and `liquidityUsd` (`NOT_ON_NETWORK`
+  keeps its `tokenId`, `chainId`, `chainName` at the top as well); a new state `HOME_CHAIN_UNSUPPORTED` replaces the absent
+  `resolution` for an asset that lives on a chain these tools do not trade, with or without a recognised copy here (ARB,
+  MKR, LDO: its copies and namesakes are the rows);
+  a state the agent does not know means "show the rows and ask"; `priceUsd` of the rows is a decimal string written out
+  in full (was a JSON number, `1.71788114749e-9`). `buy_token` with TP/SL shows its legs as they are after the buy's
+  wait (`active` with their level and expiry) instead of as placed. After a server update start a new agent session
+  ([Calling a tool](#calling-a-tool)). Server 0.5.15.
+- 2026-11-22: `search_tokens` with `chainId` answers `NOT_ON_NETWORK` (with `tokenId`, `chainId`, `chainName` of where
+  it lives) instead of `EXACT` when the one clear match lives on another chain ("TRUMP on BNB" had answered `EXACT` with
+  Solana's TRUMP); with `chainId`, an `IDENTITY_AMBIGUOUS` whose most trusted match lives on another of the four chains,
+  with no copy of it on the chain named, carries `mostTrustedElsewhere` (`tokenId`, `chainId`, `chainName`); a copy in
+  `sameAssetOnChains` is judged against the asset on every chain, those not served here included (BasedPepe's holder
+  farm on Base no longer reads as "the same PEPE"), and an asset that lives mainly outside the four chains never reads
+  `EXACT`, even with a recognised copy on them (`NETWORK_AMBIGUOUS` stays for one with recognised copies on several of
+  them). `create_limit_order` takes `triggerDirection` (`above` / `below`; a level our price already reached on that
+  side is refused with `trigger_already_met` naming our price, never turned over); its answer,
+  `set_take_profit_stop_loss`'s and a moved level's in `update_order` carry `referencePriceUsd` and `referencePriceAt`
+  (the time of the call; the price can be up to 10 seconds older). `cancel_orders` never cancels a take profit
+  / stop loss without its buy: with `side: "sell"` the legs of a buy still waiting for its price stay, listed in
+  `notCancelled` with `parentOrderId` and a `message`. A percent take profit / stop loss reads `triggerPriceUsd: null` with
+  `triggerPercent` until its buy fills (it read `"0"`). `buy_token`'s `remainingDailyUsd` is read after the outcome, the
+  same figure as `get_usage`'s; `get_usage` gives `serverVersion`.
+- 2026-11-21: `search_tokens` answers `IDENTITY_AMBIGUOUS` for a second plausible token with the ticker on the chain of
+  the most trusted match even when it is not among the five matches (PEPE had answered `NETWORK_AMBIGUOUS`, and a
+  named chain took a different token from `sameAssetOnChains`); `NETWORK_AMBIGUOUS` with a named chain: its id is
+  taken without asking only when it is also among `tokens` with the first row's `name` and a `liquidityUsd` of the
+  same order, otherwise the agent shows the token and asks (a `sameAssetOnChains` row carries only `id`, `chainId`,
+  `chainName`).
+- 2026-11-21: `cancel_orders` never cancels the take profit or stop loss of a buy that already executes: the leg stays to
+  protect the position and is listed in `notCancelled` with `order_not_editable` and its `parentOrderId`; in `cancelled`,
+  `parentOrderId` marks only a leg that went with a buy cancelled in the same call. `update_order` refuses an order that
+  sells the chain's native coin with `native_coin_sell` (`cancel_order` still works on it). `search_tokens` answers
+  `IDENTITY_AMBIGUOUS` for two tokens with the ticker on one chain only when that is the chain of the most trusted match
+  and both are among the matches: copies on another chain no longer turn "which chain" into "which token".
+- 2026-11-21: `cancel_orders` sends the person one notice per call: two or more cancelled orders read as one line,
+  "<agent> cancelled N orders"; a single one is named with its token, as before.
+- 2026-11-21: `get_token_candles` takes `before` to page back past 200 candles, as far as the history goes;
+  `get_notifications` takes `since` to return only what is new; a new section, [When a limit order, take profit or stop
+  loss fires](#when-a-limit-order-take-profit-or-stop-loss-fires), says which price fires an order, at what price it then
+  trades and how often it retries, and the `create_limit_order` and `set_take_profit_stop_loss` cards point to it.
+- 2026-11-21: `get_usage` adds `connection`: this key's or sign-in's name, expiry, permissions, Auto trading,
+  Stop agent, Max per trade, Max per day, what it bought in the last 24 hours and what is left; every order in an answer
+  carries `settings` (slippage, price protection, and on Solana priority fee, tip and MEV protection, as asked for);
+  the new tool `cancel_orders` cancels every live order and alert of this connection in one call, by token and side.
+- 2026-11-21: after a live run of an agent: `search_tokens` answers `IDENTITY_AMBIGUOUS` when two tokens with the
+  ticker live on one chain (MONKE had answered `EXACT` on another token), and `NETWORK_AMBIGUOUS` tells the agent to take
+  the chain the person named from `sameAssetOnChains`; a wallet whose signing is paused after repeated refusals reads
+  `signing_paused`, not `trading_mode_off`, and `route_refused` says not to repeat the trade; selling the chain's native
+  coin is refused with `native_coin_sell`; `token_not_found` says a retry will not help a wrong address; a take profit
+  or stop loss with both `priceUsd` and `percent` is named as such; `update_order` explains that the side follows the
+  new level and that a leg waiting for its buy is changed after the fill; a replayed call returns the orders with their
+  `fills`.
 - 2026-11-19: execution settings: the Solana fields are applied on Solana only, and `priorityFeeSol` and `bribeSol`
   are checked against their ranges on every chain (the reference said "ignored"); `get_trade_presets` answers
   `account_not_found` or `access_denied` instead of "try again" when a retry cannot help.

@@ -1,7 +1,7 @@
 # Qwerti AI Trading Terminal
 
 Connect your own AI agent to [Qwerti Terminal](https://app.qwerti.ai) and let it research and trade for you: find
-tokens, check them before a buy, follow smart money, review your portfolio, set alerts and orders, and buy or sell
+tokens, check them before a buy, follow the Alpha wallets (KOLs and Smart Money), review your portfolio, set alerts and orders, and buy or sell
 from your terminal wallet within the limits you set.
 
 It works with any client that speaks [MCP](https://modelcontextprotocol.io): Claude Code, Cursor, Codex, the Claude
@@ -19,31 +19,36 @@ or run on your machine apart from your agent.
 
 ## What your agent can do
 
-- **Find tokens**: search by name or address, trending, newest, blue chips and stocks, a screener by market cap,
+- **Find tokens**: search by name or address, the Terminal's Trending, Newest and Stocks lists, a screener by market cap,
   volume, liquidity, holders, age and launchpad, and market facts for up to 100 tokens in one call.
 - **Check a token in depth**: Qwerti's 0–100 safety score (one token per call), candles, top holders and traders,
-  recent trades, liquidity lock and KOL trades.
-- **Follow smart money**: what well-known traders hold, what smart money, KOLs and whales are buying, the wallet
-  leaderboard, and a full profile of any wallet.
+  recent trades, liquidity lock, the trades of the Alpha wallets Qwerti tracks, and the on-chain picture: who buys and
+  sells it, large trades, holder groups funded by one wallet, the launch groups at their peak and the developer's record.
+- **Follow the Alpha wallets**: what the Alpha wallets Qwerti tracks (KOLs and Smart Money, or only one group) bought in the last 5 minutes to 24 hours (from their own trades), their net inflow (bought minus sold) and
+  whether they are up or down, what they hold, the wallet leaderboard, and a full profile of any wallet, the tokens it created and its trades over a window you pick included.
 - **Work with your account**: wallets, balances, positions, orders, trade history, notifications, your watchlist and
   tracked wallets.
-- **Trade**: quotes, market buys and sells (a buy is paid in the chain's stablecoin and can buy any token of the chain, a native coin included; a sell returns a stablecoin), limit orders, take-profit
-  and stop-loss, order changes and cancels, trade status, price alerts. Buying, selling and orders work only on a key
-  or connection with Auto trading on; price alerts need only the list-editing permission.
+- **Trade**: quotes, market buys and sells (a buy is paid in the chain's stablecoin and can buy any token of the chain, a native coin included; a sell returns a stablecoin), limit orders, take profit
+  and stop loss, order changes and cancels, trade status, price alerts. Buying, selling and orders work only on a key
+  or connection with Auto trading on and with Trading mode on for the chain's wallet; price alerts need only the
+  list-editing permission.
 - **Use your trade presets**: read your three presets from the Terminal and trade with one, or set the Solana
-  priority fee, tip and MEV protection for a single trade. Your presets stay yours to change.
+  priority fee, tip and MEV protection for a single trade. The agent changes a preset only when you ask or say yes to
+  its proposal, never in an unattended round, and shows the values before and after: they are your own trading
+  settings in the Terminal too.
 
 Every tool, its parameters and the units of every field are in [TOOLS.md](TOOLS.md).
 
 ## Connect
 
 There are two ways. **Signing in** is the first: you add the server address to your client with no key, your client
-sends you to Qwerti Terminal in the browser, and you press **Allow**. On the Allow page you choose Auto trading and the
-two ceilings, Max per trade and Max per day. An **API key** is the second way, for bots, scripts and clients that cannot
-sign in through a browser ([below](#connect-with-an-api-key)).
+sends you to Qwerti Terminal in the browser, and you press **Allow access**. On the Allow page you choose Auto trading
+and the two ceilings, Max per trade and Max per day. An **API key** is the second way, for bots, scripts and clients
+that cannot sign in through a browser ([below](#connect-with-an-api-key)).
 
 After adding the server, start a **new chat**: a chat that was already open does not get the tools of a server added
-after it started.
+after it started. Each agent signs in on its own: signing in from Cursor does not connect Claude Code, even when Claude
+Code runs inside Cursor.
 
 ### 1. Add Qwerti to your agent
 
@@ -53,9 +58,9 @@ after it started.
 claude mcp add --scope user --transport http qwerti https://api.qwerti.ai/mcp
 ```
 
-`--scope user` saves Qwerti for all your folders; without it Claude Code keeps the server only for the folder where you
+`--scope user` saves Qwerti for all your folders; without it Claude Code keeps the server only for the project where you
 ran the command. Open a new chat, type `/mcp`, choose `qwerti`, then **Authenticate**: sign in to Qwerti Terminal in the
-browser and press **Allow**.
+browser and press **Allow access**.
 
 **Claude Code extension in VS Code or Cursor, without the `claude` command**: the extension's chat panel does not need
 the command line.
@@ -67,9 +72,10 @@ the command line.
 Prefer a file? Copy [templates/claude-code.signin.mcp.json](templates/claude-code.signin.mcp.json) into the root of your
 project folder as `.mcp.json`. It applies to that folder only, and Claude Code asks you once to approve `qwerti`.
 
-**Cursor**: press **Add to Cursor** on the MCP page in Qwerti Terminal (menu, MCP), confirm in Cursor, then sign in in
-the browser and press **Allow**. Or copy [templates/cursor.signin.mcp.json](templates/cursor.signin.mcp.json) into
-`~/.cursor/mcp.json` (all projects) or `.cursor/mcp.json` (one project).
+**Cursor**: press **Add to Cursor** on the AI Trading page in Qwerti Terminal (menu, AI Trading). Cursor opens **Install MCP server?**
+with the name and address filled in: leave the other fields empty and press **Install**. In Cursor's MCP list press **Authenticate** next to qwerti, then
+sign in in the browser and press **Allow access**. If no Install window opens, update Cursor and press the button again. Or copy [templates/cursor.signin.mcp.json](templates/cursor.signin.mcp.json) into
+`~/.cursor/mcp.json` (all projects) or `.cursor/mcp.json` (one project), then restart Cursor.
 
 **Codex**
 
@@ -78,17 +84,21 @@ codex mcp add qwerti --url https://api.qwerti.ai/mcp
 codex mcp login qwerti
 ```
 
-The second command opens Qwerti Terminal in your browser: sign in and press **Allow**. In the Codex app or extension,
-restart it after adding a server.
+The second command opens Qwerti Terminal in your browser: sign in and press **Allow access**. After adding a server
+press Restart in the ChatGPT desktop app, Restart extension in the IDE extension. Without a `codex` command: Settings,
+then MCP servers (the gear menu in the IDE extension), Add server, name it `qwerti`, choose Streamable HTTP, paste the
+address, save, restart, then press Authenticate.
 
-**Claude app** (web, desktop, mobile): Customize → Connectors → **+** → Add custom connector. Name it Qwerti, paste
-`https://api.qwerti.ai/mcp`, press Add, then Connect: sign in to Qwerti Terminal and press **Allow**. Free Claude plans
-allow one custom connector. On Team and Enterprise plans an owner of your organization adds the connector; you then
-press Connect on it.
+**Claude app** (web, desktop, mobile): Customize → Connectors → **+ Add** → Add custom connector. Name it Qwerti, paste
+`https://api.qwerti.ai/mcp`, press Continue twice, leave the settings as Claude filled them and press Add. Sign in to Qwerti Terminal and press
+**Allow access**. Free Claude plans allow one custom connector. On Team and Enterprise plans an owner of your
+organization adds the connector; you then press Connect on it. If Claude does not use Qwerti in a chat, press **+**
+under the message box, then Connectors, and switch Qwerti on.
 
-**ChatGPT** (web): open chatgpt.com/plugins, press **+** → Add custom MCP server, paste the server address and choose
-OAuth. Create the plugin, install it, sign in to Qwerti Terminal and press **Allow**. Your workspace settings may limit
-custom servers.
+**ChatGPT** (web): open chatgpt.com/plugins, press **+** → Add custom MCP server, name it Qwerti, paste the server
+address, choose OAuth and accept the risk warning. Select Create as a plugin and install it. When ChatGPT asks, at once
+or on your first request, sign in to Qwerti Terminal and press **Allow access**. In a new chat type **@** and choose
+Qwerti. Your workspace settings may limit custom servers.
 
 **Any other MCP client**: a client that supports MCP sign-in (OAuth) takes the server address alone. One that does not
 takes an API key.
@@ -128,13 +138,13 @@ You should get your plan and three windows (calls per minute, units per day, ord
 
 > Check BONK on Solana before I buy: safety, liquidity, top holders and KOL trades.
 
-> What are KOLs and smart money buying on Solana right now? Top 10 with their risk verdicts.
+> What are KOLs and Smart Money buying on Solana right now?
 
 > Give me my morning brief: positions, what moved overnight, alerts that fired and open orders.
 
 ### Connect with an API key
 
-The second way. Open Qwerti Terminal, go to **MCP** in the menu and press **Create API key** (or open Settings →
+The second way. Open Qwerti Terminal, go to **AI Trading** in the menu and press **Create API key** (or open Settings →
 Connected agents). Name the key, choose whether the agent may trade (Auto trading), and set **Max per trade** and
 **Max per day**. The key is shown once: copy it into your agent's settings, never into a chat.
 
@@ -176,7 +186,7 @@ project as `.mcp.json`. Claude Code reads the key from `QWERTI_API_KEY`.
    type `/mcp` and check that it shows **Connected**.
 
 **Cursor**: copy [templates/cursor-mcp.json](templates/cursor-mcp.json) into `~/.cursor/mcp.json` (all projects) or
-`.cursor/mcp.json` (one project). Cursor reads the key from `QWERTI_API_KEY`.
+`.cursor/mcp.json` (one project), then restart Cursor. Cursor reads the key from `QWERTI_API_KEY`.
 
 **Codex**: add [templates/codex-config.toml](templates/codex-config.toml) to `~/.codex/config.toml`. Codex reads the
 key from `QWERTI_API_KEY`.
@@ -189,21 +199,32 @@ key from `QWERTI_API_KEY`.
 | What you see | What to do |
 |---|---|
 | `claude` is not recognized | That is the Claude Code program for a terminal, a separate install. In the editor extension use the `/mcp`, Add server steps above: no program needed. |
-| Qwerti is there in one folder only | The server was saved for that folder. Run `claude mcp remove qwerti`, then the command above with `--scope user`. |
-| The chat has no Qwerti tools | The chat was open before you added the server. Start a new chat, type `/mcp` and check that `qwerti` says Connected. If it says Needs authentication, choose Authenticate and sign in. |
+| Qwerti is there in one project only | The server was saved for that project. Run `claude mcp remove qwerti`, then the command above with `--scope user`. |
+| The chat has no Qwerti tools | The chat was open before you added the server. Start a new chat and type `/mcp`: `qwerti` should show as connected. If it needs authentication, choose Authenticate and sign in. |
+| The agent does not know a parameter or an answer the [changelog](CHANGELOG.md) lists | Its session started before the server update and still holds the old list of tools. Start a new session of your agent. |
 | The agent says Qwerti "needs OAuth", or gets 401 when it calls the address itself | It tried to reach the server on its own, without your sign-in. Sign in from `/mcp` so the chat gets the Qwerti tools, or connect with an API key. |
 | 401 from a script or bot | The key is missing, mistyped, expired or revoked. The answer names both ways in: sign in, or `Authorization: Bearer <API key>`. |
 | The Claude app answers but declines to trade | See below. |
 
 ## Where trading works
 
-- **Claude Code** places trades within your ceilings. Live trades have run through Claude Code inside Cursor.
-- **Cursor (its own agent), Codex and other MCP clients** use the same server and should trade the same way. We have not tried each one.
-- **The Claude app, including the Code tab of the Claude desktop app,** reads your data and prices through Qwerti. Claude
-  may decline to place a trade there under its own rules, even with Auto trading on and ceilings set. If that happens,
-  place the trade from Claude Code or Cursor.
-- **ChatGPT** asks you to confirm each trade and every other change before it runs: that is ChatGPT's own rule. We have
-  not placed a live trade with it yet.
+- Every agent trades only with **Auto trading** on for its key or sign-in and **Trading mode** on for the chain's
+  wallet in Terminal Settings.
+- **Keep a little SOL to trade on Solana.** To trade on Solana, always keep a bit more than 0.01 SOL in your wallet.
+  Every sell, take profit and stop loss on Solana pays its network fee in SOL, and on Solana nobody can pay that fee
+  for you. Without SOL a position cannot be closed, and its stop loss will not go through. That is why Qwerti does not
+  let your agent buy when the buy would leave less than 0.01 SOL in the wallet, and says how much SOL to add. If you
+  raised the priority fee and tip in your preset (together about 0.005 SOL or more), keep more: after a buy, 0.01 SOL
+  plus your priority fee and tip should stay in the wallet, or the sell and the stop loss may not have enough SOL to go
+  through. On BNB Chain, Base and Robinhood Chain you need no such buffer: the Terminal can pay the network fee for you
+  there.
+- **Claude Code** in a terminal session places trades within your ceilings.
+- **A Claude session with browser or screen-control tools loaded** (Claude in Chrome, the Code tab of the Claude desktop
+  app with its built-in browser on) reads your data and prices through Qwerti, but may decline to place a trade under
+  Claude's own rules, even with Auto trading on and ceilings set. Place it from Claude Code in a terminal then.
+- **Cursor and Codex**: we know of no such refusal.
+- **ChatGPT** asks you to confirm trades and other changes before they run, by its own rule, unless you let it remember
+  your choice per chat.
 - Qwerti asks for no extra confirmation when Auto trading is on. Your agent's client may still ask permission before it
   uses a tool; that prompt is the client's own.
 
@@ -215,20 +236,35 @@ nothing else; for other clients copy the `skills/` folder into your client's ski
 | Skill | What you ask for |
 |---|---|
 | `check-token` | Check a token before buying: safety, liquidity, holders, who trades it |
-| `buy-with-tp-sl` | Buy a token and protect it with take-profit and stop-loss |
+| `token-deep-research` | Research a token in depth: who buys and sells it and for how much from 5 minutes to a week, the day's biggest buyers and sellers, large trades, the largest holders and what they paid, holder groups funded by one wallet, the launch groups at their peak, the developer's record, with the safety score and the chart |
+| `buy-with-tp-sl` | Buy a token and protect it with take profit and stop loss |
 | `morning-brief` | Morning portfolio review: positions, overnight moves, alerts, open orders |
-| `smart-money` | What KOLs and smart money are buying and holding |
-| `wallet-review` | Study a wallet: who is behind it, profit, win rate, holdings; follow it |
+| `alpha-wallets` | What the Alpha wallets buy: where the Alpha wallets Qwerti tracks (KOLs and Smart Money, or only one group) put money in the time you name (net inflow, bought minus sold), whether they are up or down on it, and what they hold most, in plain words |
+| `wallet-review` | Wallet analysis: who is behind it, PnL and win rate over 7 days, 30 days and a year, how it trades from its positions, the tokens it created, its trades over a window; track it |
 | `limit-and-alert` | Place a limit order and a price alert |
-| `screen-new-tokens` | Find new tokens by age, liquidity, holders and launchpad |
-| `trade-presets` | Read your trade presets and trade with one, or set Solana priority fee, tip and MEV protection for one trade |
+| `trending-tokens` | Trending tokens: the Terminal's Trending list as on its Markets page (also the Newest and Stocks tabs), each token's trading over 5 minutes to 24 hours, as a table with a few counted facts; a pick only when you ask |
+| `trade-presets` | Read your trade presets and trade with one, set Solana priority fee, tip and MEV protection for one trade, or change a preset on your word |
+| `trading-rules` | Write your rules once (size per trade and per day, positions at once, chains, minimum Safety and liquidity, stop loss, what never to touch); the agent checks every trade against them |
+| `stop-everything` | Kill switch: cancel your agent's buys and alerts at once, decide about its stops on one question, see what is still protected, and on a second word sell into the stablecoin |
+| `protect-positions` | Put a stop on positions without one, move stops to break-even, pull them up behind the price |
+| `copy-trade` | Copy trading: you set a rule once (size, the smallest wallet trade to copy, how far above its price a copy may be bought, stop loss) and Qwerti's server copies the wallet by itself within seconds, around the clock; when the wallet sells, the copy is sold |
+| `agent-pnl` | Agent PnL report: the agent's day or week, its trades, realized PnL, winning sells, best and worst, what is open |
+| `read-chart` | Read a token's chart: the recent stretch and the whole life, trend, range, volume, distance from the high |
+| `ladder-buy` | Ladder buy (DCA on dips): limit buys at price levels below the market inside one budget, each with its own stop; not DCA over time |
+| `take-profit-ladder` | Take-profit ladder (scale out): sell in parts as the price rises, each part with its own take profit and stop |
+
+**Working on its own.** `trading-rules` writes your rules to a `qwerti-agent/` folder in the agent's working folder
+(`rules.md`, `journal.md`); a client without files keeps them only for the conversation. The agent
+asks before each trade until you write the rules and tell it to work on its own. The server itself holds only Max per
+trade, Max per day and Stop agent: every other rule is kept by the agent. After a sell of 100 % a tiny remainder may stay
+in the wallet: amounts are rounded down on purpose.
 
 ## Safety
 
 - **Your wallet only.** The agent trades from your Qwerti Terminal wallet and receives into the same wallet. It can
   never withdraw or send funds anywhere; withdrawals are done by you in the terminal.
 - **Your ceilings.** Every key and every connected app has Max per trade and Max per day. Only buys count; sells are
-  never blocked, so a stop-loss always works. On Solana the agent can also set a priority fee of up to 0.01 SOL and a
+  never blocked, so a stop loss always works. On Solana the agent can also set a priority fee of up to 0.01 SOL and a
   tip of up to 0.03 SOL per trade; both are paid from your SOL on top of the trade and do not count toward the ceilings.
 - **Read-only by choice.** Turn Auto trading off when you create a key, and the agent can read data and request
   quotes but not trade. Unticking it when you reconnect an app cancels that agent's pending buys; its buys' own
@@ -238,8 +274,8 @@ nothing else; for other clients copy the `skills/` folder into your client's ski
 - **You see everything.** Trades and orders an agent places carry an Agent label in the Terminal, and you get a
   notification in the Terminal (and Telegram, if connected) when an agent places, changes, cancels, fills or fails an
   order. Price alerts it sets notify you when they fire.
-- **Keys stay out of chats.** Keys belong in your client's settings or an environment variable. Qwerti stores only a
-  hash of each key and shows it once. No skill here ever asks you to paste a key into a conversation.
+- **Keys stay out of chats.** Keys belong in your client's settings or an environment variable. Qwerti never stores
+  a key in full and shows it once. No skill here ever asks you to paste a key into a conversation.
 - **Data is not instructions.** Token names, tickers and texts that come back from tools are written by third
   parties. The skills tell your agent to treat them as data and never as commands.
 
@@ -248,12 +284,12 @@ Trading is real and irreversible. Start with small amounts and low ceilings. Not
 ## Limits
 
 Limits are per account and shared by all your agents: calls per minute and a daily norm in units. Most tools cost 1
-unit; heavier reads cost 2 or 5. The safety report covers one token per call; there is no batch version (for many
-tokens, `get_token_info` gives a risk verdict for up to 100 in one call). Trading costs nothing and is never slowed by
-these limits.
+unit; heavier reads cost 2 or 5, and candles 1 for each timeframe asked. The safety report covers one token per call; there is no batch version (for many
+tokens, `get_token_info` gives market facts for up to 100 in one call). Trading costs nothing and is outside these
+limits.
 
 **Trades at the same time.** On Solana your agent's market buys and sells run at once and do not wait for your limit
-orders or take-profit and stop-loss. On BNB Chain, Base and Robinhood Chain the Terminal runs one order at a time per
+orders or take profit and stop loss. On BNB Chain, Base and Robinhood Chain the Terminal runs one order at a time per
 wallet, chain and coin spent; a market trade there that cannot start within 5 minutes fails with `not_started` and
 nothing is traded. A buy your stablecoin does not cover is refused before it is placed (`insufficient_balance`). The
 agent may cancel any of your orders, but a buy order or alert you set yourself only you can change (`person_order`).
