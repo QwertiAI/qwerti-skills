@@ -3596,7 +3596,7 @@ Limits are per account, shared by every agent the person connected; see [Limits,
   the activity refusal names the earliest moment; `update_trade_preset` re-reads the key on every call.
 - 2026-11-27: `get_kol_buys` `avgBuyPriceUsd` is the average entry price (USD spent divided by tokens bought);
   `buyersWhoSold` counts a sell after the first buy only; `paused` says when an empty list means unknown; sells too
-  count from `minTradeUsd`, 20 USD by default (was 100; owner 30.11); `get_kol_holdings` sends to `get_kol_buys` first
+  count from `minTradeUsd`, 20 USD by default (was 100); `get_kol_holdings` sends to `get_kol_buys` first
   for what is bought now.
 - 2026-11-27: new `get_kol_buys` (what the KOLs Qwerti tracks bought in 15 minutes to 24 hours, counted from their own
   trades); `get_wallet_profile`: `tokensCreatedCount` can be absent, the `created` list stands alone then.

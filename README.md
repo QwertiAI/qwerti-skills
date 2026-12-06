@@ -19,22 +19,25 @@ or run on your machine apart from your agent.
 
 ## What your agent can do
 
-- **Find tokens**: search by name or address, the Terminal's Trending, Newest and Stocks lists, a screener by market cap,
-  volume, liquidity, holders, age and launchpad, and market facts for up to 100 tokens in one call.
-- **Check a token in depth**: Qwerti's 0–100 safety score (one token per call), candles, top holders and traders,
+- **Find tokens worth a look**: the Terminal's Trending, Newest and Stocks lists, a screener by market cap, volume,
+  liquidity, holders, age and launchpad, search by name or address, and market facts for up to 100 tokens in one call.
+- **Know what you are buying**: Qwerti's 0–100 safety score (one token per call), candles, top holders and traders,
   recent trades, liquidity lock, the trades of the Alpha wallets Qwerti tracks, and the on-chain picture: who buys and
   sells it, large trades, holder groups funded by one wallet, the launch groups at their peak and the developer's record.
-- **Follow the Alpha wallets**: what the Alpha wallets Qwerti tracks (KOLs and Smart Money, or only one group) bought in the last 5 minutes to 24 hours (from their own trades), their net inflow (bought minus sold) and
-  whether they are up or down, what they hold, the wallet leaderboard, and a full profile of any wallet, the tokens it created and its trades over a window you pick included.
-- **Work with your account**: wallets, balances, positions, orders, trade history, notifications, your watchlist and
-  tracked wallets.
-- **Trade**: quotes, market buys and sells (a buy is paid in the chain's stablecoin and can buy any token of the chain, a native coin included; a sell returns a stablecoin), limit orders, take profit
-  and stop loss, order changes and cancels, trade status, price alerts. Buying, selling and orders work only on a key
-  or connection with Auto trading on and with Trading mode on for the chain's wallet; price alerts need only the
+- **Follow the money**: what the Alpha wallets Qwerti tracks (KOLs and Smart Money, or only one group) bought in the
+  last 5 minutes to 24 hours (from their own trades), their net inflow (bought minus sold) and whether they are up or
+  down, what they hold, the wallet leaderboard, and a full profile of any wallet, the tokens it created and its trades
+  over a window you pick included.
+- **See your whole account in one answer**: wallets, balances, positions, orders, trade history, notifications, your
+  watchlist and tracked wallets.
+- **Trade without opening the Terminal**: quotes, market buys and sells (a buy is paid in the chain's stablecoin and
+  can buy any token of the chain, a native coin included; a sell returns a stablecoin), limit orders, take profit and
+  stop loss, order changes and cancels, trade status, price alerts. Buying, selling and orders work only on a key or
+  connection with Auto trading on and with Trading mode on for the chain's wallet; price alerts need only the
   list-editing permission.
-- **Use your trade presets**: read your three presets from the Terminal and trade with one, or set the Solana
-  priority fee, tip and MEV protection for a single trade. The agent changes a preset only when you ask or say yes to
-  its proposal, never in an unattended round, and shows the values before and after: they are your own trading
+- **Trade with your own settings**: the agent reads your three presets from the Terminal and trades with one, or sets
+  the Solana priority fee, tip and MEV protection for a single trade. It changes a preset only when you ask or say yes
+  to its proposal, never in an unattended round, and shows the values before and after: they are your own trading
   settings in the Terminal too.
 
 Every tool, its parameters and the units of every field are in [TOOLS.md](TOOLS.md).
@@ -233,25 +236,25 @@ key from `QWERTI_API_KEY`.
 A skill is a ready-made job your agent knows how to do with Qwerti's tools. The Claude Code plugin installs them all and
 nothing else; for other clients copy the `skills/` folder into your client's skills folder (see step 2 above).
 
-| Skill | What you ask for |
+| Skill | What you get |
 |---|---|
-| `check-token` | Check a token before buying: safety, liquidity, holders, who trades it |
-| `token-deep-research` | Research a token in depth: who buys and sells it and for how much from 5 minutes to a week, the day's biggest buyers and sellers, large trades, the largest holders and what they paid, holder groups funded by one wallet, the launch groups at their peak, the developer's record, with the safety score and the chart |
-| `buy-with-tp-sl` | Buy a token and protect it with take profit and stop loss |
-| `morning-brief` | Morning portfolio review: positions, overnight moves, alerts, open orders |
-| `alpha-wallets` | What the Alpha wallets buy: where the Alpha wallets Qwerti tracks (KOLs and Smart Money, or only one group) put money in the time you name (net inflow, bought minus sold), whether they are up or down on it, and what they hold most, in plain words |
-| `wallet-review` | Wallet analysis: who is behind it, PnL and win rate over 7 days, 30 days and a year, how it trades from its positions, the tokens it created, its trades over a window; track it |
-| `limit-and-alert` | Place a limit order and a price alert |
-| `trending-tokens` | Trending tokens: the Terminal's Trending list as on its Markets page (also the Newest and Stocks tabs), each token's trading over 5 minutes to 24 hours, as a table with a few counted facts; a pick only when you ask |
-| `trade-presets` | Read your trade presets and trade with one, set Solana priority fee, tip and MEV protection for one trade, or change a preset on your word |
-| `trading-rules` | Write your rules once (size per trade and per day, positions at once, chains, minimum Safety and liquidity, stop loss, what never to touch); the agent checks every trade against them |
-| `stop-everything` | Kill switch: cancel your agent's buys and alerts at once, decide about its stops on one question, see what is still protected, and on a second word sell into the stablecoin |
-| `protect-positions` | Put a stop on positions without one, move stops to break-even, pull them up behind the price |
-| `copy-trade` | Copy trading: you set a rule once (size, the smallest wallet trade to copy, how far above its price a copy may be bought, stop loss) and Qwerti's server copies the wallet by itself within seconds, around the clock; when the wallet sells, the copy is sold |
-| `agent-pnl` | Agent PnL report: the agent's day or week, its trades, realized PnL, winning sells, best and worst, what is open |
-| `read-chart` | Read a token's chart: the recent stretch and the whole life, trend, range, volume, distance from the high |
-| `ladder-buy` | Ladder buy (DCA on dips): limit buys at price levels below the market inside one budget, each with its own stop; not DCA over time |
-| `take-profit-ladder` | Take-profit ladder (scale out): sell in parts as the price rises, each part with its own take profit and stop |
+| `check-token` | Spot the red flags before your money is in: Qwerti's 0–100 Safety score, liquidity and its lock, who holds the token and what the Alpha wallets did with it in 24 hours |
+| `token-deep-research` | See who is really behind a token before you buy: who is buying today, whether the volume is real, what the launch insiders still hold, what the dev launched before and where the chart stands |
+| `buy-with-tp-sl` | Enter with your exit already set: a market buy from your Terminal wallet with take profit and stop loss attached in the same step |
+| `morning-brief` | Wake up knowing where you stand: what your positions did in 24 hours, which alerts and orders fired while you were away, and what is still open |
+| `alpha-wallets` | Follow the money, not the noise: what the KOLs and Smart Money wallets Qwerti tracks (or only one group) bought net of sells in the time you name, whether they are up on it, and what they hold most |
+| `wallet-review` | Find out if a wallet is worth following: who is behind it, its PnL and win rate over 7 days, 30 days and a year, how it really trades and the tokens it created; track it on your word |
+| `limit-and-alert` | Stop staring at the chart: a limit buy or sell waits at your level, and a price alert finds you in the Terminal and in Telegram |
+| `trending-tokens` | See what the market is chasing right now: the Terminal's Trending list with each token's trading over 5 minutes to 24 hours, plus the newest launches and tokenized stocks; a pick only when you ask |
+| `trade-presets` | Set how you trade once and stop retyping it: slippage, priority fee, tip and MEV protection from one of your 3 presets, tuned for a single trade or changed on your word |
+| `trading-rules` | Keep the agent inside your risk: size per trade and per day, open positions, chains, stop loss, a Safety and liquidity minimum and what never to touch, written once and checked before every trade |
+| `stop-everything` | One word stops the agent: every buy and alert it placed is cancelled at once, it asks before cancelling its stops, and it sells into the stablecoin only on a second word |
+| `protect-positions` | Leave no position unprotected: a stop on every position without one, break-even after the rise you set, and stops pulled up behind the price |
+| `copy-trade` | Trade alongside the wallets you trust, around the clock: set a rule once (size, the smallest trade to copy, how far above the wallet's price a copy may be bought, stop loss) and Qwerti's server buys what the wallet buys within seconds and sells the copy when it sells |
+| `agent-pnl` | See whether your agent is making you money: its trades over a day or a week, realized PnL, winning sells, best and worst trade, and what is still open |
+| `read-chart` | Get the chart in plain words: the trend, the range and where the price sits in it, the volume and the distance from the high, from the recent stretch and the token's whole life. No forecast, only what the chart shows |
+| `ladder-buy` | Buy the dip without guessing the bottom: several limit buys at levels below the market inside one budget, each with its own stop. By price, not by time |
+| `take-profit-ladder` | Lock in profit on the way up: sell in parts as the price rises, each part with its own take profit and stop |
 
 **Working on its own.** `trading-rules` writes your rules to a `qwerti-agent/` folder in the agent's working folder
 (`rules.md`, `journal.md`); a client without files keeps them only for the conversation. The agent
