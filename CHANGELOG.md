@@ -3,6 +3,19 @@
 What changed for people who connect their own AI agent (Claude Code, Cursor, Codex, the Claude and ChatGPT apps, a custom
 bot) to Qwerti Terminal over MCP. Newest first. Each line is written in the same change that ships it.
 
+## 2026-12-07
+
+- **Several wallets at once come back whole.** Ask `get_wallet_trading_profile` for up to 15 wallets in one step and
+  every answer is complete unless `unchecked` says otherwise: the wallets are read in turn, two at a time, about 4
+  seconds a turn (9 wallets in about 16 seconds, 15 in about 28). Before, six or more at once came back half empty,
+  with hold times, entry ages and the price after the buys missing as `timeout`. When more wallets wait than the queue
+  takes, for example while others are reading many wallets too, the extra ones answer `queue_busy` at once with
+  `retryAfterSec`, counted from the queue: nothing was read and no units were spent, ask them again then. The tool
+  reference gains a short section on many tokens or wallets in one task: which tools take a list in one call, which
+  answer in turn, and how not to pay twice for the same answer. The `wallet-deep-research` and `alpha-wallets` skills
+  now narrow a long list of wallets by the leaderboard's own numbers before reading how the few left trade. Server
+  0.5.38, plugin 0.4.17.
+
 ## 2026-12-06
 
 - **One liquidity number, the one on the token page.** A token's liquidity is now the money on the other side of its

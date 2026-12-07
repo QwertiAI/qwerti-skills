@@ -21,6 +21,19 @@ Tool names below are the server's own. Your client may show them with a prefix t
 One wallet per run: the reads below cost 21 units (26 with the tokens it created). An EVM address (`0x...`) is read on
 BNB Chain, Base and Robinhood Chain together; a Solana address on Solana.
 
+## Several wallets
+
+- To pick a few out of many (2 or 3 to follow out of a ranking), do not research them all. Take
+  `get_wallet_leaderboard` (1 unit a page) and narrow its rows by their own numbers first: `realizedPnlUsd`,
+  `winRatePercent` with `txs` beside it, `avgBuyValueUsd`, `lastActiveAt`. Keep 3 to 5, then run the steps for those.
+- `get_wallet_trading_profile` calls sent in one step are answered in turn, 2 at a time, about 4 seconds a turn: 9
+  wallets take about 16 seconds, 15 about 28. Others asking at the same moment share the turns.
+- `queue_busy` comes at once when more wallets wait than the queue takes: nothing was read and no units were spent. Ask
+  the refused wallets again after `retryAfterSec` (the largest of them), at most twice; a wallet still not read after
+  that is named to the person as not read, with no guess about it. The wallets that answered are complete unless
+  `unchecked` says otherwise.
+- A wallet read in the last minute gives the same answer again and costs its units again: keep what you read.
+
 ## Steps
 
 1. `get_wallet_identity` with `addresses: ["<address>"]` (1 unit): the name and X account Qwerti knows, if any. Absent
@@ -191,7 +204,8 @@ Sentences that do not belong in the answer, and what stands in their place:
 - Never ask for the Qwerti API key in chat. If the server answers 401, tell the person to put the key in the client's
   MCP settings (see the connection steps in the README).
 - If a tool answers HTTP 429 or `daily_limit_reached` or `rate_limited`: stop, tell the person plainly, suggest
-  `get_usage`, and do not retry before `Retry-After`. Do not research many wallets in a loop: each run costs 21 units.
+  `get_usage`, and do not retry before `Retry-After`. Do not research many wallets in a loop: each run costs 21 units;
+  narrow the list first (Several wallets).
 - Nothing here is investment advice.
 
 ## Examples
