@@ -24,15 +24,27 @@ Not for studying a wallet first (use `wallet-review`), and not for a one-off buy
 - When the wallet buys a token, the server buys a copy from their Terminal wallet a few seconds later, so usually at a
   slightly different price. Only the wallet's first buy of a token is copied; its top-ups of a token the rule already
   holds are not.
-- When the wallet sells that token, **even a part of it, the server sells the whole copy**, always: there is no
-  setting to keep the copy. Selling the same share as the wallet is not available yet.
+- **The copy exits the way the wallet does.** When the wallet sells part of that token, the copy sells the same share
+  of its own: the wallet sells 30 % of what it held, the copy sells 30 %. The server reads that share on chain (what the
+  wallet held right before its sale and what it holds now), not from the feed's dollar figure. The rest of the copy
+  stays open with its stop loss and take profit cut to it, at the same levels. When the wallet holds none of the token
+  after a sale, the whole copy is sold. There is no "nearly all" threshold: a wallet that keeps 1 % leaves the copy 1 %.
+  There is no setting to keep the copy.
+- Several sells of the wallet within seconds come out as one sale of the copy: by the time the server reads the chain
+  the wallet may have sold more, and the copy sells all of that at once (the next sell row then reads `skipped`
+  `already_followed`). The copy has fewer sales than the wallet.
+- A part worth less than 10 cents (the smallest trade the Terminal's routes take) is not sold on its own: the copy keeps
+  that share and sells it with the next part (`part_too_small`). When what is left after a part is worth less than
+  10 cents, it can never be sold and the copy closes as dust (`position_gone`).
+- When no node has the wallet's sale after a few seconds of tries, its share is not known and the whole copy is sold.
 - The server hears the wallet's trades from a feed that misses a few sells (about 2 % in a day). Once an hour it reads
-  the wallet's balance of each copied token on chain: below the balance it remembered after the copy's buy means the
-  wallet sold, or sent coins to another wallet, and the whole copy is sold then (`closeReason` `wallet_balance_fell`).
-  So a missed sell is caught within the hour, not at once; a wallet that bought more and sold part within that hour
-  may end higher, and then nothing is sold. A sale of the check that does not go through is tried again every hour
-  while the rule is active, for a day from its first try; then the check stops (`retriesEnded` on the sell row), the
-  copy stays in the wallet with its stop loss, and you offer the person `close_copy`.
+  the wallet's balance of each copied token on chain: below the balance it remembered for the copy (after the copy's
+  buy, or after its last sale) means the wallet sold, or sent coins to another wallet, and the copy sells the share the
+  balance fell by (all of it when the wallet holds none: `closeReason` `wallet_balance_fell`). So a missed sell is caught
+  within the hour, not at once; a wallet that bought more and sold part within that hour may end higher, and then
+  nothing is sold. A sale of the check that does not go through is tried again every hour while the rule is active, for
+  a day from its first try; then the check stops (`retriesEnded` on the sell row), the copy stays in the wallet with its
+  stop loss, and you offer the person `close_copy`.
 - The server does this by itself, day and night, with the computer off and no agent running. Every copy is a trade of
   this key: it counts against the key's max per trade and max per day and shows up in the person's notifications.
 - A copy is not checked against a Safety score: the person trusts the wallet's picks. The Terminal still cancels a buy
@@ -138,13 +150,17 @@ the person's own words and can be proposed as these values, but still show them 
    together, by reason, with no time window (the whole journal under those filters). Report what was copied, at what
    price next to the wallet's, what is open, what was closed, how, when (`exitAt`, the closing sale's fill; `closedAt`
    is when the journal closed it) and for how much (`receivedUsd`, `exitPriceUsd`), and what was skipped or refused
-   with the reason in the row's `reasonText`. `boughtAmount` is what a copy's buy got, `copyAmount` what is left of it
-   now: when they differ, say "bought X, left Z: Y less than bought (sold by hand, or not found in the wallet)"
-   (Y = `boughtAmount` − `copyAmount`; a token that takes a fee on transfers, or a sale outside the Terminal, also
-   leaves less), never call `copyAmount` what was bought. What a closed copy made is `receivedUsd` − `spentUsd` only when the whole copy as
+   with the reason in the row's `reasonText`. A sell row `copied` with `soldAmount` sold a part of the copy:
+   `walletSoldPercent` is the share the wallet sold (read on chain), `soldAmount` the copy's tokens that sale sold, and
+   the copy's own row stays `open` with `copyAmount` = what is left; say "it sold X %, your copy sold X % too (Y
+   tokens), Z left". `boughtAmount` is what a copy's buy got, `copyAmount` what is left of it now: when they differ,
+   say "bought X, left Z: Y less than bought (sold in parts after the wallet's sales, sold by hand, or not found in the
+   wallet)" (Y = `boughtAmount` − `copyAmount`; a token that takes a fee on transfers, or a sale outside the Terminal,
+   also leaves less), never call `copyAmount` what was bought. What a closed copy made is `receivedUsd` − `spentUsd` only when the whole copy as
    bought was sold by that order: `closeReason` `wallet_sold`, `wallet_balance_fell`, `closed_by_leg` or `closed_by_person`, and `copyAmount`
-   equal to `boughtAmount`. After `remainder_sold` or `sold_by_hand`, or when part of the copy was sold by hand first
-   (`copyAmount` below `boughtAmount`), say the result is not known, never compute it. Judge a
+   equal to `boughtAmount`. After `remainder_sold` or `sold_by_hand`, or when part of the copy was sold first, by hand
+   or after the wallet's partial sales (`copyAmount` below `boughtAmount`), say the result is not known, never compute
+   it. Judge a
    skip or a refusal by the row's `ruleMinWalletUsd` and `ruleMaxPriceAbovePercent`, the rule's values at that moment,
    never by today's rule. Read an order's details with `get_trade_status`.
 7. To change a value: `set_copy_rule` again with the same `wallet` and only the fields that change (null clears an
@@ -298,7 +314,8 @@ computer off. Stop it any time: "stop copying alpha".
 Last 24 hours, alpha:
 10:31 it bought BONK at 0.0000213 USD (1,900 USD). Copied 4 s later: 20 USD at 0.0000215 USD (+0.9 %), stop −25 %. Open.
 11:02 it bought WIF again: skipped, the rule already holds WIF.
-11:40 it sold part of its WIF: sold your whole copy, 16.2 WIF for 23.10 USD (+3.1 USD).
+11:40 it sold 40 % of its WIF: your copy sold 40 % too, 6.48 WIF for 9.24 USD; 9.72 WIF left, stop and take profit cut to it.
+11:52 it sold the rest of its WIF: your copy sold its 9.72 WIF for 13.40 USD and is closed.
 12:15 it bought XYZ at 0.004 USD: not bought, our price was already 0.00456 USD, 14 % above its price (your ceiling then: 10 %).
 Skipped since the rule began: 37 buys under its 500 USD minimum, 12 top-ups of tokens already held.
 ```

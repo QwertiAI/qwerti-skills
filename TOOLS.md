@@ -3016,11 +3016,22 @@ own high-risk check) and shows in the person's notifications.
 - **The wallet buys a token** → the server buys a copy, sized by the rule. Only the wallet's first buy of a token is
   copied: while the rule holds a copy of the token, its further buys of it are skipped (`already_open`); after the
   copy is closed, its next buy of that token is a first buy again.
-- **The wallet sells that token, even a part of it** → the server cancels the copy's take profit and stop loss and
-  sells the whole copy: the amount the copy's buy received less the person's own sales of it (below), never a share
-  of the wallet. If the copy's take profit or stop loss has already sold it, the server sells nothing; if one of
-  them has fired and is still executing, the server waits for it and sells only when it ended without selling. If the
-  sale does not go through, the copy's stop loss is put back at the same level as soon as that sale has ended (within an hour when the Terminal's own check before a try ended it), whatever the rule's state, unless the price is already below its level, the key may no longer place orders, or Trading mode is off for the wallet (no order until it is back on, and the server does not retry then): then the sell row reads `stopRestored: false`. If the wallet holds less than the
+- **The wallet sells that token** → the copy sells the same share of its own (owner 07.12): the wallet sold 30 % of
+  what it held, the copy sells 30 % of what it holds (the amount its buy received less the person's own sales of it,
+  below, and less its earlier sales), rounded down. The share is read on chain, not from the feed: what the wallet
+  held right before the sale's transaction (or what the copy last followed it down to, if higher: a sell the feed
+  missed) against what it holds now. Before a part is sold the copy's take profit and stop loss are cut to what stays,
+  at the same levels, so a stop firing meanwhile never sells the part twice; the copy stays open with the rest.
+  When the wallet holds none of the token now, the whole copy is sold, its take profit and stop loss cancelled first;
+  there is no "nearly all" threshold. Several sells within seconds come out as one sale of the copy (the chain already
+  shows them all; the next sell row reads `skipped` `already_followed`). A part worth less than 10 cents, the
+  smallest trade the Terminal's routes take, is not sold on its own (`part_too_small`): the copy keeps that share and
+  the next part takes it; what is left after a part worth less than 10 cents closes the copy as dust (`position_gone`).
+  When no node has the sale after three tries a second apart, its share is not known and the whole copy is sold. If
+  the copy's take profit or stop loss has already sold it, the server sells nothing; if one of them has fired and is
+  still executing, the server waits for it and sells only when it ended without selling. If the sale (of the whole
+  copy or of a part) does not go through, the copy's take profit and stop loss come off and its stop loss is put back
+  on the whole copy at the same level as soon as that sale has ended (within an hour when the Terminal's own check before a try ended it), whatever the rule's state, unless the price is already below its level, the key may no longer place orders, or Trading mode is off for the wallet (no order until it is back on, and the server does not retry then): then the sell row reads `stopRestored: false`. If the wallet holds less than the
   copy's amount (the person sold it by hand, or the token takes a fee on transfers), the server sells what is left:
   sold, or nothing left but dust, closes the copy; a sale of what is left that fails for another reason leaves the
   copy held with that smaller amount and its stop loss put back. A trade of the server that was sent and never
@@ -3029,9 +3040,10 @@ own high-risk check) and shows in the person's notifications.
 - **A sell the feed missed is caught on chain.** The server learns of the wallet's trades from a feed, and the feed
   loses a few of them (about 2 % of the sells of the copied wallets in a day). So once an hour the server reads the
   copied wallet's balance of each copied token on chain and compares it with the balance it remembered right after the
-  copy's buy (or at a later check): lower means the wallet sold (even a part) or sent coins to another wallet, and the
-  whole copy is sold the same way as after the wallet's sell (`closeReason` `wallet_balance_fell`, a sell row with
-  `seenOnChain: true`); higher is remembered. A sale that does not go through is tried again every hour while the rule
+  copy's buy (or at a later check, or after the copy's last sale): lower means the wallet sold or sent coins to
+  another wallet, and the copy sells the share the balance fell by, the same way as after the wallet's sell (all of it
+  when the wallet holds none: `closeReason` `wallet_balance_fell`; a sell row with `seenOnChain: true`); higher is
+  remembered. A sale that does not go through is tried again every hour while the rule
   is active, on the same row, for a day from its first try; after that the check stops (`retriesEnded` on the row), the
   copy stays in the wallet with its stop loss and the person can sell it with `close_copy`; a sale the wallet made while the rule was paused is caught within an hour after `resume`. A balance it could not read is not taken for zero: it tries again ten times, ten seconds apart, and
   then leaves the copy for the next hour. A wallet that bought more and sold part within the same hour can end higher
@@ -3423,6 +3435,8 @@ One row per wallet trade and rule. The rules of every key of the person are in i
 | `retriesEnded` | `true` on a `seenOnChain` row that is `refused` or `failed`: the check tried that sale every hour for a day from its first try and has stopped; the copy is still in the wallet with its stop loss (see the copy's `stopActive`): tell the person and offer `close_copy` | absent = the check still tries, the copy was closed another way (by hand, its stop, a later sell), or the row is not such a sell |
 | `walletPriceUsd` | USD per token the wallet traded at | absent on a row with `seenOnChain` |
 | `walletUsd` | USD size of the wallet's trade | absent = not known; such a buy is not copied |
+| `walletSoldPercent` | a sell: percent of its balance of the token the wallet sold, read on chain (from what it held right before the sale, or what the copy last followed it down to if higher, to what it holds now); 100 = it holds none, the whole copy went; 0 = it held no less than before (`no_fall_on_chain`) | absent = not read (on a `copied` row the whole copy was sold; also every sell row before 7 December 2026), or not decided for this row (`already_followed`) |
+| `soldAmount` | a sell whose sale of a part of the copy went through (`copied`): the copy's tokens it sold; the copy's own row stays `open` with `copyAmount` = what is left | absent on a sale of the whole copy and on a part's sale that did not go through |
 | `decision` | what the server did, see below | |
 | `reason`, `reasonText` | the code and, where there are words for it, the reason in words | absent on a copied row |
 | `sizeUsd` | buy: USD the copy was sized at; with `sizeByMarketCap`, by the step `tokenMarketCapUsd` fell in; also on a `max_daily_usd` skip: the size that would have passed the rule's day | absent = the decision came before any size |
@@ -3598,6 +3612,11 @@ Limits are per account, shared by every agent the person connected; see [Limits,
 
 ## Changelog
 
+- 2026-12-07: Copy Trading (server 0.5.39): a copy sells the share its wallet sold, read on chain (what the wallet held
+  right before the sale and what it holds now), its stop loss and take profit cut to what stays; all of it when the
+  wallet holds none or no node has the sale after three tries; several sells within seconds give one sale; the hourly
+  balance check sells the share too. `get_copy_trades` sell rows gain `walletSoldPercent` and `soldAmount`, and the
+  skips `already_followed`, `part_too_small`, `no_fall_on_chain`.
 - 2026-12-07: `get_wallet_trading_profile` answers several wallets of one step in turn, 2 at a time, all whole (before,
   6 or more at once came back half, with `timeout`); when more wait than the queue takes, the extra calls answer
   `queue_busy` at once with `retryAfterSec` counted from the queue, nothing read and no units spent. New section [Many tokens or wallets in one task](#many-tokens-or-wallets-in-one-task):

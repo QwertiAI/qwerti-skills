@@ -5,6 +5,18 @@ bot) to Qwerti Terminal over MCP. Newest first. Each line is written in the same
 
 ## 2026-12-07
 
+- **Your copy exits the way the wallet does.** When a copied wallet sells part of a token, your copy now sells the same
+  share of its own: the wallet sells 30 % of what it held, your copy sells 30 % and keeps the rest with its stop loss
+  and take profit cut to it. When the wallet sells out, the copy is sold whole; when it keeps 1 %, your copy keeps 1 %.
+  The share is read on chain (what the wallet held right before its sale and what it holds now), not from the trade's
+  dollar figure, which is approximate and showed a wallet's full exit as 96 to 99 % on BNB Chain, Base and Robinhood
+  Chain. A wallet that sells several times within seconds gives your copy one sale of all of it. A part worth under
+  10 cents waits for the next part. If no node has the sale after three tries a second apart, the whole copy is sold,
+  as before. The hourly balance check that catches sells the feed missed sells the share too. In `get_copy_trades` a
+  sell row carries `walletSoldPercent` (the wallet's share) and, for a part, `soldAmount`; the copy's own row stays
+  `open` with what is left. Until now any sale of the wallet, even a part, sold the whole copy. Server 0.5.39, plugin
+  0.4.19.
+
 - **The `wallet-deep-research` and `alpha-wallets` skills are back to their text of 2026-12-06.** The advice added on
   2026-12-07 to narrow a long list of wallets by the leaderboard's own numbers is withdrawn; how a skill picks a few
   wallets out of many will come with its own skill. Plugin 0.4.18.
