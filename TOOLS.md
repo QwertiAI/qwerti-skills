@@ -292,9 +292,6 @@ A refused request costs nothing. Tell the person, and do not call again before `
   queue: nothing was read and no units were spent. Ask the refused wallets again after the largest `retryAfterSec`, at
   most twice; name any wallet still not read to the person as not read. The other tools have no turns: dozens sent in the same second load the data
   sources together, and some answers can come back with parts missing. Send a few at a time.
-- **Pick wallets by the list's own numbers.** To choose a few wallets out of a ranking, sort and filter the
-  `get_wallet_leaderboard` rows by `realizedPnlUsd`, `winRatePercent` (with `txs` beside it), `avgBuyValueUsd` and
-  `lastActiveAt` first, then read `get_wallet_trading_profile` for the 3 to 5 left.
 - **Do not pay twice.** An answer is kept for a while (the card says how long): asking the same item again within it
   returns the same answer and spends the units again, so keep what you read. A call that ends in an error gives its
   units back; every call, sent together or not, counts in the per-minute burst.

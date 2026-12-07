@@ -45,10 +45,6 @@ More lines (up to 50 a list, with `limit`) only when the person asks.
 
 Cost: one time span, 5 units (two buy counts, two holdings, prices); each further time span adds 2: no time named, 7 units, all five, 13. Plus 5 for each Safety score.
 
-## Picking wallets out of them
-
-When the person wants a few Alpha wallets to follow or copy, the lists above are about tokens, not wallets. Take the wallets from `get_wallet_leaderboard` (`list: "smart_money"` or `"kol"`, the chain, `period: "7d"` unless they name another; 1 unit a page) and narrow them by the list's own numbers first: `realizedPnlUsd`, `winRatePercent` with `txs` beside it, `avgBuyValueUsd` (the buy size a copy would follow), `lastActiveAt` (still trading). Keep 3 to 5 and run `wallet-deep-research` only for those: `get_wallet_trading_profile` costs 5 units a wallet and answers the calls of one step in turn, 2 at a time. Never ask it for the whole list.
-
 ## Reading the numbers
 
 - `get_alpha_buys`, per token: `netInflowUsd` = their net inflow, what they bought minus what they sold in that time, USD; negative = they sold more than they bought. `buyers` are PEOPLE (one person's several wallets count once), `buyUsd` and `sellUsd` are USD, `avgBuyPriceUsd` is their average entry price: USD spent divided by tokens bought. `buyersWhoSold` = how many of those buyers have sold some or all of it since their first buy in that time; it does not say they are out. `buyersHolding` = how many of them still hold at least 10 % of what they bought in that time; some of them may have sold part of it. The result of the people who bought in that time, on those buys, fees not included: `realizedPnlUsd` = what they made or lost on the part they sold (what they sold it for, less what that part cost them); `unrealizedPnlUsd` = what the part they still hold is worth at the price now, less what it cost them; `pnlUsd` = the two together, `pnlPercent` = that in percent of what they paid. `null` = not known, say nothing about it, never 0. Buys and sells alike count from `minTradeUsd` (20 USD by default). Compare the price now (`get_token_info`) with `avgBuyPriceUsd` in percent.
