@@ -286,12 +286,13 @@ A refused request costs nothing. Tell the person, and do not call again before `
   `get_token_safety_report`, `get_token_onchain`, `get_wallet_profile` and `get_wallet_trading_profile` cost 5 units
   each, `get_token_holders`, `get_token_context` and `get_wallet_token_activity` 2, `get_token_candles` 1 a set. Send
   them for a shortlist of a few items, never for a whole list: 30 safety reports are 150 units.
-- **Answered in turn.** `get_wallet_trading_profile` calls sent together (yours and anyone else's at the same moment)
-  are built 2 at a time, about 4 s a turn: 9 wallets in one step take about 16 s, 15 about 28 s, all whole. When
-  more wait than the queue takes, the extra calls answer `queue_busy` at once with `retryAfterSec`, counted from the
-  queue: nothing was read and no units were spent. Ask the refused wallets again after the largest `retryAfterSec`, at
-  most twice; name any wallet still not read to the person as not read. The other tools have no turns: dozens sent in the same second load the data
-  sources together, and some answers can come back with parts missing. Send a few at a time.
+- **Answered in turn.** The data reads of every read tool, yours and every other agent's at the same moment, wait in
+  one queue: up to 40 reads a second together, and people take turns, so someone else's thirty wallets do not hold
+  your single question. Calls sent together come back whole, they only take longer: a `get_wallet_trading_profile`
+  wallet is about 26 reads, so 20 wallets in one step take about 15 s; 30 `get_wallet_profile` summaries about 3 s.
+  A call that would not start within 60 s answers `queue_busy` at once with `retryAfterSec`: nothing was read and no
+  units were spent. Ask it again after `retryAfterSec` (the largest of the step), at most twice; name any item still
+  not read to the person as not read.
 - **Do not pay twice.** An answer is kept for a while (the card says how long): asking the same item again within it
   returns the same answer and spends the units again, so keep what you read. A call that ends in an error gives its
   units back; every call, sent together or not, counts in the per-minute burst.
@@ -314,7 +315,7 @@ whether repeating can help. Codes shared by many tools:
 | `no_wallets`, `no_wallet_for_chain` | the account has no trading wallet yet, or none for that chain's family | the person signs in to the Terminal, which creates the wallets |
 | `list_full` | the Tracker (100 wallets) or the watchlist (100 tokens) is full | the person removes one first |
 | `warming_up` | a snapshot is being built for the first time | wait the time the message names, call once more |
-| `queue_busy` | `get_wallet_trading_profile`: more wallets wait to be read than the queue takes; nothing was read, no units spent | ask it again after `retryAfterSec`, at most twice; then name it to the person as not read |
+| `queue_busy` | a read tool: the agents' common queue of data reads would not start this call within 60 s; nothing was read, no units spent | ask it again after `retryAfterSec`, at most twice; then name it to the person as not read |
 | `unavailable` | a Terminal feature is switched off right now | try later; do not loop |
 | `request_failed`, `search_failed`, `markets_failed`, `signals_failed`, `token_info_failed`, `quote_failed`, `report_failed`, `alpha_buys_failed`, `alpha_holdings_failed` | a passing failure of the Terminal or its data | try again in a minute, at most once or twice; on a trading tool retry with the SAME `idempotencyKey` |
 
@@ -1654,6 +1655,7 @@ for** the person's own wallets (take `get_my_balances`, `get_positions`) or one 
 | `fundedBy` | the wallet's first funder: `address`, `label` (when it is an exchange), `fundedAt` (ISO), `chainId`, `tokenAddress` and `tokenSymbol` of the funding coin, `amountRaw` (its smallest units), `amount` (human units, native coin only), `transactionHash` | absent = not known |
 | `tokensCreatedCount` | tokens this wallet created on every chain the data source covers, dead ones included; section `created` lists only the live ones on the four chains, so it is usually larger | absent = not sent |
 | `topTokens[]`, `topTokensPeriod` | the best 3 tokens by profit (`chainId`, `tokenAddress`, `tokenSymbol`, `pnlUsd`, `pnlPercent`) over `topTokensPeriod` (`90d` when `period` is `1y`) | |
+| `topTokensFailedChainIds` | chains whose read of the best tokens failed: `topTokens` is counted without them; name them as not read and ask again in a minute | absent = every chain answered; `topTokens` absent = none answered |
 | `windows` | summary only: `1d`, `7d`, `30d` and `1y`, each with `realizedPnlUsd`, `realizedPnlPercent`, `winRatePercent`, `wins`, `losses`, `trades`, `tokensTraded`, `volumeUsd`, from the same read as the period's figures and at the same cost | a window without trades has `trades`, `volumeUsd`, `realizedPnlUsd`, `wins` and `losses` at 0 and no `winRatePercent` or `realizedPnlPercent`; `1y` is the last 365 days, not the calendar year; absent with `found: false` |
 
 **Fields, `holdings`**: `balances[]` richest first, with `chainId`, `tokenAddress`, `symbol`, `name`, `tokenAmount`
@@ -1708,9 +1710,9 @@ win rate over a period (take `get_wallet_profile`, section `summary`), its holdi
 `holdings`, `activity`), or who is behind it (`get_wallet_identity`). The skill `wallet-deep-research` runs them together.
 
 **Permission** `market:read`. **Cost** 5 units. A first read of a wallet takes about 3 to 5 s; the answer is kept a
-minute. Calls sent together are built 2 at a time, in turn: 9 wallets in one step take about 16 s, 15 about 28 s, all
-whole (probe of 07.12). When more wait than the queue takes, the extra calls answer `queue_busy` at once (see
-[Many tokens or wallets in one task](#many-tokens-or-wallets-in-one-task)).
+minute. A wallet is about 26 reads of the agents' common queue (40 a second for every agent together, people in
+turns): 20 wallets in one step take about 15 s, all whole (probe of 07.12). A call that would not start within 60 s
+answers `queue_busy` at once (see [Many tokens or wallets in one task](#many-tokens-or-wallets-in-one-task)).
 
 **Parameters**
 
@@ -1778,8 +1780,8 @@ days (fields ending `7d` / `30d`, summed over the chains read) or the trades rea
 | `failedChainIds` | chains with at least one failed read: the block whose read failed counts without them | `[]` = all read |
 | `unchecked[]` | `{ path, reason }` for every block or field not measured: `not_covered` (outside the data source's coverage), `source_error`, `timeout`, `not_applicable` (nothing to count) | `[]` = all measured |
 
-**Errors**: `invalid_argument` (a malformed address), `queue_busy` (at once, with `retryAfterSec`: more wallets wait
-than the queue takes; nothing was read, no units spent), `request_failed`.
+**Errors**: `invalid_argument` (a malformed address), `queue_busy` (at once, with `retryAfterSec`: the common queue
+would not start this call within 60 s; nothing was read, no units spent), `request_failed`.
 
 ### `get_wallet_identity`
 
@@ -3612,6 +3614,10 @@ Limits are per account, shared by every agent the person connected; see [Limits,
 
 ## Changelog
 
+- 2026-12-07: every read tool waits its turn in one queue of data reads shared by all agents, 40 a second, people in
+  turns, and answers whole; `queue_busy` (at once, with `retryAfterSec`) now means a call would not start within 60 s,
+  on any read tool, nothing read and no units spent. `get_wallet_trading_profile` is no longer read 2 at a time:
+  20 wallets in one step take about 15 s. `get_wallet_profile` names `topTokensFailedChainIds` (server 0.5.40).
 - 2026-12-07: Copy Trading (server 0.5.39): a copy sells the share its wallet sold, read on chain (what the wallet held
   right before the sale and what it holds now), its stop loss and take profit cut to what stays; all of it when the
   wallet holds none or no node has the sale after three tries; several sells within seconds give one sale; the hourly

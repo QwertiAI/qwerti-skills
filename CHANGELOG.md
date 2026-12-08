@@ -5,6 +5,13 @@ bot) to Qwerti Terminal over MCP. Newest first. Each line is written in the same
 
 ## 2026-12-07
 
+- **Many calls at once come back whole, from any read tool.** The data reads of every agent connected to Qwerti
+  Terminal, and of the Terminal's own agent, now wait their turn in one queue: up to 40 reads a second together, and
+  people take turns, so someone else's thirty wallets do not hold your single question. Answers sent together take a
+  little longer instead of coming back with parts missing: 20 wallets of `get_wallet_trading_profile` in one step in
+  about 15 seconds, 30 wallet summaries of `get_wallet_profile` in about 3. `queue_busy` now comes from any read tool,
+  and only when a call would not start within 60 seconds: at once, with `retryAfterSec`, nothing read and no units
+  spent. `get_wallet_profile` explains `topTokensFailedChainIds`. Server 0.5.40, plugin 0.4.20.
 - **Your copy exits the way the wallet does.** When a copied wallet sells part of a token, your copy now sells the same
   share of its own: the wallet sells 30 % of what it held, your copy sells 30 % and keeps the rest with its stop loss
   and take profit cut to it. When the wallet sells out, the copy is sold whole; when it keeps 1 %, your copy keeps 1 %.
