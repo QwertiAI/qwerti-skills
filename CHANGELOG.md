@@ -3,6 +3,24 @@
 What changed for people who connect their own AI agent (Claude Code, Cursor, Codex, the Claude and ChatGPT apps, a custom
 bot) to Qwerti Terminal over MCP. Newest first. Each line is written in the same change that ships it.
 
+## 2026-12-08
+
+- **Pausing a copied wallet no longer strands your copies.** A pause stops new copies only: the copies you hold still
+  exit with the wallet, the same share it sells, and the hourly balance check still catches a sale the feed missed.
+  Before, a paused rule left its open copies with only their stop loss and sold them an hour after you resumed. Stop
+  agent still stops everything, sells too; a rule you had paused stays paused by you, and its copies follow the wallet
+  out again once you lift Stop: the hourly check tries a sale the wallet made meanwhile within the hour, however long
+  Stop lasted (a refusal of Stop is not one of its tries), and it sells unless that try fails for another reason. If a
+  sale of a part does not go through, the copy keeps its stop loss and take profit (at the copy's amount when the sale
+  died after the step that placed it). Server 0.5.41, plugin 0.4.21.
+- **See what each copy brought, also when it sold in parts.** Since copies follow the wallet's partial sales, a copy
+  often exits in two or three sales. `get_copy_trades` now gives every sell row the dollars its sale got
+  (`receivedUsd`), and a closed copy the total of all its sales (`totalReceivedUsd`): the copy's result is that minus
+  `spentUsd`. When part of the copy left another way (your own sale of the coin, dust, coins not in the wallet, or a
+  sale whose swap took fewer tokens than it asked and left them in your wallet), there is no total, and the journal says how many tokens are not counted (`soldOtherwiseAmount`) instead of a wrong sum. A
+  sale the server is placing at this second now reads "selling right now", not "tried at the wallet's next trade".
+  Server 0.5.41, plugin 0.4.21.
+
 ## 2026-12-07
 
 - **Many calls at once come back whole, from any read tool.** The data reads of every agent connected to Qwerti

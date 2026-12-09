@@ -42,9 +42,11 @@ Not for studying a wallet first (use `wallet-review`), and not for a one-off buy
   buy, or after its last sale) means the wallet sold, or sent coins to another wallet, and the copy sells the share the
   balance fell by (all of it when the wallet holds none: `closeReason` `wallet_balance_fell`). So a missed sell is caught
   within the hour, not at once; a wallet that bought more and sold part within that hour may end higher, and then
-  nothing is sold. A sale of the check that does not go through is tried again every hour while the rule is active, for
+  nothing is sold. A sale of the check that does not go through is tried again every hour while the rule is active or
+  paused by the person, for
   a day from its first try; then the check stops (`retriesEnded` on the sell row), the copy stays in the wallet with its
-  stop loss, and you offer the person `close_copy`.
+  stop loss, and you offer the person `close_copy`. A refusal while Stop agent is on or the key has no Auto trading is
+  not a try: that row is tried every hour until it is lifted, however long it lasts.
 - The server does this by itself, day and night, with the computer off and no agent running. Every copy is a trade of
   this key: it counts against the key's max per trade and max per day and shows up in the person's notifications.
 - A copy is not checked against a Safety score: the person trusts the wallet's picks. The Terminal still cancels a buy
@@ -149,26 +151,32 @@ the person's own words and can be proposed as these values, but still show them 
    report the skips from its `summary`, not row by row: the `summary` counts every row the filters match, all pages
    together, by reason, with no time window (the whole journal under those filters). Report what was copied, at what
    price next to the wallet's, what is open, what was closed, how, when (`exitAt`, the closing sale's fill; `closedAt`
-   is when the journal closed it) and for how much (`receivedUsd`, `exitPriceUsd`), and what was skipped or refused
+   is when the journal closed it) and what each copy brought, and what was skipped or refused
    with the reason in the row's `reasonText`. A sell row `copied` with `soldAmount` sold a part of the copy:
-   `walletSoldPercent` is the share the wallet sold (read on chain), `soldAmount` the copy's tokens that sale sold, and
-   the copy's own row stays `open` with `copyAmount` = what is left; say "it sold X %, your copy sold X % too (Y
-   tokens), Z left". `boughtAmount` is what a copy's buy got, `copyAmount` what is left of it now: when they differ,
+   `walletSoldPercent` is the share the wallet sold (read on chain), `soldAmount` the copy's tokens that sale sold,
+   `receivedUsd` the USD that sale got, and the copy's own row stays `open` with `copyAmount` = what is left; say "it
+   sold X %, your copy sold X % too (Y tokens) for $R, Z left". `boughtAmount` is what a copy's buy got, `copyAmount` what is left of it now: when they differ,
    say "bought X, left Z: Y less than bought (sold in parts after the wallet's sales, sold by hand, or not found in the
    wallet)" (Y = `boughtAmount` − `copyAmount`; a token that takes a fee on transfers, or a sale outside the Terminal,
-   also leaves less), never call `copyAmount` what was bought. What a closed copy made is `receivedUsd` − `spentUsd` only when the whole copy as
-   bought was sold by that order: `closeReason` `wallet_sold`, `wallet_balance_fell`, `closed_by_leg` or `closed_by_person`, and `copyAmount`
-   equal to `boughtAmount`. After `remainder_sold` or `sold_by_hand`, or when part of the copy was sold first, by hand
-   or after the wallet's partial sales (`copyAmount` below `boughtAmount`), say the result is not known, never compute
-   it. Judge a
+   also leaves less), never call `copyAmount` what was bought. What a closed copy made is `totalReceivedUsd` −
+   `spentUsd`: say it in one sentence, "spent $S, got back $T in N sales: +$P" (or −). `totalReceivedUsd` adds up all
+   the copy's sales, its parts after the wallet's and the one that closed it, and is there only when their swaps took
+   every token it bought. Take the result only from it, never from `receivedUsd`: the copy row's own `receivedUsd` is
+   the closing sale's alone, and the same sale is the `receivedUsd` of the sell row that closed it, so never add the
+   two or add rows up. Without `totalReceivedUsd` the result is not known, never compute it: `soldOtherwiseAmount`
+   tokens left the copy otherwise (the person's own sales, not found in the wallet, dust, or a sale whose swap took
+   fewer tokens than it asked and left them in the wallet with no stop loss) and `reasonText` says which. Judge a
    skip or a refusal by the row's `ruleMinWalletUsd` and `ruleMaxPriceAbovePercent`, the rule's values at that moment,
    never by today's rule. Read an order's details with `get_trade_status`.
 7. To change a value: `set_copy_rule` again with the same `wallet` and only the fields that change (null clears an
    optional one). It applies to the next copy; open copies keep the stop loss and take profit they were bought with.
 8. To stop: `update_copy_rule` with `action: "pause"` (or `"delete"`); `"resume"` copies again from the wallet's next
-   trade. Stopping buys nothing and sells nothing: open copies stay in the wallet with their stop loss and take
-   profit. Tell the person before a resume: if the wallet sold a copied token while the rule was paused, the hourly
-   balance check sells that copy within an hour after the resume (its buys made while paused are not copied).
+   trade. A pause stops new copies and does not abandon the open ones: they still exit with the wallet, by its sells
+   and the hourly balance check, as on an active rule. Say it so: "no new copies; your N open copies still follow the
+   wallet out". A delete stops both: open copies stay in the wallet with their stop loss and take profit. Buys the
+   wallet made while paused are not copied after the resume. Stop agent stops everything, sells too: it pauses an
+   active rule as `agent_stopped`. A rule the person paused keeps their pause: while Stop is on its open copies keep
+   their stop loss and take profit, and once it is lifted they follow the wallet out again, with no resume.
 9. To close a copy now, on the person's word: `close_copy` with the copy's `id` (`get_copy_trades` with
    `state: "open"` lists the copies held now). It takes the copy's stop loss and take profit off and then sells what
    is left of the copy. **The person's own sales count against their copy**: any sale of that token from their wallet
@@ -235,11 +243,13 @@ the person's own words and can be proposed as these values, but still show them 
   copy's own row says it closed since (for example the person sold it by hand): then nothing is held, whatever
   `stopRestored` says.
   `stopRestored: true` = it stays with its stop loss, put back at the same level, and without its take profit;
+  `stopRestored` absent on a sale of a part (the wallet's partial sale) = the copy kept its own stop loss and take
+  profit (as they were, or at the copy's amount when that sale died after the step that placed it);
   `stopRestored: false`, on this row or on a `pending` one without `orderId` = it has **no stop loss now**: tell the
   person at once and offer `set_take_profit_stop_loss` or `close_copy`. On a `pending` row with `orderId` it is off only
   while Copy Trading's sale runs: if that sale fails, it comes back as soon as the sale ends (within an hour in some
   cases), unless the price is already below its level, the key may no longer place orders, or Trading mode is off for the wallet (no order until it is back on, and the server does not retry then) (the row then reads
-  `stopRestored: false`). The take profit is never put back.
+  `stopRestored: false`). A take profit taken off for a sale is never put back.
 - A sell row `skipped` with `position_gone`: the copy's coins were no longer in the wallet (sold by hand, or only dust
   was left), so nothing was sold and nothing is held; the copy is closed. Nothing needs doing.
 - A sell row `skipped` with `closed_by_leg`, `sold_by_hand`, `closed_by_person`, `amount_unknown` or
@@ -260,7 +270,10 @@ the person's own words and can be proposed as these values, but still show them 
   does not know whether it went through and will not repeat it or touch that copy again. Tell the person to check
   the wallet; never repeat the trade yourself. After such a buy the rule copies no other buy of that token
   (`already_open`) until the buy is confirmed either way, 24 hours at most; reading the journal is what checks it.
-- A sell row `pending`: the copy's buy, or its own stop loss or take profit, is still executing and the server
+- A sell row `pending` with `sellingNow: true` and no `orderId`: the copy is held, nothing holds its sale up, and the
+  server is selling it right now (it writes the row first, then reads the wallet's sale on chain and places the
+  sale); read it again in a minute. Any other
+  `pending` row: the copy's buy, or its own stop loss or take profit, is still executing and the server
   waits. It does not give the sale up: it tries again at every later trade of the copied wallet. With `orderId`,
   Copy Trading's own sale of the copy is executing: the row settles as soon as it ends (within an hour when the
   Terminal's own check before a try ended it), and a sale that does not go through gets
@@ -277,9 +290,15 @@ the person's own words and can be proposed as these values, but still show them 
   nothing (`position_gone`); with coins of their own left, it would sell up to the copy's amount of them, so ask first.
 - `amount_unknown`: the server never learned how many tokens the copy's buy received. The position is still in the
   person's wallet and the server will not sell it: tell them, and sell it with `sell_token` if they ask.
-- A rule `paused` with `stateReason: "agent_stopped"`: the person pressed Stop agent, which pauses every active rule
-  at once; lifting it resumes none. Resume only after they lift it and ask. With `"auto_trading_off"`: the key lost Auto trading; the rule stays paused when it is back, so resume it
-  then, on the person's word.
+- A rule `paused` with `stateReason: "by_person"`: no new copies; its open copies (`openCopies`) still exit with the
+  wallet. While Stop agent is on, or the key has no Auto trading, the Terminal refuses their sales too and they keep
+  their stop loss and take profit; once that is lifted they follow the wallet out again with no resume, and the hourly
+  check tries within the hour to sell what the wallet sold meanwhile (those refusals do not use up its day of tries;
+  if that first try fails for another reason, the day may already be over: then `retriesEnded`, offer `close_copy`). With
+  `"agent_stopped"`: the person pressed Stop agent, which pauses every active rule at once, sells too; lifting it
+  resumes none. Resume only after they lift it and ask; a sale the wallet made meanwhile is sold within an hour after
+  the resume. With `"auto_trading_off"`: the key lost Auto trading and nothing is followed; the rule stays paused when
+  it is back, so resume it then, on the person's word.
 - A copy's take profit and stop loss live 7 days after the buy filled. For copies open longer, extend them as
   `protect-positions` does (`update_order` `expiryAt`).
 
