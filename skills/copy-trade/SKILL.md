@@ -64,6 +64,18 @@ Not for studying a wallet first (use `wallet-review`), and not for a one-off buy
   wallet goes down by it with every new coin. Often the trade's route also passes through a third coin and leaves an
   empty account of it in the wallet: one more deposit of about the same size (5 copies of 7 on 03.12). Copies need SOL
   above the reserve (step 1).
+- **What Qwerti takes on a copy, said plainly.** Every trade Copy Trading makes pays Qwerti 0.5 % of the trade on
+  Solana and 0.35 % on BNB Chain, Base and Robinhood Chain: the copy's buy, its stop loss and take profit, its sales
+  after the wallet's and `close_copy`. So a copy bought and sold pays 1 % of its size on Solana. On the other three
+  chains two things come on top of the 0.35 %: the route's own fee (Relay's is up to about 0.15 %, depending on the
+  chain; LiFi's about 0.25 % when it carries the trade), and, when the wallet has too little of the chain's coin to
+  pay its own gas and Qwerti pays it, a charge for that gas: about 0.03 USD on Base, 0.10 USD on BNB Chain and
+  0.40 USD on Robinhood Chain per trade, never more than 2 % of the trade. So with the chain's coin in the wallet a
+  copy bought and sold through Relay costs up to about 1 % there too, and without it a small copy costs more (a
+  20 USD copy on BNB Chain: about 1 % per trade, 2 % bought and sold). So before copying on these three chains,
+  tell the person to keep some of the chain's coin in the wallet for gas: a trade that pays its own gas costs less
+  than one whose gas Qwerti pays. An ordinary Terminal trade (by hand, a limit order, an agent's `buy_token` or
+  `sell_token`) pays 0.25 %. The fee is inside the trade, so `spentUsd` and `receivedUsd` already count it.
 - The person's own Terminal wallets cannot be copied.
 - **Your own sale of a coin after a copy bought it counts as a sale of the copy** (say it in these words). Selling
   that token yourself, in the Terminal, with an agent's `sell_token` or by a limit order, take profit or stop loss,

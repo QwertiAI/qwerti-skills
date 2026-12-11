@@ -37,7 +37,8 @@ How to read a tool card:
     [`get_token_context`](#get_token_context), [`get_token_onchain`](#get_token_onchain)
   - Alpha wallets and other wallets: [`get_alpha_buys`](#get_alpha_buys), [`get_alpha_holdings`](#get_alpha_holdings),
     [`get_wallet_leaderboard`](#get_wallet_leaderboard), [`get_wallet_profile`](#get_wallet_profile),
-    [`get_wallet_trading_profile`](#get_wallet_trading_profile), [`get_wallet_identity`](#get_wallet_identity), [`get_wallet_token_activity`](#get_wallet_token_activity)
+    [`get_wallet_trading_profile`](#get_wallet_trading_profile), [`get_wallet_copyability`](#get_wallet_copyability),
+    [`get_wallet_identity`](#get_wallet_identity), [`get_wallet_token_activity`](#get_wallet_token_activity)
   - The person's account: [`get_my_wallets`](#get_my_wallets), [`get_my_balances`](#get_my_balances),
     [`get_positions`](#get_positions), [`list_orders`](#list_orders), [`get_trade_history`](#get_trade_history),
     [`get_tracked_wallets`](#get_tracked_wallets), [`get_watchlist`](#get_watchlist),
@@ -75,7 +76,8 @@ How to read a tool card:
 | What known traders (KOLs, Smart Money, or one group) hold now | `get_alpha_holdings` | `get_token_info` |
 | The best wallets of a chain | `get_wallet_leaderboard` | `get_wallet_profile` |
 | "Is this wallet any good, who is it" | `get_wallet_profile`, `get_wallet_identity` | `track_wallet` on request |
-| How a wallet trades: holds, entries, exits, sizes, hours, the price after its buys | `get_wallet_trading_profile` (5 units) | `get_wallet_profile` `activity` for the trades one by one |
+| How a wallet trades: holds, entries, exits, sizes, hours, its rounds | `get_wallet_trading_profile` (5 units) | `get_wallet_profile` `activity` for the trades one by one |
+| What following a wallet gets: the price after its buys, the price 3 s behind it, a follower through its rounds, over its latest trades and the last 7 and 30 days | `get_wallet_copyability` (20 units) | `set_copy_rule` on request |
 | What one wallet did in one token | `get_wallet_token_activity` | |
 | The person's wallets, balances, positions | `get_my_wallets`, `get_my_balances`, `get_positions` | `get_token_info` for prices |
 | The person's orders, alerts and trades | `list_orders`, `get_trade_history`, `get_notifications` | `get_trade_status` for one order |
@@ -284,12 +286,14 @@ A refused request costs nothing. Tell the person, and do not call again before `
   unit a call. Compare, sort and shortlist with them, then read only the shortlist in depth.
 - **One item a call.** Every other research tool reads one token or one wallet per call:
   `get_token_safety_report`, `get_token_onchain`, `get_wallet_profile` and `get_wallet_trading_profile` cost 5 units
-  each, `get_token_holders`, `get_token_context` and `get_wallet_token_activity` 2, `get_token_candles` 1 a set. Send
-  them for a shortlist of a few items, never for a whole list: 30 safety reports are 150 units.
+  each, `get_wallet_copyability` 20, `get_token_holders`, `get_token_context` and `get_wallet_token_activity` 2,
+  `get_token_candles` 1 a set. Send them for a shortlist of a few items, never for a whole list: 30 safety reports are
+  150 units.
 - **Answered in turn.** The data reads of every read tool, yours and every other agent's at the same moment, wait in
   one queue: up to 40 reads a second together, and people take turns, so someone else's thirty wallets do not hold
   your single question. Calls sent together come back whole, they only take longer: a `get_wallet_trading_profile`
-  wallet is about 26 reads, so 20 wallets in one step take about 15 s; 30 `get_wallet_profile` summaries about 3 s.
+  wallet is about 16 reads on Solana and up to 28 on EVM chains, so 20 wallets in one step take about 8 to 14 s; a
+  `get_wallet_copyability` wallet about 20 and up to 22, 10 to 11 s; 30 `get_wallet_profile` summaries about 3 s.
   A call that would not start within 60 s answers `queue_busy` at once with `retryAfterSec`: nothing was read and no
   units were spent. Ask it again after `retryAfterSec` (the largest of the step), at most twice; name any item still
   not read to the person as not read.
@@ -1703,16 +1707,18 @@ without `chainId` the list pages across the four chains by offset, and a token c
 
 **Use it when** the person wants to know how a wallet trades and what kind of trader it is: how long it holds, how
 early in a token's life it buys, how it builds and exits positions, its sizes, when in the day it trades, how many of
-its sales are of tokens it never bought, and how the price moved after its latest buys (the price path after its
-entries). Any public wallet: an EVM address is read on BNB Chain, Base and Robinhood Chain together, a Solana address
-on Solana. Measured shares and sums, each with the sample it was counted on; no score and no label. **Not for** PnL and
-win rate over a period (take `get_wallet_profile`, section `summary`), its holdings or trades one by one (`get_wallet_profile`
-`holdings`, `activity`), or who is behind it (`get_wallet_identity`). The skill `wallet-deep-research` runs them together.
+its sales are of tokens it never bought, what the positions it sold out of brought and how it enters and leaves each
+round (top-ups, rounds closed under 10 s). Any public wallet: an EVM address is read on BNB Chain, Base and Robinhood
+Chain together, a Solana address on Solana. Measured shares and sums, each with the sample it was counted on; no score
+and no label. **Not for** what a follower of the wallet gets (`get_wallet_copyability`), PnL and win rate over a period
+(take `get_wallet_profile`, section `summary`), its holdings or trades one by one (`get_wallet_profile` `holdings`,
+`activity`), or who is behind it (`get_wallet_identity`). The skill `wallet-deep-research` runs them together.
 
-**Permission** `market:read`. **Cost** 5 units. A first read of a wallet takes about 3 to 5 s; the answer is kept a
-minute. A wallet is about 26 reads of the agents' common queue (40 a second for every agent together, people in
-turns): 20 wallets in one step take about 15 s, all whole (probe of 07.12). A call that would not start within 60 s
-answers `queue_busy` at once (see [Many tokens or wallets in one task](#many-tokens-or-wallets-in-one-task)).
+**Permission** `market:read`. **Cost** 5 units. A first read of a wallet takes a few seconds; the answer is kept a
+minute. A Solana wallet is about 16 reads of the agents' common queue (40 a second for every agent together, people in
+turns) and an EVM wallet up to 28, as its sales are read too (probe of 10.12): at the queue's rate 20 wallets in one
+step take about 8 to 14 s, all whole. A call that would not start within 60 s answers `queue_busy` at once (see
+[Many tokens or wallets in one task](#many-tokens-or-wallets-in-one-task)).
 
 **Parameters**
 
@@ -1726,7 +1732,8 @@ answers `queue_busy` at once (see [Many tokens or wallets in one task](#many-tok
 { "name": "get_wallet_trading_profile", "arguments": { "address": "4vw54BmAogeRV3vPKWyFet5yf8DTLcREzdSzx4rw9Ud9" } }
 ```
 
-**Answer** (shortened: 1 of 10 follow entries, 1 of 3 worst positions; a live read through the server's code on 06.12)
+**Answer** (shortened: 1 of 3 worst positions; a live read through the server's code on 06.12, `exitedResult` and
+`rounds` from reads of the same wallet on 09.12)
 
 ```json
 {
@@ -1740,8 +1747,9 @@ answers `queue_busy` at once (see [Many tokens or wallets in one task](#many-tok
   "exit": {"soldInParts": {"positions": 196, "percent": 23}, "openUnrealizedPnlUsd": 139.875, "deepLosers": {"positions": 0, "unrealizedPnlUsd": 0, "remainingUsd": 0}, "worst": [{"chainId": 792703809, "tokenAddress": "A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS", "symbol": "ZEC", "totalPnlUsd": -5762.31, "boughtUsd": 5983.85, "buys": 50}], "soldTokensByResult30d": {"over500": 2, "from0To500": 2037, "from0ToMinus50": 1089, "belowMinus50": 35}},
   "size": {"mostBoughtToken": {"chainId": 792703809, "tokenAddress": "A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS", "symbol": "ZEC", "boughtUsd": 5983.85, "buys": 50, "totalPnlUsd": -5762.31}, "avgBuyUsd30d": 72.8129, "buys30d": 12074, "largestHolding": {"chainId": 792703809, "tokenAddress": "5vAQvcdQBcERkZehe48SgAh7hnfgwUtNH14LzsF5UCmq", "symbol": "CRPSPRO", "valueUsd": 657.121, "sharePercent": 1.4, "holdingsUsd": 46830.1}},
   "result": {"top3Tokens30d": {"pnlUsd": 5618.32, "sharePercent": 3.1}},
+  "exitedResult": {"positions": 190, "profitableShare": 62.1, "profitable": {"positions": 118, "avgPnlUsd": 93.282, "avgPnlPercent": 39.9}, "losing": {"positions": 72, "avgPnlUsd": -43.3632, "avgPnlPercent": -18.1}},
   "rhythm": {"perDay30d": {"buys": 402.5, "sells": 163.7}, "perDay7d": {"buys": 452.9, "sells": 183.3}, "tokens30d": 2614, "hours7d": {"activeHoursOfDay": 18, "activeDays": 7, "trades": 4443}},
-  "follow": {"checked": 10, "measured": 10, "medians": {"after1mPercent": 20.2, "after5mPercent": -37.5, "after1hPercent": -71, "maxIn1hPercent": 76.2}, "entries": [{"chainId": 792703809, "tokenAddress": "9khGzcXkAigsPyZxwKDvyTj1tyw6d5jg79SaBbSipump", "symbol": "CHUCHU", "buyPriceUsd": 7.50614e-06, "after1mPercent": 41, "after5mPercent": -65, "after1hPercent": -78, "maxIn1hPercent": 66.9, "at": "2026-12-06T01:42:24.000Z"}]},
+  "rounds": {"rounds": 196, "toppedUpShare": 83.2, "firstBuyMoney": {"rounds": 196, "medianPercent": 92}, "closed": 192, "closedUnder10sShare": 6.3, "since": "2026-12-07T21:25:42.000Z"},
   "received": {"positions": 0, "soldUsd": 0, "largest": []},
   "failedChainIds": [],
   "unchecked": []
@@ -1759,9 +1767,9 @@ days (fields ending `7d` / `30d`, summed over the chains read) or the trades rea
 | `pace.untraded` | positions without a buy (tokens that came another way): left out of pace, entry, exit and size; the sold ones are counted in `received` | |
 | `pace.exited`, `pace.open` | sold out (a sale and nothing left, or dust: under 1 % of the tokens and under a tenth of the position's average buy left; Solana keeps dust until the account is closed) and still held | |
 | `pace.timed`, `pace.medianHoldMinutes`, `pace.holdShares` | exited positions with a hold time (the start of the holding to the last sale): on EVM chains only those with nothing left (the list stamps the last time the balance hit zero, the last sale then on 2 294 of 2 306 positions), on Solana only those whose last sale is among the trades read; the median in minutes; `under5m`, `from5mTo1h`, `from1hTo24h`, `from1dTo7d`, `over7d` as percent of the timed | all three absent when the sale times could not be read (`pace.timed` in `unchecked`); the median and shares absent with `timed: 0` (`not_applicable`) |
-| `pace.salesReadSince` | Solana only: a hold is timed when its last sale is among the trades read back to this time (the positions list stamps a Solana position when its account closes, often hours after the sale), so `timed` can be far below `exited` | |
+| `pace.salesReadSince` | Solana only: a hold is timed when its last sale is among the trades read, back to this time and up to a minute before the answer (the positions list stamps a Solana position when its account closes, often hours after the sale), so `timed` can be far below `exited` | |
 | `entry.marketCap30d` | buys of the last 30 days by the token's market cap at the buy: `byRange` (`under100k`, `from100kTo1m`, `from1mTo10m`, `from10mTo100m`, `over100m`), `buys` (their sum: the buys the source split by market cap, can be below `size.buys30d`), `busiest` (the range with the most; ties go to the smaller) | `busiest` absent = no buy |
-| `entry.tokenAgeAtEntry` | the token's age at the wallet's first buy of it among the trades read (newest 100 tokens; on EVM chains the buys read end an hour before the answer): `tokens` measured, `unknown` (no creation time), `shares` (`under1m`, `from1mTo10m`, `from10mTo1h`, `over1h`), `since`. Creation = `createdAt` of `get_token_info`: the source's first pool of the token, equal to the creation transaction on 13 of 13 tokens checked on chain (06.12) | |
+| `entry.tokenAgeAtEntry` | the token's age at the wallet's first buy of it among the trades read (newest 100 tokens; the trades read end a minute before the answer on Solana, the buys read an hour before it on EVM chains): `tokens` measured, `unknown` (no creation time), `shares` (`under1m`, `from1mTo10m`, `from10mTo1h`, `over1h`), `since`. Creation = `createdAt` of `get_token_info`: the source's first pool of the token, equal to the creation transaction on 13 of 13 tokens checked on chain (06.12) | |
 | `entry.builtInParts` | positions bought, and the percent of them bought in 2 or more buys | |
 | `exit.soldInParts` | positions with a sale, and the percent of them sold in 2 or more sales | |
 | `exit.soldTokensByResult30d` | tokens sold in the last 30 days by realized result on their cost: `over500`, `from0To500`, `from0ToMinus50`, `belowMinus50` (counts; a token only bought is in none) | |
@@ -1772,11 +1780,88 @@ days (fields ending `7d` / `30d`, summed over the chains read) or the trades rea
 | `size.mostBoughtToken` | the token with the most USD bought over its whole life among the positions, every round together: `boughtUsd`, `buys`, `totalPnlUsd`. NOT the size of one position: a bot cycling one token reaches millions here with a wallet worth a few hundred thousand | absent = no bought position (`not_applicable`) |
 | `size.largestHolding` | now: the largest token held other than the chain coin and stablecoins, `valueUsd`, `sharePercent` of everything held, `holdingsUsd` (coins and stablecoins count in it; risk-flagged tokens are left out) | absent = nothing but cash held |
 | `result.top3Tokens30d` | the 3 best tokens' realized pnl together over 30 days (`pnlUsd`) and `sharePercent` = that as a percent of the realized pnl of every token sold on the chains read in those 30 days, counted on this tool's own source (above 100 = the other tokens lost in sum). Quote the realized PnL itself from `get_wallet_profile` | `sharePercent` absent when the realized pnl is 0 or below |
+| `exitedResult` | the positions `pace` counts exited, those with a realized pnl and USD bought (`positions`): `profitableShare` = percent of them with a realized pnl above zero; `profitable` and `losing`, each `positions`, `avgPnlUsd` (the mean realized pnl, signed) and `avgPnlPercent` (the mean of realized pnl / USD bought in the position). A position is a token over its whole life, every round together. Not a win rate over a period, which counts every token with a sale in its window, sold out or not: on 20 wallets on 09.12 this share was above such a 7-day win rate on all 20, by a median 6.5 points | absent = no exited position with a realized pnl (`not_applicable`); `profitable` / `losing` absent = none of them |
 | `rhythm.perDay7d`, `rhythm.perDay30d` | buys and sells a day | |
 | `rhythm.tokens30d` | distinct tokens traded in 30 days, every network | |
 | `rhythm.hours7d` | the last 7 days, every network: `activeHoursOfDay` (hours of the day, UTC, with a trade, of 24), `activeDays` (of 7), `trades` | absent = the source never saw the wallet |
-| `follow` | the latest first buys of different tokens with a full hour behind them: `checked` (up to 10), `measured` (with minute candles), `medians`, `entries[]` with `at`, `buyPriceUsd` (what the wallet paid), `after1mPercent`, `after5mPercent`, `after1hPercent` (the last price of the minute that holds buy + 1 min, + 5 min, + 1 h) and `maxIn1hPercent` (the highest price from the minute after the buy to + 1 h), each a change from the wallet's own buy price | a field absent = no candle there; an entry without candles is left out and named in `unchecked` (`follow.entries`) |
+| `rounds` | rounds from the trades read (on Solana the trades read end a minute before the answer; on EVM chains the buys and the sales of each chain from where both reads reach, ending an hour before the answer): a token's round runs from a buy while none of it is open to the sale that leaves under 1 % of the tokens bought in it; a sale while none of the token is open (tokens bought before the trades read) is left out, but a sale inside an open round counts in it even when it sells tokens from before the trades read or received by transfer, so a round can sell more than it bought. A buy under 1 USD (a token credit, dust) is not a trade of the wallet: it is no entry and opens no round. The buys of a token in one second count as one buy (the legs of one swap); a buy with a full sale in the same second, the same tokens out as in or within 5 % in USD, is a swap routed through the token (one transaction on 48 of 48 such pairs checked by hash, 09.12), not a round. `since` (the first buy of the oldest round), `rounds` (closed and open), `toppedUpShare` (percent of the rounds with more than one buy before their first sale), `firstBuyMoney` (`rounds` = those with USD on those buys, `medianPercent` = the median of the first buy's USD / the USD of every buy before the first sale, every buy when none), `closed`, `closedUnder10sShare` (percent of the closed rounds closed under 10 s after their first buy; trades are stamped in whole seconds, so 0 to 9 s). A round is one way in and out of a token, so these count otherwise than `entry.builtInParts`, `exit.soldInParts` and `pace`, where a token counts once over its whole life | absent = no round (`not_applicable`) or the trades could not be read; `firstBuyMoney` absent = no USD on those buys (`not_covered`), `closedUnder10sShare` absent = none closed (`not_applicable`) |
 | `received` | positions sold without a single buy: `positions`, `soldUsd`, `largest` (3). The tokens came another way (an own launch, another wallet, an airdrop): their sales are not trading profit | |
+| `failedChainIds` | chains with at least one failed read: the block whose read failed counts without them | `[]` = all read |
+| `unchecked[]` | `{ path, reason }` for every block or field not measured: `not_covered` (outside the data source's coverage), `source_error`, `timeout`, `not_applicable` (nothing to count) | `[]` = all measured |
+
+**Errors**: `invalid_argument` (a malformed address), `queue_busy` (at once, with `retryAfterSec`: the common queue
+would not start this call within 60 s; nothing was read, no units spent), `request_failed`.
+
+### `get_wallet_copyability`
+
+**Use it when** the person wants to know what following a wallet gets: how the price moved after its latest buys, the
+price a follower 3 s behind it meets on its entries and where that price went 1 and 5 minutes on, and what a follower 3 s
+behind it got by the wallet's exit beside what the wallet got, round by round; and the same over a period, the last 7
+and the last 30 days, from the wallet's rounds Qwerti keeps between calls (`history`). Before copying a wallet, or to
+choose between wallets to copy. Any public wallet: an EVM address is read on BNB Chain, Base and Robinhood Chain
+together, a Solana address on Solana. Measured shares, each with the sample it was counted on; no score and no label.
+**Not for** how the wallet trades itself (`get_wallet_trading_profile`, 5 units) or its PnL (`get_wallet_profile`). The
+skill `wallet-deep-research` calls it when the answer has to say whether the wallet is worth following: a question
+about copying or following it, or a full research of the wallet.
+
+**Permission** `market:read`. **Cost** 20 units. A first read of a wallet takes a few seconds; the answer is kept a
+minute. It reads the wallet's trades, the minute candles after its buys and the tokens' past prices: a Solana wallet is
+about 20 reads of the agents' common queue (40 a second for every agent together, people in turns) and an EVM wallet up
+to 22, as its sales are read too (probe of 10.12): at the queue's rate 20 wallets in one step take about 10 to 11 s, all
+whole. Its trades are the same reads as `get_wallet_trading_profile`'s, read again for this call. A call that would not
+start within 60 s answers `queue_busy` at once (see [Many tokens or wallets in one task](#many-tokens-or-wallets-in-one-task)).
+Each call keeps the wallet's rounds it read, with the past prices it asked, for 90 days: a later call asks only the
+prices not asked before. The first call of a wallet asks 1.5 to 3 times as many price requests as before the period
+(28 to 52 against 18 to 20 on 5 wallets, the period's after the latest blocks), a call 10 minutes later 1 to 3 (probe
+of 10.12). The units are the same on every call.
+
+**Parameters**
+
+| Parameter | Type | Required | Default | Meaning |
+|---|---|---|---|---|
+| `address` | string, 20+ characters | yes | | EVM `0x…` or Solana base58 |
+
+**Call**
+
+```json
+{ "name": "get_wallet_copyability", "arguments": { "address": "CwUHN4zTn5wiEYoZjsP4FrDvAT9heDWewCTQjhgwhJqS" } }
+```
+
+**Answer** (shortened: 1 of 10 follow entries; a live read through the server's code on 10.12, the wallet's second
+call, 13 minutes after its first: its kept history reaches back 21 days, so the 30-day window is short)
+
+```json
+{
+  "address": "CwUHN4zTn5wiEYoZjsP4FrDvAT9heDWewCTQjhgwhJqS",
+  "walletType": "svm",
+  "chainIds": [792703809],
+  "at": "2026-12-10T07:30:25.769Z",
+  "follow": {"checked": 10, "measured": 10, "medians": {"after1mPercent": 23.3, "after5mPercent": 31.1, "after1hPercent": -37.2, "maxIn1hPercent": 117.6}, "entries": [{"chainId": 792703809, "tokenAddress": "7LKN7igaqf31sUyTvY7W4FanNpeJ5uwkpXomKv1xpump", "symbol": "TWEET", "buyPriceUsd": 0.00000874121, "after1mPercent": 12, "after5mPercent": 11.8, "after1hPercent": -47.3, "maxIn1hPercent": 255.3, "at": "2026-12-10T06:28:26.000Z"}]},
+  "copyEntry": {"entries": 100, "entriesByChain": [{"chainId": 792703809, "entries": 100}], "measured": 100, "gapMedianPercent": 36.5, "gapP90Percent": 105.5, "gapOver30Share": 64, "gapOver100Share": 13, "after1m": {"measured": 100, "medianPercent": -1.6, "higherShare": 40}, "after5m": {"measured": 100, "medianPercent": -2.2, "higherShare": 38}, "since": "2026-11-21T21:45:17.000Z"},
+  "copyRounds": {"rounds": 100, "measured": 100, "follower": {"medianPercent": -39.9, "profitableShare": 15}, "wallet": {"medianPercent": -2.5, "profitableShare": 47}, "since": "2026-11-20T19:39:58.000Z"},
+  "history": {
+    "coveredSince": "2026-11-19T20:04:59.000Z",
+    "days7": {"entries": 43, "measured": 43, "gapMedianPercent": 32.8, "gapOver30Share": 53.5, "gapOver100Share": 9.3, "after1m": {"measured": 43, "medianPercent": -5.6, "higherShare": 37.2}, "after5m": {"measured": 43, "medianPercent": -4.9, "higherShare": 39.5}, "after1h": {"measured": 42, "medianPercent": -42.1, "higherShare": 19}, "after24h": {"measured": 36, "medianPercent": -62.8, "higherShare": 0}, "closed": 33, "closedMeasured": 32, "follower": {"medianPercent": -30.6, "profitableShare": 12.5, "equalStakePercent": -1080.5, "maxDrawdownPercent": 1080.5, "longestLosingStreak": 12, "top3ProfitShare": 95.2}, "wallet": {"medianPercent": -0.7, "profitableShare": 50, "equalStakePercent": 51.3}, "since": "2026-12-03T07:30:25.769Z"},
+    "days30": {"entries": 128, "measured": 128, "gapMedianPercent": 42.5, "gapOver30Share": 68, "gapOver100Share": 13.3, "after1m": {"measured": 128, "medianPercent": -5.9, "higherShare": 39.1}, "after5m": {"measured": 128, "medianPercent": -10.5, "higherShare": 35.9}, "after1h": {"measured": 127, "medianPercent": -38.3, "higherShare": 18.1}, "after24h": {"measured": 121, "medianPercent": -60.2, "higherShare": 6.6}, "closed": 116, "closedMeasured": 111, "follower": {"medianPercent": -40.1, "profitableShare": 14.4, "equalStakePercent": -2531.3, "maxDrawdownPercent": 3447, "longestLosingStreak": 20, "top3ProfitShare": 65.3}, "wallet": {"medianPercent": -2.7, "profitableShare": 46.8, "equalStakePercent": 1347.7}, "since": "2026-11-19T20:04:59.000Z"}
+  },
+  "failedChainIds": [],
+  "unchecked": [{"path": "copyRounds.rounds", "reason": "not_covered"}, {"path": "history.days30", "reason": "not_covered"}]
+}
+```
+
+**Fields.** Shares are percent points 0–100 with one decimal, sums USD, times ISO (UTC). Each block says the sample it
+was counted on, back to `since` of the block: the latest first buys among the trades read (`follow`, `copyEntry`), the
+closed rounds of the trades read (`copyRounds`) or the kept rounds that began in the window (`history`). A round is one
+of `get_wallet_trading_profile`'s `rounds`, from the same trades read: a token's round runs from a buy while none of it
+is open to the sale that leaves under 1 % of the tokens bought in it. A buy under 1 USD is not a trade of the wallet
+(token credits and dust): it opens no round and is no entry.
+
+| Field | Meaning | Empty |
+|---|---|---|
+| `follow` | the latest first buys of different tokens with a full hour behind them: `checked` (up to 10), `measured` (with minute candles), `medians`, `entries[]` with `at`, `buyPriceUsd` (what the wallet paid), `after1mPercent`, `after5mPercent`, `after1hPercent` (the last price of the minute that holds buy + 1 min, + 5 min, + 1 h) and `maxIn1hPercent` (the highest price from the minute after the buy to + 1 h), each a change from the wallet's own buy price | a field absent = no candle there; an entry without candles is left out and named in `unchecked` (`follow.entries`) |
+| `copyEntry` | the price met by a follower who buys 3 s after the wallet (a wallet's buy reaches a copier in about 2 s: median 1.8–2.1 s by chain, 09.12), on the wallet's first buy of each token among the trades read (the first among the trades read, not necessarily its first ever), newest first: `entries` (taken: up to 100, each with the wallet's price and 6 minutes behind it), `entriesByChain` (`chainId`, `entries`: how many of them from each chain, most first; on EVM chains the entries of BNB Chain, Base and Robinhood Chain count in one block, and each is at least an hour old, as the buys read end an hour before the answer), `measured` (of them with a price at buy + 3 s), `since` (the oldest entry taken). The wallet's price = what it paid on average for its buys of the token in the second of its first buy (USD / tokens of those buys). `gapMedianPercent`, `gapP90Percent` (the median and the 90th percentile of the entry gap = price at buy + 3 s / the wallet's price − 1); `gapOver30Share`, `gapOver100Share` (percent of `measured` with that gap above +30 % and above +100 %); `after1m`, `after5m`, each over its own `measured` (entries with both prices): `medianPercent` (the median of price at buy + 60 s or + 300 s / price at buy + 3 s − 1) and `higherShare` (percent of them where that price is above the price at buy + 3 s). Prices = the data source's historical price of the token across its pools at or before the second: not a fill price, no fee, no slippage. The wallet's price comes from its trade history and can differ from its exact fill by 1–3 % (median 0.09–2.03 % by chain, probe of 09.12), so shares near an edge are approximate | absent = no entry with a price at buy + 3 s, named in `unchecked` (`not_applicable` = no first buy that has the wallet's price and 6 minutes behind it, or no buy at all, `not_covered` = no price, `source_error` / `timeout` = the price reads failed); an entry without a price at + 3 s counts in no median and no share, and the gap is named in `unchecked` (`copyEntry.entries`); `after1m` / `after5m` absent = no entry with both prices |
+| `copyRounds` | a follower on the wallet's closed rounds, newest first: `rounds` (taken: up to 100, each with USD on every trade, no more tokens sold than bought in it beyond 1 %, and its last sale at least a minute old; a round passed over is named in `unchecked` as `copyRounds.rounds`), `since` (the first buy of the oldest). It buys once at the price 3 s after the round's first buy (the wallet's later buys are not repeated) and, at each sale of the wallet, sells the share of what it still has that the wallet sold of what it held then (bought in the round less sold, at most all), at the price 3 s after the sale; what it still holds after the wallet's last sale (about as much as the wallet kept, at most about 1 %) counts as 0. `measured` = rounds with a price at every one of those moments; both results count only these. `follower`: `medianPercent` (the median of what its sales brought / what it paid − 1) and `profitableShare` (percent of them above zero); `wallet`: the same two for the wallet on the same rounds, USD sold / USD bought − 1 with its later buys in. A historical model at the data source's prices: no fee, no slippage, no effect of the order's size. Checked against real Solana copies whose copied buy was a round's first (09.12): the sign agreed on 7 of 7, the model above the real result by a median 3.7 points (−7.3 to +10.5; copies of 1–3 USD); 3 more copies took a later buy of a round the wallet had opened before, which this model does not describe; on BNB Chain, Base and Robinhood Chain not checked against real copies | absent = no closed round to take (`not_applicable`) or none with every price (`not_covered`, or `source_error` / `timeout` when price reads failed); a round with an unpriced moment counts in neither result; it and the rounds passed over are named in `unchecked` (`copyRounds.rounds`, `not_covered` or the price reads' `source_error` / `timeout`) |
+| `history` | a period, where `copyEntry` and `copyRounds` are the latest 100 of this call's read. Each call keeps the wallet's rounds it read for 90 days; a later call adds on (open rounds go on, new ones join) only when it comes before the wallet has made more trades than one read holds (about 1,000 on Solana, about 200 per chain elsewhere): for a busy wallet that is about a day; after a longer pause the record starts again from that call; `days7` and `days30` count the kept rounds whose first buy is in the last 7 and 30 days, open and closed. `coveredSince` = since when every chain read has its rounds kept without a gap: a window that starts earlier counts from it (its `since`) and is named in `unchecked` as `not_covered`, so the figures cover fewer days than the window's name; the first call of a busy wallet reaches back as far as its trades read (hours to a couple of days). Per window: `entries` (rounds whose first buy is in it), `measured` (of them with the wallet's price and a price at first buy + 3 s), `gapMedianPercent`, `gapOver30Share`, `gapOver100Share` (as in `copyEntry`, over `measured`); `after1m`, `after5m`, `after1h`, `after24h` (the price at first buy + 60 s, + 5 min, + 1 h, + 24 h against the price at + 3 s: `measured`, `medianPercent`, `higherShare`; a moment counts once it has passed and been asked); `closed`, `closedMeasured` (of the closed, those measured as `copyRounds` measures them). `follower`, over `closedMeasured` in the order the rounds closed: `medianPercent`, `profitableShare`; `equalStakePercent` (the same money on every round, the results added up, in percent of one stake: +350 = 3.5 stakes won, −100 = one stake lost); `maxDrawdownPercent` (the deepest fall of that running total below its highest point so far, the start at 0 included, percent of one stake; 0 = it never fell); `longestLosingStreak` (the most rounds in a row below zero); `top3ProfitShare` (the three best rounds' part of the profit of all rounds in profit, percent). `wallet`: `medianPercent`, `profitableShare`, `equalStakePercent` of the wallet itself on the same rounds (USD sold / USD bought − 1). Past prices of the data source: no fee, no slippage, no effect of the order's size | absent = the kept rounds could not be read (`source_error` / `timeout` on `history`) or the trades were not read; a window absent = no round began in it (`not_applicable`); `after*` absent = no entry with both prices; `follower` and `wallet` absent = no closed round measured; `top3ProfitShare` absent = no round in profit; price reads that failed are named on `history` and asked again by the next call |
 | `failedChainIds` | chains with at least one failed read: the block whose read failed counts without them | `[]` = all read |
 | `unchecked[]` | `{ path, reason }` for every block or field not measured: `not_covered` (outside the data source's coverage), `source_error`, `timeout`, `not_applicable` (nothing to count) | `[]` = all measured |
 
@@ -3101,6 +3186,13 @@ the three required values for them: ask. **Not for** watching a wallet (`track_w
 
 **Permission** `trade:execute` (Auto trading). **Cost** 1 unit.
 
+**What a copy costs.** Each trade of a copy (its buy, its stop loss or take profit, its sales) pays Qwerti 0.5 % of the
+trade on Solana and 0.35 % on BNB Chain, Base and Robinhood Chain; an ordinary Terminal trade pays 0.25 %. On those
+three chains the route's own fee comes on top (Relay's is up to about 0.15 %, by chain; LiFi's about 0.25 %), and when
+the wallet has too little of the chain's coin for gas and Qwerti pays it, a gas charge too: about 0.03 USD on Base,
+0.10 USD on BNB Chain, 0.40 USD on Robinhood Chain per trade, never more than 2 % of the trade, so a small copy there
+costs more. Say this to the person before you turn the rule on.
+
 **Parameters** (a new rule needs `wallet`, the size, `minWalletUsd` and `maxPriceAbovePercent`; on a change pass only
 what changes, `null` clears an optional value)
 
@@ -3620,6 +3712,36 @@ Limits are per account, shared by every agent the person connected; see [Limits,
 
 ## Changelog
 
+- 2026-12-11: `get_wallet_copyability` gains `history` (server 0.5.46): the wallet's rounds are kept between calls for
+  90 days and counted over the last 7 and the last 30 days by their first buy: the entries and the entry gap as in
+  `copyEntry`, where the price went 1 min, 5 min, 1 h and 24 h after a follower's entry, and on the closed rounds a
+  follower 3 s behind it: the median, the share in profit, the total at the same stake on every round, the deepest fall
+  of that total, the longest run of losing rounds and the three best rounds' part of the profit, beside the wallet's own
+  median, share and total. A window older than the kept history counts from where it starts and is named `not_covered`.
+  Past prices, no fee and no slippage. In both wallet tools a buy under 1 USD is no longer a trade of the wallet (no
+  entry, no round), and a past price stamped after the asked second leaves only that moment without a price instead of
+  the whole request. `follow`, `copyEntry` and `copyRounds` move only where these two rules apply; cost unchanged.
+- 2026-12-11: `get_wallet_trading_profile` splits in two (server 0.5.45): `follow`, `copyEntry` and `copyRounds` move
+  to the new `get_wallet_copyability` (20 units), which reads only the wallet's trades, the minute candles after its
+  buys and past prices; an agent that read these blocks from `get_wallet_trading_profile` now calls
+  `get_wallet_copyability`. `get_wallet_trading_profile` keeps its other blocks and its 5 units and no longer reads past
+  prices or minute candles: a Solana wallet is about 16 reads instead of 26, an EVM wallet up to 28 instead of 38. The
+  figures are unchanged: on 9 recorded wallets the two answers together equal the former one, field for field.
+- 2026-12-11: `get_wallet_trading_profile` gains three blocks (server 0.5.44): `exitedResult` (of the positions it sold
+  out of: how many, the share in profit, the mean profit and the mean loss in USD and in percent of what was bought),
+  `rounds` (its rounds from the trades read: the share it topped up before the first sale, the median share of the money
+  in the first buy, the share of closed rounds left under 10 s) and `copyRounds` (a follower 3 s behind it on up to 100
+  closed rounds, repeating the first buy and each sale by share: its median result and share in profit beside the
+  wallet's own on the same rounds). On EVM chains the wallet's sales are now read too. Historical prices, no fee or
+  slippage. Cost, freshness and the other fields unchanged.
+- 2026-12-11: `get_wallet_trading_profile` gains `copyEntry` (server 0.5.43): on up to 100 of the wallet's latest first
+  buys of a token, the price 3 s after its buy against what the wallet paid on average in that second (median, 90th
+  percentile, share above +30 % and +100 %), and the price 1 and 5 minutes after the buy against that 3-second price
+  (median, share above it), with how many entries came from each chain. Historical prices, no fee or slippage. Cost,
+  freshness and the other fields unchanged.
+- 2026-12-10: `set_copy_rule` says what a copy costs (server 0.5.42): each trade of a copy pays 0.5 % on Solana and
+  0.35 % plus the route's fee on BNB Chain, Base and Robinhood Chain, an ordinary Terminal trade 0.25 %; the agent
+  says it to the person before turning the rule on.
 - 2026-12-08: Copy Trading (server 0.5.41): `get_copy_trades` shows what each copy brought. A sell row carries
   `receivedUsd` of its own sale; a closed copy carries `totalReceivedUsd`, all its sales together (its parts after the
   wallet's and the one that closed it), only when their swaps took every token it bought, else `soldOtherwiseAmount`

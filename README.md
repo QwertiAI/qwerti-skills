@@ -297,7 +297,8 @@ Trading is real and irreversible. Start with small amounts and low ceilings. Not
 ## Limits
 
 Limits are per account and shared by all your agents: calls per minute and a daily norm in units. Most tools cost 1
-unit; heavier reads cost 2 or 5, and candles 1 for each timeframe asked. The safety report covers one token per call; there is no batch version (for many
+unit; heavier reads cost 2 or 5, what following a wallet would get you (`get_wallet_copyability`) 20, and candles 1
+for each timeframe asked. The safety report covers one token per call; there is no batch version (for many
 tokens, `get_token_info` gives market facts for up to 100 in one call). Trading costs nothing and is outside these
 limits.
 

@@ -3,6 +3,59 @@
 What changed for people who connect their own AI agent (Claude Code, Cursor, Codex, the Claude and ChatGPT apps, a custom
 bot) to Qwerti Terminal over MCP. Newest first. Each line is written in the same change that ships it.
 
+## 2026-12-11
+
+- **See what following a wallet brought over the last 7 and 30 days, not only on its latest 100 trades.**
+  `get_wallet_copyability` now keeps the wallet's rounds between calls, for 90 days, and gives `history`: over the last
+  7 and the last 30 days, how much above the wallet's price a follower 3 seconds behind it bought, where the price went
+  1 minute, 5 minutes, 1 hour and 24 hours after that entry, and on the closed rounds what the follower ended with at
+  the same stake on every round (the total, the deepest fall of it, the longest run of losing rounds, how much of the
+  profit three rounds carried), beside what the wallet itself made on the same rounds. The first call of a busy wallet
+  covers as far back as its trades read reach, often a day or two: the answer says so. A later call adds on only when it
+  comes before the wallet has made more trades than one read holds (about 1,000 on Solana, about 200 per chain
+  elsewhere): for a busy wallet that is about a day; after a longer pause the record starts again from that call.
+  Past prices of our data source, no fee and no slippage counted. A buy under 1 USD (a token credit, dust) no longer
+  counts as one of the wallet's trades, in both wallet tools. Server 0.5.46, plugin 0.4.26.
+
+- **Read how a wallet trades for 5 units, and pay for the follower's figures only when the answer covers following it.**
+  Wallet Deep Research is now two tools. `get_wallet_trading_profile` (5 units) keeps how the wallet trades itself: its
+  holds, entries, exits, sizes, hours and rounds. What a follower gets moved to the new `get_wallet_copyability`
+  (20 units): `follow` (how the price moved after its latest buys), `copyEntry` (the price 3 seconds behind it) and
+  `copyRounds` (repeating it to its exit, beside what it made itself). An agent that read these three blocks from
+  `get_wallet_trading_profile` now calls `get_wallet_copyability`. The figures are the same as before. Server 0.5.45,
+  plugin 0.4.25.
+
+- **See what repeating a wallet to its exit would have brought you, beside what it made itself.** `get_wallet_trading_profile`
+  now gives `copyRounds`: on up to 100 of the wallet's latest closed rounds, a follower 3 seconds behind it that buys
+  its first buy and sells as it sells, by the same share, with its median result and how often it was in profit, and
+  the wallet's own two figures on the same rounds. Also `exitedResult` (of the positions it sold out of: the share closed
+  in profit, the average win and the average loss in dollars and percent) and `rounds` (how often it tops up before its
+  first sale, how much goes into its first buy, how many rounds it leaves within 10 seconds). Historical prices of our
+  data source, no fee and no slippage counted. Server 0.5.44, plugin 0.4.24.
+- **See the price you would get following a wallet, not the price it got.** `get_wallet_trading_profile` now gives
+  `copyEntry`: on the wallet's latest first buys of up to 100 tokens, the price 3 seconds after each buy (about when a
+  follower's buy can land) against the price the wallet paid, as a median, a 90th percentile and how often it was more
+  than 30 % and 100 % higher, and where the price went 1 and 5 minutes after the buy against that 3-second price (median,
+  how often higher). Historical prices of our data source, no fee and no slippage counted. Server 0.5.43, plugin 0.4.23.
+
+## 2026-12-10
+
+- **Copy Trading's trades have their own fee; every other trade pays 0.25 %.** From server 0.5.42 every trade Copy
+  Trading makes for you pays Qwerti 0.5 % of the trade on Solana and 0.35 % on BNB Chain, Base and Robinhood Chain:
+  the copy's buy, its stop loss and take profit, its sales after the wallet's and `close_copy`. A copy bought and
+  sold so pays 1 % of its size on Solana. On the other chains the route's own fee comes on top (Relay's is up to
+  about 0.15 %, depending on the chain; LiFi's about 0.25 %), and so does the charge for gas when your wallet has too
+  little of the chain's coin and Qwerti pays it (about 0.03 USD on Base, 0.10 USD on BNB Chain, 0.40 USD on Robinhood
+  Chain per trade, never more than 2 % of the trade): up to about 1 % for a copy bought and sold through Relay with
+  the chain's coin in the wallet, more for a small copy without it. Every other trade in the Terminal, your agent's
+  `buy_token`, `sell_token` and orders included, pays 0.25 % (was 0.2 %). A stop loss or take profit placed before
+  this version keeps the ordinary fee. The fee is inside the trade, as before: `spentUsd` and `receivedUsd` already
+  count it. The `copy-trade` skill says both rates. Server 0.5.42, plugin 0.4.22.
+- **`set_copy_rule` names the copy's fee.** Its description now tells the agent what each trade of a copy costs (0.5 %
+  on Solana; 0.35 % plus the route's fee and, when Qwerti pays the gas, the gas charge on the other chains; 0.25 % for
+  an ordinary Terminal trade) and to say it to you before the rule is turned on, so an agent without the `copy-trade`
+  skill says it too. Server 0.5.42.
+
 ## 2026-12-08
 
 - **Pausing a copied wallet no longer strands your copies.** A pause stops new copies only: the copies you hold still

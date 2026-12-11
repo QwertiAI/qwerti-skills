@@ -1,6 +1,6 @@
 ---
 name: wallet-deep-research
-description: Research one wallet in depth with Qwerti Terminal - who is behind it, how old it is, how it trades (how long it holds, how early in a token's life it buys, how it builds and exits positions, its sizes, when in the day it trades), what its results come from, the sales of tokens it never bought, what it holds and does now, and how the price moved after its latest buys - so you can tell what kind of trader it is and whether following it is worth it. Use when the person asks for a deep dive, a full research or due diligence on a wallet, who a wallet really is, how it trades, or whether to copy or follow it. Read-only; a quick look is wallet-review.
+description: Research one wallet in depth with Qwerti Terminal - who is behind it, how old it is, how it trades (how long it holds, how early in a token's life it buys, how it builds and exits positions, its sizes, when in the day it trades), what its results come from, the sales of tokens it never bought, what it holds and does now, how the price moved after its latest buys and the price a follower meets 3 seconds after them, what the positions it sold out of brought, how it enters and leaves each round and what a follower got by its exit - so you can tell what kind of trader it is and whether following it is worth it. Use when the person asks for a deep dive, a full research or due diligence on a wallet, who a wallet really is, how it trades, or whether to copy or follow it. Read-only; a quick look is wallet-review.
 ---
 
 # Wallet Deep Research
@@ -18,8 +18,9 @@ Tool names below are the server's own. Your client may show them with a prefix t
   "is it a bot", "is its PnL real", "is it worth copying or following".
 - A quick "who is it and how much did it make" stays with `wallet-review`; copying with money is `copy-trade`.
 
-One wallet per run: the reads below cost 21 units (26 with the tokens it created). An EVM address (`0x...`) is read on
-BNB Chain, Base and Robinhood Chain together; a Solana address on Solana.
+One wallet per run: the reads below cost 21 units (26 with the tokens it created), and 20 more when the answer covers
+following the wallet (step 4). An EVM address (`0x...`) is read on BNB Chain, Base and Robinhood Chain together; a Solana
+address on Solana.
 
 ## Steps
 
@@ -30,10 +31,16 @@ BNB Chain, Base and Robinhood Chain together; a Solana address on Solana.
    = our data source never saw the wallet: say so; still run step 3, its positions come from another source.
 3. `get_wallet_trading_profile` with `address` (5 units): how the wallet trades. Read `unchecked` first: every path
    named there is not measured.
-4. `get_wallet_profile` with `section: "holdings"`, `limit: 20` (5 units): what it holds now.
-5. Only when `tokensCreatedCount` is above 0: `get_wallet_profile` with `section: "created"`, `limit: 20` (5 units),
+4. `get_wallet_copyability` with `address` (20 units): what a follower gets, over its latest trades and over the last
+   7 and 30 days. Call it when the answer has to say whether
+   the wallet is worth following: the person asked about copying or following it, repeating its trades or choosing a
+   wallet for Copy Trading, or asked for a full research of the wallet. Name its price to the person, 20 units. Skip it
+   when the question is only who the wallet is, how it trades, what it made or what it holds: then quote no follower
+   figures, and close with one line that they were not read and cost 20 units more. Read its `unchecked` first too.
+5. `get_wallet_profile` with `section: "holdings"`, `limit: 20` (5 units): what it holds now.
+6. Only when `tokensCreatedCount` is above 0: `get_wallet_profile` with `section: "created"`, `limit: 20` (5 units),
    the tokens it launched that still trade.
-6. `get_wallet_profile` with `section: "activity"` and the window the question needs (5 units; none named: the last 7
+7. `get_wallet_profile` with `section: "activity"` and the window the question needs (5 units; none named: the last 7
    days, and say so): its latest trades, the sizes and tokens one by one.
 
 If a step returns an error, say which part is missing and go on with the rest; do not retry in a loop.
@@ -80,14 +87,79 @@ over its whole life, back to `pace.since`), the last 7 or 30 days (the `...7d` a
 - `rhythm`: buys and sells a day over 7 and 30 days (a week far above the month = it trades more now), `tokens30d`
   (distinct tokens in 30 days), `hours7d` (in how many hours of the day, UTC, it traded over the last 7 days, and on
   how many of the 7 days).
+- `exitedResult`: the positions it sold out of among those read (`pace.exited` with a realized result): `positions`,
+  `profitableShare` (the percent of them closed with a realized profit), and for the profitable and the losing ones
+  (`profitable`, `losing`) how many, the mean result in USD (`avgPnlUsd`, below zero for the losers) and the mean result
+  in percent of what was bought in the position (`avgPnlPercent`). A position is a token over its whole life, every
+  round together. It is not a win rate over a period: one that counts every token with a sale in its window, sold out
+  or not, came out lower on all 20 wallets checked (09.12); quote each with its own sample.
+- `rounds`: the wallet's rounds from the trades read, back to `since`. A round is one way into and out of a token, from
+  a buy while none of it is held to the sale that leaves under 1 % of what it bought in that round; one second's buys of
+  a token are one buy, and a buy and a full sale in one second, the same tokens out as in or within 5 % (a swap routed
+  through the token), are no round. A sale inside an open round counts in it even when it sells tokens from before the
+  trades read or received by transfer. `rounds` (closed and open) and `closed`. `toppedUpShare`: the percent of rounds
+  where it bought more than once before its first sale; `firstBuyMoney.medianPercent`: how much of the money of those
+  buys went into the first one (median over `firstBuyMoney.rounds`). `closedUnder10sShare`: the percent of closed rounds
+  it left under 10 s after the first buy (trades are stamped in whole seconds). `entry.builtInParts`, `exit.soldInParts`
+  and `pace` count a token once over its whole life; these count each round, so the two differ for a wallet that trades
+  one token again and again: say which one you quote. A busy wallet's trades read cover hours, a quiet one's weeks: give
+  `since`.
+- `received`: positions sold without a single buy, with the USD they brought. Those tokens came another way (its own
+  launch, another wallet of the owner, an airdrop): their sales are not trading profit, so a PnL that leans on them
+  overstates the trader.
+
+## Reading get_wallet_copyability
+
+The same units, `unchecked` and `failedChainIds` as above, for its own reads. Its rounds are built as
+`get_wallet_trading_profile`'s `rounds` are, from this call's own read of the trades: each tool reads the trades for
+itself, at its own moment, so on a busy wallet their counts differ. Never set a count of one against a count of the
+other.
+
 - `follow`: its latest first buys of different tokens with a full hour behind them, and how the price moved after
   each from the price the wallet itself paid: at the end of the minute after the buy, at 5 minutes, at 1 hour, and the
   highest price within the hour. It is the price path after the wallet's entries: read it for following by hand, not
   for Copy Trading (see "Two ways to follow a wallet"). An entry without candles is left out and named in `unchecked`
   (`follow.entries`).
-- `received`: positions sold without a single buy, with the USD they brought. Those tokens came another way (its own
-  launch, another wallet of the owner, an airdrop): their sales are not trading profit, so a PnL that leans on them
-  overstates the trader.
+- `copyEntry`: the price met by a follower who buys 3 s after each of the wallet's buys (about when a copy can land,
+  as Copy Trading buys), on its first buys of up to 100 tokens among the trades read, newest first (`entries`, back to
+  `since`; `measured` = with a price 3 s after; `entriesByChain` = how many entries came from each chain: an EVM
+  wallet's BNB Chain, Base and Robinhood Chain entries count in one block, each at least an hour old, so say the mix
+  when the person follows it on one chain). The wallet's price = what it paid on average for its buys of the token in
+  the second of its first buy. `gapMedianPercent` and `gapP90Percent`: where that price stood against what the wallet
+  paid, below it when negative (median and 90th percentile of price 3 s after / the wallet's price − 1); `gapOver30Share` and
+  `gapOver100Share`: the percent of `measured` where it stood more than 30 % and more than 100 % above. `after1m` and
+  `after5m`: from that 3-second price, the median change 1 and 5 minutes after the buy and the percent of entries where
+  the price was then higher (`higherShare`), each over its own `measured`. Historical prices, not fills: no fee and no
+  slippage; the wallet's price comes from its trade history and can be 1-3 % off its exact fill, so a share near +30 %
+  or +100 % is approximate. Give each figure with its sample: "on 100 of its first buys since 8 December, the price 3 s
+  after its buy was a median 32 % above what it paid". When the person has named a price ceiling for following it, set
+  it against these figures: at +30 % or +100 % the share above is given; at another ceiling say which two it lies
+  between.
+- `copyRounds`: on up to 100 of its latest closed rounds (`rounds`, back to `since`; `measured` = those with every
+  price; a round that sold more tokens than it bought, or one without USD, is passed over and named in `unchecked`),
+  what a follower 3 s behind the wallet got by the wallet's exit, beside what the wallet itself got on the same rounds.
+  The follower buys once, 3 s after the round's first buy, and at each of the wallet's sales sells the same share of
+  what it has left as the wallet sold of what it held, 3 s after the sale; what it still holds after the wallet's last
+  sale (at most about 1 %) counts as nothing. `follower` and `wallet`: the median result in percent and the percent of
+  rounds in profit. Historical prices, not fills: no fee, no slippage, no effect of the follower's size. On Solana it
+  was checked against 7 real copies whose copied buy was a round's first: the same sign on 7 of 7, a median 3.7 points
+  above the real result (−7.3 to +10.5); on BNB Chain, Base and Robinhood Chain it was not checked against real copies:
+  say so for an EVM wallet. Give both with the sample: "on 100 of its closed rounds since 8 December, a follower 3 s
+  behind it made a median −32 % and was in profit on 19; the wallet itself a median +0.2 %, in profit on 51".
+- `history`: a period, where `copyEntry` and `copyRounds` are the latest 100. Qwerti keeps the wallet's rounds from
+  every call for 90 days and counts the last 7 and the last 30 days by when each round began (`days7`, `days30`). Each
+  window: the rounds that began in it, how many had a price 3 s after, the entry gap as in `copyEntry`, where the price
+  went 1 minute, 5 minutes, 1 hour and 24 hours after a follower's entry, and on its closed rounds what a follower 3 s
+  behind got: the median, the share in profit, the equal-stake total (the same money on every round, the results added
+  up, in percent of one stake: +350 = 3.5 stakes won), the deepest fall of that running total, the longest run of
+  losing rounds in a row and the three best rounds' part of all the profit; beside it the wallet's own median, share in
+  profit and equal-stake total on the same rounds. Past prices, no fee, no slippage: a real copy gets less, say so.
+  `coveredSince` = from when the kept history has no gap. A window that starts before it is short and is named in
+  `unchecked` (`not_covered`): give the days it really covers ("over the 2 days on record", never "over 30 days"). The
+  first call of a busy wallet covers hours to a couple of days. A later call adds on only when it comes before the
+  wallet has made more trades than one read holds (about 1,000 on Solana, about 200 per chain elsewhere): for a busy
+  wallet that is about a day; after a longer pause the record starts again from that call. Never promise the person
+  that the record will be longer next time.
 
 ## Who the wallet is: how to read the pattern
 
@@ -96,7 +168,8 @@ say which:
 
 - Most positions closed within minutes: scalping. Within a day: intraday. Held for days and weeks: swing or longer.
 - Buys in the first seconds and minutes of a token's life (`tokenAgeAtEntry` under 1 minute) and under 100 000 USD
-  market cap: a sniper. `follow` then shows how far the price ran within minutes of its buys.
+  market cap: a sniper. When `get_wallet_copyability` was read (step 4), its `follow` shows how far the price ran
+  within minutes of its buys.
 - Trades in almost every hour of the day and every day, holds under a minute, the same size buy after buy (see the
   activity rows), hundreds of trades a day: looks like a bot.
 - Many sales without a buy (`received`): tokens arrive by transfer; with created tokens it is a developer selling its
@@ -114,7 +187,8 @@ say which:
   copy within seconds of the wallet's buy, near its price: the rule's ceiling (how far above the wallet's price a copy
   may be bought) is checked right before the buy, and the fill can still land a few percent above it. It copies the
   wallet's first buy of a token while no copy of that token is open (later add-ons are not copied; after the copy
-  closes, the wallet's next buy of the token is copied again) and sells the whole copy when the wallet sells any of it.
+  closes, the wallet's next buy of the token is copied again). When the wallet sells part of the token, the copy sells
+  the same share of its own; when the wallet holds none after a sale, the whole copy is sold.
   For a copy the minute and the hour of `follow` matter less than what the wallet itself made on its own entries and
   exits, how long it holds and the size it buys.
 
@@ -125,9 +199,16 @@ tools yourself, say so in one sentence and point to that page: never say you can
 
 ### The part of the answer about following
 
-Write it as a trader who knows the product: short sentences, present tense, this wallet's numbers, no "could" and
-"would". Both ways are always named, each with its own answer. Five points, in this order (the numbers in the
-examples are made up: yours come from the reads):
+It rests on `get_wallet_copyability` (step 4): without that read this part is not written. Write it as a trader who
+knows the product: short sentences, present tense, this wallet's numbers, no "could" and "would". Both ways are always named, each with its own answer.
+
+Lead with the period, when it has closed rounds: what a follower 3 s behind it ended with over the last 30 days, the
+same stake on every round, and whether the last 7 days are in plus too, each with its rounds and the days it really
+covers, at past prices before fees and slippage: "over the 21 days on record a follower 3 s behind it, the same stake
+on each of 111 rounds, ended 25 stakes down; the last 7 days, 32 rounds, 11 stakes down; the wallet itself made 13
+stakes on the same 111 rounds". A plus over 30 days with a minus over the last 7 means it has stopped paying its
+followers lately: say that. The latest 100 entries and rounds come after, as the fresh slice; without the period, start
+from them. Then five points, in this order (the numbers in the examples are made up: yours come from the reads):
 
 1. By hand, the answer first: "By hand you will not keep up: it buys in a token's first minute, and a minute after its
    buys the price was already 90 % higher (median of 10 buys)."
@@ -140,8 +221,9 @@ examples are made up: yours come from the reads):
    ceiling will skip most of its buys". You give the wallet's numbers, the person picks the values.
 4. What a copy does differently from this wallet, two facts at most and only where its numbers make them matter, each
    with its number and without a judgement: "it adds to 62 % of its positions: the copy takes the first buy only"; "it
-   sells 70 % of positions in parts: the copy is out in full at its first sale". Sales of tokens it never bought
-   (`received`) are not copied. This is how the feature works, not a flaw: say it once, here.
+   sells 70 % of positions in parts: the copy sells the same share at each, and sales seconds apart come out as one".
+   Sales of tokens it never bought (`received`) are not copied. This is how the feature works, not a flaw: say it once,
+   here.
 5. Where a rule is set (above), in one sentence.
 
 When the wallet's own record is against following it (a realized loss over 30 days, a profit that rests on tokens it
@@ -162,10 +244,11 @@ Sentences that do not belong in the answer, and what stands in their place:
 - Results against style: a high win rate with holds under a minute and hundreds of trades a day is a different record
   from the same win rate on a few swing trades. Say the trade count beside every rate.
 - Results against open losses: realized profit while `exit.deepLosers` holds a large sum shows only half of the record.
-- Value as a signal: weigh both ways, and let Copy Trading be one of the factors of your conclusion, never the whole
-  of it. A wallet that holds for minutes and buys in the first minute of a token's life is poor to follow by hand
-  (`follow` shows the price gone a minute later) and can still suit Copy Trading: what decides is its own result, the
-  size it buys against the liquidity of its tokens, and how it builds and leaves positions.
+- Value as a signal (only when step 4 was run; without it leave this line out): weigh both ways, and let Copy Trading
+  be one of the factors of your conclusion, never the whole of it. A wallet that holds for minutes and buys in the
+  first minute of a token's life is poor to follow by hand (`follow` shows the price gone a minute later) and can still
+  suit Copy Trading: what decides is its own result, the size it buys against the liquidity of its tokens, and how it
+  builds and leaves positions.
 - What changed: `rhythm.perDay7d` against `perDay30d`, and the latest activity against the profile.
 - Who it is: identity, `fundedBy` (an exchange or another wallet), the wallet's age, created tokens and `received`.
 
@@ -191,7 +274,8 @@ Sentences that do not belong in the answer, and what stands in their place:
 - Never ask for the Qwerti API key in chat. If the server answers 401, tell the person to put the key in the client's
   MCP settings (see the connection steps in the README).
 - If a tool answers HTTP 429 or `daily_limit_reached` or `rate_limited`: stop, tell the person plainly, suggest
-  `get_usage`, and do not retry before `Retry-After`. Do not research many wallets in a loop: each run costs 21 units.
+  `get_usage`, and do not retry before `Retry-After`. Do not research many wallets in a loop: each run costs 21 units,
+  41 with `get_wallet_copyability`.
 - Nothing here is investment advice.
 
 ## Examples
