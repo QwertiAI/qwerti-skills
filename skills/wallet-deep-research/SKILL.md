@@ -1,11 +1,11 @@
 ---
 name: wallet-deep-research
-description: Research one wallet in depth with Qwerti Terminal - who is behind it, how old it is, how it trades (how long it holds, how early in a token's life it buys, how it builds and exits positions, its sizes, when in the day it trades), what its results come from, the sales of tokens it never bought, what it holds and does now, how the price moved after its latest buys and the price a follower meets 3 seconds after them, what the positions it sold out of brought, how it enters and leaves each round and what a follower got by its exit - so you can tell what kind of trader it is and whether following it is worth it. Use when the person asks for a deep dive, a full research or due diligence on a wallet, who a wallet really is, how it trades, or whether to copy or follow it. Read-only; a quick look is wallet-review.
+description: Research one wallet or a list of wallets in depth with Qwerti Terminal - who is behind it, how old it is, how it trades (how long it holds, how early in a token's life it buys, how it builds and exits positions, its sizes, when in the day it trades), what its results come from, the sales of tokens it never bought, what it holds and does now, how the price moved after its latest buys and the price a follower meets 3 seconds after them, what the positions it sold out of brought, how it enters and leaves each round and what a follower got by its exit - so you can tell what kind of trader it is and whether following it is worth it. Use when the person asks for a deep dive, a full research or due diligence on a wallet or a list of wallets, who a wallet really is, how it trades, how many wallets of a list are real traders and how many bots, or whether to copy or follow it. Read-only; a quick look is wallet-review.
 ---
 
 # Wallet Deep Research
 
-Read-only. Lays out measured facts about one wallet and lines them up so the person can see what kind of trader it
+Read-only. Lays out measured facts about a wallet, or about each wallet of a list, and lines them up so the person can see what kind of trader it
 is. The tools give shares and sums, never a label or a score: naming the style is your reading of the numbers, and you
 say which numbers it rests on. Nothing here tells the person to copy anyone; when they want to follow a wallet, the two
 ways to do it are below.
@@ -16,10 +16,12 @@ Tool names below are the server's own. Your client may show them with a prefix t
 
 - The person asks for research, a deep dive or due diligence on a wallet, "who is this really", "how does it trade",
   "is it a bot", "is its PnL real", "is it worth copying or following".
+- The same for a list of wallets (pasted, in a file, from a leaderboard): "which of these are real traders and which are
+  bots", "is this list worth keeping". See "Several wallets".
 - A quick "who is it and how much did it make" stays with `wallet-review`; copying with money is `copy-trade`.
 
-One wallet per run: the reads below cost 21 units (26 with the tokens it created), and 20 more when the answer covers
-following the wallet (step 4). An EVM address (`0x...`) is read on BNB Chain, Base and Robinhood Chain together; a Solana
+For one wallet the reads below cost 21 units (26 with the tokens it created), and 20 more when the answer covers
+following the wallet (step 4). A list is read at a lighter depth per wallet: see "Several wallets". An EVM address (`0x...`) is read on BNB Chain, Base and Robinhood Chain together; a Solana
 address on Solana.
 
 ## Steps
@@ -44,6 +46,27 @@ address on Solana.
    days, and say so): its latest trades, the sizes and tokens one by one.
 
 If a step returns an error, say which part is missing and go on with the rest; do not retry in a loop.
+
+## Several wallets
+
+A list gets the same research, wallet by wallet, at a depth that lets the whole list fit one run:
+
+1. `get_wallet_identity` once with every address of the list (1 unit, up to 200 addresses a call).
+2. For every wallet, `get_wallet_profile` with `section: "summary"` and `get_wallet_trading_profile` (10 units a
+   wallet). Call them for several wallets at once. A refusal for calls per minute (`rate_limited`): wait the time it
+   names and go on.
+3. Holdings, created tokens, activity and `get_wallet_copyability` only for the wallets the answer singles out or the
+   person names, as for one wallet.
+
+Before a long list, name its price: about 10 units a wallet (75 wallets: about 750 units). Read every wallet of the
+list; when the reads stop part way (the daily norm, errors), say which wallets were read and which were not, never
+leave one out silently.
+
+The answer: one row per wallet: its short address and name if known, what kind of wallet it is by your reading of its
+numbers (a trader, a sniper, a bot, a launcher selling its own tokens, a wallet living on tokens it never bought), and
+the two or three numbers that reading rests on. Wallets of the list first funded by one address (`fundedBy`) are named
+together: one owner behind several wallets. A wallet the reads say too little about is named as such, not put in a
+kind. Then the count of each kind over the list, and what the list as a whole says to the question asked.
 
 ## Reading get_wallet_trading_profile
 

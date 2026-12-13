@@ -3,6 +3,14 @@
 What changed for people who connect their own AI agent (Claude Code, Cursor, Codex, the Claude and ChatGPT apps, a custom
 bot) to Qwerti Terminal over MCP. Newest first. Each line is written in the same change that ships it.
 
+## 2026-12-13
+
+- **Research a whole list of wallets, not only one.** The `wallet-deep-research` skill now takes a list (pasted, in a
+  file, from a leaderboard): the names of all of them in one call, then for each wallet its results and how it trades
+  (about 10 units a wallet), and the answer gives one row per wallet with what kind of wallet it is and the numbers
+  that say so, wallets funded by one address named together, and the count of each kind over the list. What a
+  follower gets is read only for the wallets the answer singles out. Plugin 0.4.27.
+
 ## 2026-12-11
 
 - **See what following a wallet brought over the last 7 and 30 days, not only on its latest 100 trades.**
