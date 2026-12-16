@@ -5,6 +5,21 @@ bot) to Qwerti Terminal over MCP. Newest first. Each line is written in the same
 
 ## 2026-12-16
 
+- **Wallet Deep Research counts a follower 1.5 seconds behind the wallet, about when a copy lands now.**
+  `get_wallet_copyability` prices a follower's entry and each of its sales 1.5 seconds after the wallet's trade, not 3
+  seconds: `copyEntry`, `copyRounds` and `history` now describe what a Copy Trading copy meets today. A wallet whose
+  rounds were kept before gets the new moments on its next call, and a round no longer drops out of `history` when
+  another round of the same token already held its price moment. Server 0.5.52, plugin 0.4.33 (`wallet-deep-research`).
+
+- **Copy Trading costs the server per copy, and `trade_too_old` now says both of its causes.** A wallet that buys
+  many tokens at once no longer slows its copies down: a refusal over the person's wallet or key is asked once per
+  batch and the rule's other buys of that batch get the same code, a token the rule already holds is `already_open`
+  without a new check. `trade_too_old` is a buy that reached the server more than 2 minutes late, or one the server
+  could not place in time (it begins a copy no later than 58 seconds after the wallet's trades reach it, or the
+  Terminal kept failing to take the buy). A buy whose check fails is asked once more at once; if that fails too, the
+  server goes over the rule's undecided trades of that batch again (up to six times, seconds to a minute apart) and
+  journals the buy `trade_too_old` only if the Terminal has not taken it while it was fresh. Server 0.5.51, plugin 0.4.32.
+
 - **Copy Trading pauses a rule when Trading mode is off.** A copy the Terminal refuses because Trading mode is off for
   that chain's wallet now pauses the rule (`stateReason: trading_mode_off`) instead of refusing every next trade of
   the wallet; turn Trading mode on and resume the rule. A burn or null address (`0x…dEaD`, `0x000…0`) can no longer

@@ -51,7 +51,8 @@ Not for studying a wallet first (use `wallet-review`), and not for a one-off buy
   this key: it counts against the key's max per trade and max per day and shows up in the person's notifications.
 - A copy is not checked against a Safety score: the person trusts the wallet's picks. The Terminal still cancels a buy
   of a token its own check rates high risk.
-- Not copied: a buy that reached the server more than 2 minutes after the wallet made it, and a trade whose size in
+- Not copied: a buy that reached the server more than 2 minutes after the wallet made it or that the server could not
+  place in time (it begins a copy no later than 58 seconds after the wallet's trades reach it), and a trade whose size in
   USD is not known. A token the wallet buys and sells in the same second: when its sell reaches the server first, the
   buy is not copied; when the buy arrives first, the copy is bought and sold again seconds later, at the cost of both
   trades' fees and slippage.
