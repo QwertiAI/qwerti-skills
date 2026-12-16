@@ -5,6 +5,10 @@ bot) to Qwerti Terminal over MCP. Newest first. Each line is written in the same
 
 ## 2026-12-16
 
+- **A wallet that sells seconds after it bought no longer leaves your copy waiting.** When the wallet's sell arrived
+  while your copy's buy was still executing, the sale of the copy waited 5 to 60 seconds for that sell to come round
+  again, in a token the wallet had already left. Now the server waits for your buy to fill and sells the copy right
+  after it. Server 0.5.48.
 - **A copy that fails to sell is tried again in a second, with a wider slippage, not half a minute later with the same
   one.** Before, a failed sale of a copy waited 30 seconds, then 60, and went with the same slippage each time while
   the token kept falling. Now the next try goes a second later, the second with a slippage of at least 10 % and the

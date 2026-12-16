@@ -3169,6 +3169,9 @@ own high-risk check) and shows in the person's notifications.
   none; a rule the person had paused keeps their pause: while Stop is on its sales are refused and its open copies keep
   their stop loss and take profit, and once it is lifted they follow the wallet out again with no resume; a key that loses Auto trading has its rules paused (`auto_trading_off`) and they stay paused when Auto trading
   is back, until `update_copy_rule` resumes them; a revoked or expired key ends its rules for good.
+- **The wallet sells while the copy's buy is still executing** → the server waits for that buy and sells the copy
+  right after it fills, usually within seconds; if the buy fails, there is nothing to sell. A sell row that waits for
+  it reads `pending` and says so.
 - A token the wallet buys and sells in the same second: when its sell reaches the server first or together with the
   buy, the buy is not copied (`wallet_already_sold`); when the buy arrives first, the copy is bought and sold again
   seconds later, and the person pays both trades' fees and slippage.
@@ -3718,6 +3721,9 @@ Limits are per account, shared by every agent the person connected; see [Limits,
 
 ## Changelog
 
+- 2026-12-16: Copy Trading (server 0.5.48): when the wallet sells while the copy's buy is still executing, the server
+  waits for the buy and sells the copy right after it fills, not 5 to 60 seconds later; a sell row waiting for that
+  says so. No tool changed.
 - 2026-12-16: Copy Trading (server 0.5.47): a copy's failed sale is tried again a second later, up to three tries, the
   second with a slippage of at least 10 % and the third with at least 20 %; a copy's buy ends at once when its one try
   fails. No tool changed.
