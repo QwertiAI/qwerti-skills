@@ -54,8 +54,14 @@ Not for studying a wallet first (use `wallet-review`), and not for a one-off buy
 - Not copied: a buy that reached the server more than 2 minutes after the wallet made it, and a trade whose size in
   USD is not known. A token the wallet buys and sells in the same second: when its sell reaches the server first, the
   buy is not copied; when the buy arrives first, the copy is bought and sold again seconds later, at the cost of both
-  trades' fees and slippage. A copy's buy that has not filled 30 seconds after it was placed is given up: by then the
-  wallet may be out.
+  trades' fees and slippage.
+- **A copy's buy gets one try.** That is on purpose: a second try seconds later would buy at a price that has already
+  run, and by then the wallet may be out. When the try fails, nothing is bought and that buy is not repeated; a buy
+  that got no try at all within 30 seconds is given up the same way.
+- **A copy's sale that fails is tried again a second later, up to three tries.** If a try of the sale fails, the next
+  one goes with a wider slippage: at least 10 %, then at least 20 % (a preset above that stays), so the copy may sell
+  up to that much below the quote instead of staying in a falling token. A try that fails on chain still pays the
+  network fee.
 - **What the network takes, once, in numbers and as a share of their copy size.** Measured on Solana on 02.12 (SOL
   about 71 USD): every copy pays the network twice, to buy and to sell, about 0.015 USD a trade, about 0.03 USD a copy
   bought and sold: 3 % of a 1 USD copy, 0.3 % of a 10 USD one. The first buy of a coin also puts a deposit of about
@@ -102,6 +108,12 @@ entry price), which chains, the most the rule may spend
 in 24 hours, how many copies it may hold at once, a trade preset. When you offer a stop loss, say it goes a little
 against copying: the wallet may risk a whole trade (say 1 % of its deposit) and sit through a −99 % fall, and a stop
 can sell the copy before the wallet sells.
+
+When the person names a trade preset for the rule, read its slippage (`get_trade_presets`) and say this once: **a low
+slippage works against copying.** A copy's buy gets one try, so with a tight slippage a small-cap token is often not
+bought at all, and its sale fails on the first try and goes again wider (at least 10 %, then at least 20 %). Advise
+them not to set the slippage of the preset they copy with low, for small-cap tokens most of all. With no preset a copy
+trades on Auto slippage, which the Terminal sizes from the token's liquidity. The choice stays theirs.
 
 Then one more question, once, and take "no" for an answer: **"Any filter on the tokens themselves?"** Three things
 are possible, none is set unless the person asks:
@@ -219,7 +231,9 @@ the person's own words and can be proposed as these values, but still show them 
   (`price_moved`, `no_route`, `execution_failed` = the transaction could not be completed; `get_trade_status` on the
   order says why: `failText`, or `lastAttemptFailText` when the 30 seconds ran out after a try). `not_started` = it
   got no try at all within the 30 seconds. Nothing was bought and it is not tried again. A copy's sale has no such
-  price check: Copy Trading sells it at the market, as a stop loss does, so it never ends `price_moved`.
+  price check: Copy Trading sells it at the market, as a stop loss does, so it never ends `price_moved`. A try of the
+  sale that fails is repeated a second later, up to three tries, the second with a slippage of at least 10 % and the
+  third with at least 20 %.
 - An open copy with `closingOrderId` is being closed right now by Copy Trading's own sale (`close_copy`, or the sale
   after the wallet's): its stop loss and take profit were taken off for that sale. Nothing needs doing; do not offer a
   stop loss for it.

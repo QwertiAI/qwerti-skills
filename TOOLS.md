@@ -3142,9 +3142,15 @@ own high-risk check) and shows in the person's notifications.
   before the buy, not a cap on the price paid: it compares the Terminal's own price, which can be up to 10 seconds
   old, and the buy then goes at the market with the preset's slippage, so the fill can end up a few percent above that
   line (in a test, a 25 % ceiling was checked at +23.6 % and the copy filled at +27.8 %).
-- **A copy's buy lives 30 seconds.** If it has not filled 30 seconds after it was placed (its first try failed and the
-  next would come later), it ends `failed` with the reason of that try, or `not_started` when it got no try at all, and
-  is not tried again: by then the wallet may be out.
+- **A copy's buy gets one try.** When that try fails, the buy ends `failed` at once with the reason of the try and is
+  not tried again: a second try seconds later would buy at a price that has already run, and by then the wallet may
+  be out. A buy that got no try at all within 30 seconds ends `not_started`.
+- **A copy's sale that fails is tried again a second later, up to three tries, each wider.** The second try is quoted
+  with a slippage of at least 10 %, the third with at least 20 %; a preset's higher slippage, or a higher one Auto
+  had set, stays. So a copy can sell up to that much below the quote: the server sells lower rather than leave the
+  copy in a falling token. A try that fails on chain still pays the network fee. This goes for the sale after the
+  wallet's sell, `close_copy` and the hourly check alike; the copy's stop loss and take profit keep their own
+  slippage and their pauses of 30 and 60 seconds.
 - **Closing a copy by hand: only `close_copy`.** It takes the copy's take profit and stop loss off first and sells what
   is left of the copy, as the wallet's sell does. A copy sold with `sell_token` counts as sold too (next point), but
   its take profit and stop loss stay on the old amount while that sale runs and are cut only after it.
@@ -3712,6 +3718,9 @@ Limits are per account, shared by every agent the person connected; see [Limits,
 
 ## Changelog
 
+- 2026-12-16: Copy Trading (server 0.5.47): a copy's failed sale is tried again a second later, up to three tries, the
+  second with a slippage of at least 10 % and the third with at least 20 %; a copy's buy ends at once when its one try
+  fails. No tool changed.
 - 2026-12-11: `get_wallet_copyability` gains `history` (server 0.5.46): the wallet's rounds are kept between calls for
   90 days and counted over the last 7 and the last 30 days by their first buy: the entries and the entry gap as in
   `copyEntry`, where the price went 1 min, 5 min, 1 h and 24 h after a follower's entry, and on the closed rounds a

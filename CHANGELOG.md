@@ -3,6 +3,16 @@
 What changed for people who connect their own AI agent (Claude Code, Cursor, Codex, the Claude and ChatGPT apps, a custom
 bot) to Qwerti Terminal over MCP. Newest first. Each line is written in the same change that ships it.
 
+## 2026-12-16
+
+- **A copy that fails to sell is tried again in a second, with a wider slippage, not half a minute later with the same
+  one.** Before, a failed sale of a copy waited 30 seconds, then 60, and went with the same slippage each time while
+  the token kept falling. Now the next try goes a second later, the second with a slippage of at least 10 % and the
+  third with at least 20 % (your preset's higher slippage stays), so a copy can sell up to that much below the quote
+  rather than stay in a falling token. A copy's buy still gets one try, and now ends the moment that try fails instead
+  of waiting out its 30 seconds. The `copy-trade` skill tells your agent to say so before the first rule and to warn
+  you off a low slippage in the preset you copy with. Server 0.5.47, plugin 0.4.28.
+
 ## 2026-12-13
 
 - **Research a whole list of wallets, not only one.** The `wallet-deep-research` skill now takes a list (pasted, in a
