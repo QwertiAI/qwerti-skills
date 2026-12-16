@@ -82,7 +82,8 @@ Not for studying a wallet first (use `wallet-review`), and not for a one-off buy
   tell the person to keep some of the chain's coin in the wallet for gas: a trade that pays its own gas costs less
   than one whose gas Qwerti pays. An ordinary Terminal trade (by hand, a limit order, an agent's `buy_token` or
   `sell_token`) pays 0.25 %. The fee is inside the trade, so `spentUsd` and `receivedUsd` already count it.
-- The person's own Terminal wallets cannot be copied.
+- The person's own Terminal wallets cannot be copied, nor a burn or null address (`0x…dEaD`, `0x000…0`): it takes
+  in tokens every minute and trades nothing.
 - **Your own sale of a coin after a copy bought it counts as a sale of the copy** (say it in these words). Selling
   that token yourself, in the Terminal, with an agent's `sell_token` or by a limit order, take profit or stop loss,
   takes it from the copy first. Right after that trade in the Terminal the copy's stop loss and take profit are cut to
@@ -324,7 +325,9 @@ the person's own words and can be proposed as these values, but still show them 
   `"agent_stopped"`: the person pressed Stop agent, which pauses every active rule at once, sells too; lifting it
   resumes none. Resume only after they lift it and ask; a sale the wallet made meanwhile is sold within an hour after
   the resume. With `"auto_trading_off"`: the key lost Auto trading and nothing is followed; the rule stays paused when
-  it is back, so resume it then, on the person's word.
+  it is back, so resume it then, on the person's word. With `"trading_mode_off"`: a copy was refused because Trading
+  mode is off for that chain's wallet and nothing is followed; once the person turns it on in the Terminal, resume on
+  their word.
 - A copy's take profit and stop loss live 7 days after the buy filled. For copies open longer, extend them as
   `protect-positions` does (`update_order` `expiryAt`).
 
@@ -337,7 +340,7 @@ One read of the journal an hour is plenty.
 
 | Code | What to write and do |
 |---|---|
-| `invalid_argument` | A value is missing or out of range (the message names it), or the wallet is one of the person's own Terminal wallets. Ask the person, never fill it in yourself. |
+| `invalid_argument` | A value is missing or out of range (the message names it), or the wallet is one of the person's own Terminal wallets or a burn or null address. Ask the person, never fill it in yourself. |
 | `rule_limit_reached` | The key already copies 100 wallets: delete a rule first. |
 | `rule_not_found` | This key has no rule for that wallet; `list_copy_rules` shows which key set each. |
 | `copy_not_found` | No such copy: take the `id` of a copied buy row from `get_copy_trades`. |

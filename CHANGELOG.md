@@ -5,6 +5,11 @@ bot) to Qwerti Terminal over MCP. Newest first. Each line is written in the same
 
 ## 2026-12-16
 
+- **Copy Trading pauses a rule when Trading mode is off.** A copy the Terminal refuses because Trading mode is off for
+  that chain's wallet now pauses the rule (`stateReason: trading_mode_off`) instead of refusing every next trade of
+  the wallet; turn Trading mode on and resume the rule. A burn or null address (`0x…dEaD`, `0x000…0`) can no longer
+  be copied: it takes in tokens every minute and trades nothing. Server 0.5.50, plugin 0.4.31.
+
 - **The answer about following a wallet is now about Copy Trading only, and rests on what a copy got.** In
   `wallet-deep-research` the part about following no longer names "by hand" beside Copy Trading: it is built on what a
   copy got by the wallet's own exits (in 3 seconds after its first buy, out 3 seconds after each of its sales), over

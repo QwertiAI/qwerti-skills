@@ -3179,7 +3179,8 @@ own high-risk check) and shows in the person's notifications.
 - A token the wallet buys and sells in the same second: when its sell reaches the server first or together with the
   buy, the buy is not copied (`wallet_already_sold`); when the buy arrives first, the copy is bought and sold again
   seconds later, and the person pays both trades' fees and slippage.
-- The person's own Terminal wallets cannot be copied. Two keys of one person may each copy the same wallet: these are
+- The person's own Terminal wallets cannot be copied, nor a burn or null address (`0x…dEaD`, `0x000…0`, the Solana
+  incinerator). Two keys of one person may each copy the same wallet: these are
   two rules, and each buys its own copy.
 - A new wallet is heard within about a minute of its rule; what it traded before that is not copied.
 - A key copies up to 100 wallets. `set_copy_rule`, `update_copy_rule` and `close_copy` cost nothing and sit outside the speed limit, and `list_copy_rules` costs 0 units, so an agent can always find and stop a rule; the server's copies cost nothing,
@@ -3326,7 +3327,7 @@ rule (`takeProfitPercent`, `chainIds`, `maxDailyUsd`, `maxOpenCopies`, `preset`,
 | Field | Meaning | Empty value |
 |---|---|---|
 | `state` | `active` = the server copies the wallet now; `paused` = no new copies (what happens to the open ones: `stateReason`) | |
-| `stateReason` | on a paused rule: `by_person` = paused through `update_copy_rule`: the pause stops only new buys, and its open copies (`openCopies`) still exit with the wallet, sold after its sells and by the hourly balance check as on an active rule ("no new copies; the N open ones still follow the wallet out"); `agent_stopped` = the person pressed Stop agent, which pauses every active rule at once, sells too (lifting it resumes none); `auto_trading_off` = the key lost Auto trading, nothing is followed, resume the rule once it is back. On these two, a sale the wallet makes meanwhile is caught by the hourly balance check within an hour after `resume`. A rule paused by the person stays `by_person` under Stop agent or a lost Auto trading: its sales are refused while that lasts, its open copies keep their stop loss and take profit, and once it is lifted they follow the wallet out again with no resume | absent on an active rule |
+| `stateReason` | on a paused rule: `by_person` = paused through `update_copy_rule`: the pause stops only new buys, and its open copies (`openCopies`) still exit with the wallet, sold after its sells and by the hourly balance check as on an active rule ("no new copies; the N open ones still follow the wallet out"); `agent_stopped` = the person pressed Stop agent, which pauses every active rule at once, sells too (lifting it resumes none); `auto_trading_off` = the key lost Auto trading, nothing is followed, resume the rule once it is back; `trading_mode_off` = a copy was refused because Trading mode is off for the wallet of that chain, nothing is followed, resume the rule once the person turns it on. On these three, a sale the wallet makes meanwhile is caught by the hourly balance check within an hour after `resume`. A rule paused by the person stays `by_person` under Stop agent or a lost Auto trading: its sales are refused while that lasts, its open copies keep their stop loss and take profit, and once it is lifted they follow the wallet out again with no resume | absent on an active rule |
 | `ownKey` | `true` = this key set the rule and can change it; `false` = another key of the person did (`agentName`) | |
 | `copies24h` | copies the server placed in the last 24 hours | `0` = none |
 | `sized24hUsd` | USD those copies were sized at, decimal string; what `maxDailyUsd` is checked against | `"0"` |
@@ -3726,6 +3727,10 @@ Limits are per account, shared by every agent the person connected; see [Limits,
 (try again in a minute).
 
 ## Changelog
+
+- 2026-12-16: Copy Trading (server 0.5.50): a copy refused with `trading_mode_off` pauses the rule
+  (`stateReason: trading_mode_off`, resumed by hand once Trading mode is on) instead of leaving it active to refuse
+  every trade of the wallet; `set_copy_rule` and `resume` refuse a burn or null address (`invalid_argument`).
 
 - 2026-12-16: `untrack_wallet` 0 units, still counted in speed (owner 16.12): it finds the wallet in Qwerti's own
   database, no longer through the Tracker list that asked a data provider for every wallet's stats.
