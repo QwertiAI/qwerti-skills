@@ -5,6 +5,12 @@ bot) to Qwerti Terminal over MCP. Newest first. Each line is written in the same
 
 ## 2026-12-16
 
+- **The answer about following a wallet is now about Copy Trading only, and rests on what a copy got.** In
+  `wallet-deep-research` the part about following no longer names "by hand" beside Copy Trading: it is built on what a
+  copy got by the wallet's own exits (in 3 seconds after its first buy, out 3 seconds after each of its sales), over
+  the last 30 and 7 days and on its latest 100 rounds. The prices 1 minute, 5 minutes and 1 hour after a buy are no
+  longer given as a reason against a copy of a wallet that leaves sooner than that, and the price ceiling is set from
+  the price 3 seconds after its buys, not a minute after. Tools unchanged. Plugin 0.4.30.
 - **Advanced and Professional add cashback.** While a package is on, your cashback on Terminal trades goes up by 10 %
   of our fee on Advanced and 20 % on Professional. With Pro or Founder Pass as well, the larger addition counts.
 - **Removing a wallet from the Tracker is free.** `untrack_wallet` costs no units (it still counts in the calls a second).

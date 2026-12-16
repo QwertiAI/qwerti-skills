@@ -7,8 +7,8 @@ description: Research one wallet or a list of wallets in depth with Qwerti Termi
 
 Read-only. Lays out measured facts about a wallet, or about each wallet of a list, and lines them up so the person can see what kind of trader it
 is. The tools give shares and sums, never a label or a score: naming the style is your reading of the numbers, and you
-say which numbers it rests on. Nothing here tells the person to copy anyone; when they want to follow a wallet, the two
-ways to do it are below.
+say which numbers it rests on. Nothing here tells the person to copy anyone; when they want to follow a wallet, how
+Copy Trading follows it is below.
 
 Tool names below are the server's own. Your client may show them with a prefix that carries the server name.
 
@@ -140,9 +140,11 @@ other.
 
 - `follow`: its latest first buys of different tokens with a full hour behind them, and how the price moved after
   each from the price the wallet itself paid: at the end of the minute after the buy, at 5 minutes, at 1 hour, and the
-  highest price within the hour. It is the price path after the wallet's entries: read it for following by hand, not
-  for Copy Trading (see "Two ways to follow a wallet"). An entry without candles is left out and named in `unchecked`
-  (`follow.entries`).
+  highest price within the hour. It is the price path of the tokens the wallet picks, on minute candles and on 10 buys:
+  it says nothing about what a copy gets, and is never a reason for or against Copy Trading (a copy enters seconds
+  after the wallet and leaves when the wallet leaves: that is `copyEntry`, `copyRounds` and `history`). Quote it only
+  when the person asks about entering by themselves after seeing a buy. An entry without candles is left out and named
+  in `unchecked` (`follow.entries`).
 - `copyEntry`: the price met by a follower who buys 3 s after each of the wallet's buys (about when a copy can land,
   as Copy Trading buys), on its first buys of up to 100 tokens among the trades read, newest first (`entries`, back to
   `since`; `measured` = with a price 3 s after; `entriesByChain` = how many entries came from each chain: an EVM
@@ -152,7 +154,11 @@ other.
   paid, below it when negative (median and 90th percentile of price 3 s after / the wallet's price − 1); `gapOver30Share` and
   `gapOver100Share`: the percent of `measured` where it stood more than 30 % and more than 100 % above. `after1m` and
   `after5m`: from that 3-second price, the median change 1 and 5 minutes after the buy and the percent of entries where
-  the price was then higher (`higherShare`), each over its own `measured`. Historical prices, not fills: no fee and no
+  the price was then higher (`higherShare`), each over its own `measured`. They are two single moments, not the highest
+  or the lowest price in between, and not a copy's result: a copy is sold when the wallet sells. Set them beside how
+  long the wallet holds (`medianHoldMinutes`, `holdShares`): quote them only for a wallet that usually holds longer
+  than that minute or those 5 minutes; for a wallet that leaves within seconds they say nothing about a copy, and are
+  never given as a reason against one. Historical prices, not fills: no fee and no
   slippage; the wallet's price comes from its trade history and can be 1-3 % off its exact fill, so a share near +30 %
   or +100 % is approximate. Give each figure with its sample: "on 100 of its first buys since 8 December, the price 3 s
   after its buy was a median 32 % above what it paid". When the person has named a price ceiling for following it, set
@@ -176,7 +182,9 @@ other.
   behind got: the median, the share in profit, the equal-stake total (the same money on every round, the results added
   up, in percent of one stake: +350 = 3.5 stakes won), the deepest fall of that running total, the longest run of
   losing rounds in a row and the three best rounds' part of all the profit; beside it the wallet's own median, share in
-  profit and equal-stake total on the same rounds. Past prices, no fee, no slippage: a real copy gets less, say so.
+  profit and equal-stake total on the same rounds. The copy's result is `follower`; the prices 1 minute, 5 minutes,
+  1 hour and 24 hours after the entry are single moments, read as in `copyEntry`, never the result.
+  Past prices, no fee, no slippage: a real copy gets less, say so.
   `coveredSince` = from when the kept history has no gap. A window that starts before it is short and is named in
   `unchecked` (`not_covered`): give the days it really covers ("over the 2 days on record", never "over 30 days"). The
   first call of a busy wallet covers hours to a couple of days. A later call adds on only when it comes before the
@@ -191,8 +199,8 @@ say which:
 
 - Most positions closed within minutes: scalping. Within a day: intraday. Held for days and weeks: swing or longer.
 - Buys in the first seconds and minutes of a token's life (`tokenAgeAtEntry` under 1 minute) and under 100 000 USD
-  market cap: a sniper. When `get_wallet_copyability` was read (step 4), its `follow` shows how far the price ran
-  within minutes of its buys.
+  market cap: a sniper. When `get_wallet_copyability` was read (step 4), its `copyEntry` shows how far the price ran
+  within 3 seconds of its buys.
 - Trades in almost every hour of the day and every day, holds under a minute, the same size buy after buy (see the
   activity rows), hundreds of trades a day: looks like a bot.
 - Many sales without a buy (`received`): tokens arrive by transfer; with created tokens it is a developer selling its
@@ -202,18 +210,23 @@ say which:
 - A few big winners carrying the record (`top3Tokens30d` high, `soldTokensByResult30d` mostly losses): a lottery
   pattern: whoever follows it and misses one of the few winners keeps only the losses.
 
-## Two ways to follow a wallet
+## Following a wallet
 
-- By hand: the person sees the buy and enters themselves, about a minute later at best, and leaves when they notice the
-  sale. `follow` (`after1mPercent`, `after5mPercent`, `after1hPercent`, `maxIn1hPercent`) is what this way meets.
-- Qwerti's Copy Trading (skill `copy-trade`): the person sets a rule once and the server copies by itself. It buys a
-  copy within seconds of the wallet's buy, near its price: the rule's ceiling (how far above the wallet's price a copy
-  may be bought) is checked right before the buy, and the fill can still land a few percent above it. It copies the
-  wallet's first buy of a token while no copy of that token is open (later add-ons are not copied; after the copy
-  closes, the wallet's next buy of the token is copied again). When the wallet sells part of the token, the copy sells
-  the same share of its own; when the wallet holds none after a sale, the whole copy is sold.
-  For a copy the minute and the hour of `follow` matter less than what the wallet itself made on its own entries and
-  exits, how long it holds and the size it buys.
+Following a wallet here means Qwerti's Copy Trading (skill `copy-trade`): the person sets a rule once and the server
+copies by itself. It buys a copy within seconds of the wallet's buy, near its price: the rule's ceiling (how far above
+the wallet's price a copy may be bought) is checked right before the buy, and the fill can still land a few percent
+above it. It copies the wallet's first buy of a token while no copy of that token is open (later add-ons are not
+copied; after the copy closes, the wallet's next buy of the token is copied again). When the wallet sells part of the
+token, the copy sells the same share of its own; when the wallet holds none after a sale, the whole copy is sold.
+
+What such a copy got is measured: `follower` in `history` and in `copyRounds` (in 3 s after the wallet's first buy,
+out 3 s after each of its sales), with the price a copy meets on entry in `copyEntry`. Whether the wallet pays its
+followers is answered from these and from nothing else. A price at a fixed minute or hour after a buy (`follow`,
+`after1m`, `after5m`, `after1h`, `after24h`) is not a copy's result: the copy leaves when the wallet leaves, within
+seconds if the wallet holds for seconds.
+
+Entering by themselves after seeing a buy is not what this skill answers. Only when the person asks about exactly
+that: one sentence from `follow`, the price path they would have met a minute and later after its buys.
 
 Call the feature by its name, Copy Trading, in whatever language you answer: it is Qwerti's own, not something the
 person has to find elsewhere. Today a copy rule is set through an AI agent connected to Qwerti over MCP (skill
@@ -223,7 +236,8 @@ tools yourself, say so in one sentence and point to that page: never say you can
 ### The part of the answer about following
 
 It rests on `get_wallet_copyability` (step 4): without that read this part is not written. Write it as a trader who
-knows the product: short sentences, present tense, this wallet's numbers, no "could" and "would". Both ways are always named, each with its own answer.
+knows the product: short sentences, present tense, this wallet's numbers, no "could" and "would". It is about Copy
+Trading; following by hand is not brought up unless the person asked about it.
 
 Lead with the period, when it has closed rounds: what a follower 3 s behind it ended with over the last 30 days, the
 same stake on every round, and whether the last 7 days are in plus too, each with its rounds and the days it really
@@ -231,31 +245,34 @@ covers, at past prices before fees and slippage: "over the 21 days on record a f
 on each of 111 rounds, ended 25 stakes down; the last 7 days, 32 rounds, 11 stakes down; the wallet itself made 13
 stakes on the same 111 rounds". A plus over 30 days with a minus over the last 7 means it has stopped paying its
 followers lately: say that. The latest 100 entries and rounds come after, as the fresh slice; without the period, start
-from them. Then five points, in this order (the numbers in the examples are made up: yours come from the reads):
+from them. When the copy's result and the wallet's own differ, say where the difference comes from in this wallet's
+numbers: the entry gap (`gapMedianPercent`: the price 3 s after its buys against what it paid) and how long it holds.
+Then four points, in this order (the numbers in the examples are made up: yours come from the reads):
 
-1. By hand, the answer first: "By hand you will not keep up: it buys in a token's first minute, and a minute after its
-   buys the price was already 90 % higher (median of 10 buys)."
-2. What Copy Trading gives here, as a fact: "Copy Trading keeps up: the copy is bought within seconds of its buy and
-   sold when it sells, day and night, with nobody at the screen."
-3. This wallet's numbers a rule is set from, as lines the person can take straight to the rule: "its usual buy is
+1. What Copy Trading does here, as a fact: "the copy is bought within seconds of its buy and sold when it sells, day
+   and night, with nobody at the screen."
+2. This wallet's numbers a rule is set from, as lines the person can take straight to the rule: "its usual buy is
    850 USD: that sets the size of a copy and the smallest buy worth copying"; "the pools of its latest tokens hold
    5 000 to 20 000 USD: a copy far smaller than that passes without moving the price" (where the reads show the
-   liquidity; `get_token_info` when it matters); "a minute after its buys the price is 90 % higher: a tight price
-   ceiling will skip most of its buys". You give the wallet's numbers, the person picks the values.
-4. What a copy does differently from this wallet, two facts at most and only where its numbers make them matter, each
+   liquidity; `get_token_info` when it matters); "3 s after its buys the price is a median 32 % above what it paid, and
+   more than 30 % above on 54 of 100: a price ceiling of +30 % skips about half of its buys" (`copyEntry`, never
+   `follow`). You give the wallet's numbers, the person picks the values.
+3. What a copy does differently from this wallet, two facts at most and only where its numbers make them matter, each
    with its number and without a judgement: "it adds to 62 % of its positions: the copy takes the first buy only"; "it
    sells 70 % of positions in parts: the copy sells the same share at each, and sales seconds apart come out as one".
    Sales of tokens it never bought (`received`) are not copied. This is how the feature works, not a flaw: say it once,
    here.
-5. Where a rule is set (above), in one sentence.
+4. Where a rule is set (above), in one sentence.
 
 When the wallet's own record is against following it (a realized loss over 30 days, a profit that rests on tokens it
-never bought or on its own launches), that is the answer for both ways, said once and plainly, and points 3 and 4 are dropped: a copy repeats
+never bought or on its own launches), that is the answer, said once and plainly, and points 2 and 3 are dropped: a copy repeats
 the loss, or does not repeat that profit. It is a fact about the wallet, not a weakness of Copy Trading.
 
 Sentences that do not belong in the answer, and what stands in their place:
 
-- "Copy Trading could shorten the delay, but does not remove the risks": what it does, as a fact (point 2).
+- "Copy Trading could shorten the delay, but does not remove the risks": what it does, as a fact (point 1).
+- "A minute after its buys the price is already lower, so a copy loses" about a wallet that leaves within seconds:
+  what a copy got by the wallet's exit (`follower`), with its rounds.
 - "It is closer to its pace, but does not guarantee the result", "the result still depends on the quality of the
   strategy": the wallet's own numbers, "over 30 days it made 41 000 USD on 380 sold tokens, 42 % of them in profit: a
   copy follows the same entries and exits".
@@ -267,11 +284,11 @@ Sentences that do not belong in the answer, and what stands in their place:
 - Results against style: a high win rate with holds under a minute and hundreds of trades a day is a different record
   from the same win rate on a few swing trades. Say the trade count beside every rate.
 - Results against open losses: realized profit while `exit.deepLosers` holds a large sum shows only half of the record.
-- Value as a signal (only when step 4 was run; without it leave this line out): weigh both ways, and let Copy Trading
-  be one of the factors of your conclusion, never the whole of it. A wallet that holds for minutes and buys in the
-  first minute of a token's life is poor to follow by hand (`follow` shows the price gone a minute later) and can still
-  suit Copy Trading: what decides is its own result, the size it buys against the liquidity of its tokens, and how it
-  builds and leaves positions.
+- Value as a signal (only when step 4 was run; without it leave this line out): let Copy Trading be one of the factors
+  of your conclusion, never the whole of it. What decides is what a copy got on its rounds (`follower`, the period
+  first) beside the wallet's own result, the size it buys against the liquidity of its tokens, and how it builds and
+  leaves positions. A wallet that buys in a token's first minute and holds for seconds is judged by those rounds, not
+  by where the price stood a minute or an hour after its buys.
 - What changed: `rhythm.perDay7d` against `perDay30d`, and the latest activity against the profile.
 - Who it is: identity, `fundedBy` (an exchange or another wallet), the wallet's age, created tokens and `received`.
 
@@ -283,8 +300,8 @@ Sentences that do not belong in the answer, and what stands in their place:
 - Past profit does not predict anything: no "I recommend copying it", no promise of a result. Naming Copy Trading as
   the way to follow the wallet (skill `copy-trade`), with what it changes and what limits a copy, is not advice: the
   person decides.
-- No "mechanical copying", "blind copying" or "copying" with no way named: the two ways are following by hand and Copy
-  Trading, and each gets its own sentence.
+- No "mechanical copying", "blind copying" or "copying" with no name: following a wallet here is Copy Trading, called
+  by its name.
 - No hedge in place of a fact: no "does not remove the risks", "the risks remain", "is not reproducible", "does not
   guarantee", "may handle it differently", and no sentence built as "Copy Trading does this, but ...": a limit is its
   own sentence with its number. No warning that is true of any token (the price moves fast, liquidity is thin) unless
