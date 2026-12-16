@@ -140,7 +140,7 @@ In a new chat:
 
 > Call get_usage and tell me my Qwerti plan.
 
-You should get your plan and three windows (calls per minute, units per day, order changes per minute). Then try:
+You should get your plan and three windows (calls per second, units per day, order changes per minute). Then try:
 
 > Check BONK on Solana before I buy: safety, liquidity, top holders and KOL trades.
 
@@ -296,11 +296,15 @@ Trading is real and irreversible. Start with small amounts and low ceilings. Not
 
 ## Limits
 
-Limits are per account and shared by all your agents: calls per minute and a daily norm in units. Most tools cost 1
-unit; heavier reads cost 2 or 5, what following a wallet would get you (`get_wallet_copyability`) 20, and candles 1
-for each timeframe asked. The safety report covers one token per call; there is no batch version (for many
-tokens, `get_token_info` gives market facts for up to 100 in one call). Trading costs nothing and is outside these
-limits.
+Limits are per account and shared by all your agents: a speed in calls per second and a daily norm in units. Most
+tools cost 1 unit; heavier reads cost 2, 5 or 10, what following a wallet would get you (`get_wallet_copyability`) 20,
+and candles 1 for each timeframe asked. The safety report covers one token per call; there is no batch version (for
+many tokens, `get_token_info` gives market facts for up to 100 in one call). Trading costs nothing and is outside these
+limits, and so are setting, pausing or closing a copy and deleting a price alert; the lists of your orders and copy
+rules cost no units either: your agent can always find and stop what it set. Tracking a wallet or removing it, starring a token and
+changing a preset cost no units too. These limits are beta, set to keep the
+load in check at the start: if you need more, message us from Plans and limits on the AI Trading
+page with your rough numbers.
 
 **Trades at the same time.** On Solana your agent's market buys and sells run at once and do not wait for your limit
 orders or take profit and stop loss. On BNB Chain, Base and Robinhood Chain the Terminal runs one order at a time per
@@ -308,11 +312,17 @@ wallet, chain and coin spent; a market trade there that cannot start within 5 mi
 nothing is traded. A buy your stablecoin does not cover is refused before it is placed (`insufficient_balance`). The
 agent may cancel any of your orders, but a buy order or alert you set yourself only you can change (`person_order`).
 
-| Plan | Calls per minute | Units per day |
-|---|---|---|
-| Free | 60 | 2,000 |
-| Premium | 300 | 10,000 |
-| Enterprise | by agreement | by agreement |
+| Plan | Price | Calls per second | Units per day |
+|---|---|---|---|
+| Beginner | free | 3 | 500 |
+| Advanced | $49 a month | 20 | 10,000 |
+| Professional | $199 a month | 50 | 30,000 |
+| Enterprise | by agreement | by agreement | by agreement |
+
+Every account starts on Beginner. Advanced and Professional are bought in the Terminal, on the AI Trading page under
+**Plans and limits**: one payment in USDC keeps the plan 30 days and nothing renews by itself. While it is on, your
+cashback on Terminal trades goes up by 10 % of our fee on Advanced and 20 % on Professional; with Pro or Founder Pass as
+well, the larger addition counts. For Enterprise, write to the team from the same page.
 
 At most 30 order and price-alert changes a minute are accepted, to stop a runaway loop. Over a limit the server
 answers HTTP 429 with `Retry-After`. Ask your agent to call `get_usage` to see your plan, what is left and when it

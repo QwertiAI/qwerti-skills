@@ -5,6 +5,45 @@ bot) to Qwerti Terminal over MCP. Newest first. Each line is written in the same
 
 ## 2026-12-16
 
+- **Advanced and Professional add cashback.** While a package is on, your cashback on Terminal trades goes up by 10 %
+  of our fee on Advanced and 20 % on Professional. With Pro or Founder Pass as well, the larger addition counts.
+- **Removing a wallet from the Tracker is free.** `untrack_wallet` costs no units (it still counts in the calls a second).
+- **Tracking a wallet, starring a token and changing a preset are free.** `track_wallet`, `update_watchlist` and
+  `update_trade_preset` cost no units (each still counts in the calls a second): they only change your own lists and
+  settings.
+- **Setting a copy rule and finding what to stop cost nothing.** `set_copy_rule` is free and outside the limits, as
+  every trade is, and the lists of your orders and copy rules (`list_orders`, `list_copy_rules`) cost no units: with the
+  day's units used up your agent still finds and stops every order, alert and copy rule it set. The skills that read the
+  orders list cost 1 or 2 units less a run. The limits are beta, set to keep the load in check at the start: if you need
+  more, message us on Telegram with your rough numbers.
+- **See what your agents used, by the day.** AI Trading has a new Usage tab, right after Plans and limits, with your
+  usage beside the rules of the limits: today's units against your plan's day and when it resets, or the units of the last 7 or 30 days, split by tool
+  group, each in its own colour (Market, Token, Wallet, Tracking, Account, Trading), a bar for each of the last 30 days with the average, and what
+  is left today. Professional and Enterprise share one card with a Standard / Enterprise switch, and What a call costs,
+  under the plans across the page, lists each tool's and each skill's cost in a table per category.
+- **Find a tool faster: six categories.** On AI Trading's Tools tab, Onchain analytics is split into Market (lists,
+  the screener, what the Alpha wallets hold and buy), Token and Wallet, and your trade presets and copy rules now sit in
+  Account, beside your wallets and orders.
+- **Plans in the Terminal's own cards.** Plans and limits shows Beginner, Advanced and Professional in the same cards
+  as the Terminal's purchase window, the price, the limits and the button on one line across the three.
+
+- **Plans of your own for the MCP: start free, pay only for more speed and a bigger day.** Every account starts on
+  Beginner, free: 3 calls a second and 500 units a day, every tool and every skill. Advanced ($49 a month) gives 20
+  calls a second and 10,000 units a day, for going pro in autonomous DeFi trading; Professional ($199 a month) 50 and 30,000,
+  for multi-agent workflows of autonomous trading and research strategies; Enterprise has its own numbers by agreement. Buy on the AI
+  Trading page, Plans and limits: one payment in USDC keeps the plan 30 days, nothing renews by itself, and an upgrade keeps the lower plan's days for after the higher one ends. The Terminal
+  agent's Pro and Founder Pass no longer raise these limits. The speed limit now counts calls per second, not per
+  minute: `get_usage` gives `speed` in place of `burst`, the plan's name (`beginner`, `advanced`, `professional`,
+  `enterprise`) and `validUntil`, the end of a paid plan.
+- **Stopping costs nothing.** Pausing, resuming or deleting a copy rule, closing a copy and deleting a price alert
+  cost nothing and are outside both limits, as trades are. Finding what to stop is a list of 1 unit (orders, copy
+  rules): with the day used up an agent still cancels its buys, and Stop agent in the Terminal cancels the agents'
+  buys and pauses copying without the MCP (price alerts stay, they only notify); the `stop-everything` skill says so.
+- **What changed in price.** A token's on-chain picture (`get_token_onchain`) and how a wallet trades
+  (`get_wallet_trading_profile`) cost 10 units, a token's top traders 2. Free of units, still counted in the calls a
+  second: your watchlist, your trade presets, wallet names and the Alpha wallets' trades of a token. The skills' cost
+  lines say the new totals: `check-token` about 10 units, `token-deep-research` about 21, `wallet-deep-research` 25 a
+  wallet (15 a wallet in a list). Server 0.5.49, plugin 0.4.29.
 - **A wallet that sells seconds after it bought no longer leaves your copy waiting.** When the wallet's sell arrived
   while your copy's buy was still executing, the sale of the copy waited 5 to 60 seconds for that sell to come round
   again, in a token the wallet had already left. Now the server waits for your buy to fill and sells the copy right

@@ -16,7 +16,7 @@ Tool names below are the server's own. Your client may show them with a prefix t
   buying this", "is the volume real", "what did the dev do before".
 - A quick "is it safe" before a buy stays with `check-token`; the chart alone stays with `read-chart`.
 
-One token per run: the reads below cost about 17 units (16 when the id is already known). To compare many tokens, read them with `get_token_info`
+One token per run: the reads below cost about 21 units (20 when the id is already known). To compare many tokens, read them with `get_token_info`
 first and research the one or two the person picks.
 
 ## Steps
@@ -27,7 +27,7 @@ first and research the one or two the person picks.
    the held-percent groups, `createdAt` and `creatorAddress` (the developer).
 3. `get_token_safety_report` with `chainId`, `tokenAddress`: Qwerti's 0-100 safety score and its checks. 5 units.
 4. `get_token_onchain` with `chainId`, `tokenAddress`: the on-chain picture (flow, participants, large trades,
-   holders, launch groups, developer, pools). 5 units. Read `unchecked` first: every path named there is not measured.
+   holders, launch groups, developer, pools). 10 units. Read `unchecked` first: every path named there is not measured.
 5. `get_token_holders` with `chainId`, `tokenAddress`, `limit: 20`: the largest holders, what each paid on average
    and its profit. 2 units. Leave its `fundedBy` and `clusterSize` out of the answer: holder groups come from step 4.
 6. `get_token_alpha_trades` with `chainId`, `tokenAddress`, `hours: 24`: trades by the Alpha wallets Qwerti tracks.

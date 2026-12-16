@@ -37,7 +37,7 @@ Token and chain, the total budget, the number of steps and their levels (or the 
 
 To stop the rest of the ladder: `cancel_order` on each step not filled (its legs go with it), or `cancel_orders` with `chainId`, `tokenAddress` and `side: "buy"` for every buy this connection placed on the token.
 
-Cost: 5 units (search, info, balances, two order lists), 10 with the safety report; placing is free, each step one of 30 order changes a minute.
+Cost: 3 units (search, info, balances; the two order lists are free), 8 with the safety report; placing is free, each step one of 30 order changes a minute.
 
 On Solana the server keeps 0.01 SOL on the wallet after a buy's priority fee and tip, so the position can still be sold and its stop loss run: a step placed while SOL is short comes back with `nativeReserveWarning`, and a step that fires still short is cancelled with `insufficient_native_reserve` as its `failCode`. Its text says how much SOL is there and needed: tell the person to top up SOL on Solana by the difference. `get_my_balances` lists the reserve (`nativeReserve`). The other chains have no reserve. After a buy: if a sell or a stop of that position is refused for the network fee (an error or `failText` about the native coin for gas), tell the person plainly: "this position cannot be closed now and its stop will not execute: top up <coin> on <chain>".
 

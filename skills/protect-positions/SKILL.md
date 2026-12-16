@@ -38,7 +38,7 @@ Move only the stops the journal shows you placed, unless the person names anothe
 
 **Honest limit:** a stop pulled up this way moves only when you wake up and run a round, and only by what that round saw. Between rounds the stop stays where you left it, and a fast fall sells at the market price of that moment, below the level. Say this to the person when they ask to keep a stop under the price.
 
-**Cost of a round:** 4 units (positions, balances, orders, prices); placing and moving orders is free but each counts as one of 30 order changes a minute. Free plan, 2,000 units a day: about 500 rounds, one every 3 minutes at most; Premium, 10,000: about 2,500. Every 10 to 15 minutes leaves room for the rest.
+**Cost of a round:** 3 units (positions, balances, prices; the orders list is free); placing and moving orders is free but each counts as one of 30 order changes a minute. Beginner, 500 units a day: about 165 rounds, one every 9 minutes at most; Advanced, 10,000: about 3,300; Professional, 30,000: about 10,000. Every 15 minutes on Beginner, every 10 to 15 on a paid plan, leaves room for the rest.
 
 ## Refusals: tell the person, do not loop
 

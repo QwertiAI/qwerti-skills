@@ -40,7 +40,7 @@ Nothing for buys and alerts: the word stop is enough. For the agent's stop losse
 
 Every answer ends with one line on protection: which held positions still have a stop (yours, the person's or another agent's) and which have none.
 
-Cost: 4 units (orders, copy rules, positions, balances), 1 for each price alert deleted, 1 for each copy rule paused and 1 for the orders list read again before selling; when selling, 1 for each page of the copies' journal and 1 for each `close_copy`; cancelling and `sell_token` are free.
+Cost: 2 units (positions, balances); when selling, 1 for each page of the copies' journal. The lists that find what to stop (`list_orders`, `list_copy_rules`, the orders list read again before selling) cost 0 units, and cancelling, deleting a price alert, pausing a copy rule, `close_copy` and `sell_token` are free and outside both limits. With the day's units used up (`daily_limit_reached`), steps 1 to 4 still go through: every buy, alert and copy rule of this connection is found and stopped. Positions, balances and the copies' journal are refused then: say that you could not read what the wallet holds, and that the person sees it and sells in the Terminal.
 
 ## Refusals: tell the person, do not loop
 

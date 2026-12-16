@@ -32,7 +32,7 @@ A full study of who the wallet is and how it trades (holds, entries, exits, size
 5. Only if the person asks: `get_wallet_profile` with `section: "holdings"`, `limit: 20` (5 units) for what it holds now; `section: "activity"` with `from` and `to` (ISO; default the last 30 days) for its trades over the window the person names (none named: the last 30 days; say so and offer another window in one short question), and say the window the answer's `from` / `to` give: trades are kept for the last 179 days, an earlier `from` is cut, a `to` before that is refused with the earliest time you can ask for; `get_wallet_token_activity` with `chainId`, `tokenAddress`, `walletAddress`, `limit: 20` (2 units) for its trades in one token.
 6. Only if the person asks to track it: `track_wallet` with `address`, optional `name` (up to 64 characters) and `labels` (`smart`, `whale`, `friend`, `insider`, `dev`, `kol`, `sniper`). It needs the `account:write` permission and moves no money. Tracking an already tracked wallet updates its name and labels. `list_full` means the Tracker is full: tell the person, and remove another wallet with `untrack_wallet` only if they say which.
 
-Cost: 11 units (identity, the summary, the first page of positions); each further view of the profile adds 5 (the tokens it created, its holdings, its trades over a window), one token's trades 2, tracking it 1: 29 with all of them.
+Cost: 10 units (the summary and the first page of positions; the name is free); each further view of the profile adds 5 (the tokens it created, its holdings, its trades over a window), one token's trades 2; tracking it is free: 27 with all of them.
 
 Addresses: EVM (`0x...`) wallets are read across BNB Chain, Base and Robinhood Chain; Solana (base58) wallets on Solana.
 

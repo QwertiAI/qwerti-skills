@@ -38,7 +38,7 @@ Token and chain, the trigger level, and for an order the side and the size. For 
 
 Do these calls one at a time and without loops. The server accepts at most 30 order and alert changes a minute (one `cancel_orders` call is one change); past that it answers `order_changes_limited` (HTTP 429) and you stop.
 
-Cost: 4 units for an alert (search, price, the orders list, the alert), 5 with a limit buy (and the balance check), 6 when `rules.md` exists (positions for its check), 11 when the rules set a minimum Safety score; the limit order itself, and changing or cancelling one, is free.
+Cost: 3 units for an alert (search, price, the alert; the orders list is free), 4 with a limit buy (and the balance check), 5 when `rules.md` exists (positions for its check), 10 when the rules set a minimum Safety score; the limit order itself, and changing or cancelling one, is free.
 
 ## Reading the numbers
 

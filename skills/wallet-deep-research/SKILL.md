@@ -20,18 +20,18 @@ Tool names below are the server's own. Your client may show them with a prefix t
   bots", "is this list worth keeping". See "Several wallets".
 - A quick "who is it and how much did it make" stays with `wallet-review`; copying with money is `copy-trade`.
 
-For one wallet the reads below cost 21 units (26 with the tokens it created), and 20 more when the answer covers
+For one wallet the reads below cost 25 units (30 with the tokens it created), and 20 more when the answer covers
 following the wallet (step 4). A list is read at a lighter depth per wallet: see "Several wallets". An EVM address (`0x...`) is read on BNB Chain, Base and Robinhood Chain together; a Solana
 address on Solana.
 
 ## Steps
 
-1. `get_wallet_identity` with `addresses: ["<address>"]` (1 unit): the name and X account Qwerti knows, if any. Absent
+1. `get_wallet_identity` with `addresses: ["<address>"]` (free): the name and X account Qwerti knows, if any. Absent
    means not known to us, not "anonymous".
 2. `get_wallet_profile` with `address`, `section: "summary"` (5 units): realized PnL and win rate in `windows` (1d, 7d,
    30d, 1y), `fundedBy` (the first funder), `topTokens` (the 3 best over 30 days), `tokensCreatedCount`. `found: false`
    = our data source never saw the wallet: say so; still run step 3, its positions come from another source.
-3. `get_wallet_trading_profile` with `address` (5 units): how the wallet trades. Read `unchecked` first: every path
+3. `get_wallet_trading_profile` with `address` (10 units): how the wallet trades. Read `unchecked` first: every path
    named there is not measured.
 4. `get_wallet_copyability` with `address` (20 units): what a follower gets, over its latest trades and over the last
    7 and 30 days. Call it when the answer has to say whether
@@ -51,14 +51,14 @@ If a step returns an error, say which part is missing and go on with the rest; d
 
 A list gets the same research, wallet by wallet, at a depth that lets the whole list fit one run:
 
-1. `get_wallet_identity` once with every address of the list (1 unit, up to 200 addresses a call).
-2. For every wallet, `get_wallet_profile` with `section: "summary"` and `get_wallet_trading_profile` (10 units a
-   wallet). Call them for several wallets at once. A refusal for calls per minute (`rate_limited`): wait the time it
+1. `get_wallet_identity` once with every address of the list (free, up to 200 addresses a call).
+2. For every wallet, `get_wallet_profile` with `section: "summary"` and `get_wallet_trading_profile` (15 units a
+   wallet). Call them for several wallets at once. A refusal for calls per second (`rate_limited`): wait the time it
    names and go on.
 3. Holdings, created tokens, activity and `get_wallet_copyability` only for the wallets the answer singles out or the
    person names, as for one wallet.
 
-Before a long list, name its price: about 10 units a wallet (75 wallets: about 750 units). Read every wallet of the
+Before a long list, name its price: about 15 units a wallet (75 wallets: about 1,125 units). Read every wallet of the
 list; when the reads stop part way (the daily norm, errors), say which wallets were read and which were not, never
 leave one out silently.
 
@@ -297,8 +297,8 @@ Sentences that do not belong in the answer, and what stands in their place:
 - Never ask for the Qwerti API key in chat. If the server answers 401, tell the person to put the key in the client's
   MCP settings (see the connection steps in the README).
 - If a tool answers HTTP 429 or `daily_limit_reached` or `rate_limited`: stop, tell the person plainly, suggest
-  `get_usage`, and do not retry before `Retry-After`. Do not research many wallets in a loop: each run costs 21 units,
-  41 with `get_wallet_copyability`.
+  `get_usage`, and do not retry before `Retry-After`. Do not research many wallets in a loop: each run costs 25 units,
+  45 with `get_wallet_copyability`.
 - Nothing here is investment advice.
 
 ## Examples

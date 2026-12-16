@@ -71,12 +71,12 @@ How to read a tool card:
 | Can the liquidity be pulled | `get_token_liquidity_lock` | |
 | Did the known traders Qwerti tracks (KOLs, Smart Money) trade it | `get_token_alpha_trades` | `get_wallet_identity` |
 | How it changed in the last hours (flow, holders, Alpha trades) | `get_token_context` | |
-| Who buys and sells it and for how much, large trades, holder groups, the launch groups, the developer's record | `get_token_onchain` (one token, 5 units) | `get_wallet_profile` on a wallet it names |
+| Who buys and sells it and for how much, large trades, holder groups, the launch groups, the developer's record | `get_token_onchain` (one token, 10 units) | `get_wallet_profile` on a wallet it names |
 | What known traders (KOLs, Smart Money, or one group) bought in the last 5 minutes to 24 hours | `get_alpha_buys` | `get_token_info` |
 | What known traders (KOLs, Smart Money, or one group) hold now | `get_alpha_holdings` | `get_token_info` |
 | The best wallets of a chain | `get_wallet_leaderboard` | `get_wallet_profile` |
 | "Is this wallet any good, who is it" | `get_wallet_profile`, `get_wallet_identity` | `track_wallet` on request |
-| How a wallet trades: holds, entries, exits, sizes, hours, its rounds | `get_wallet_trading_profile` (5 units) | `get_wallet_profile` `activity` for the trades one by one |
+| How a wallet trades: holds, entries, exits, sizes, hours, its rounds | `get_wallet_trading_profile` (10 units) | `get_wallet_profile` `activity` for the trades one by one |
 | What following a wallet gets: the price after its buys, the price 3 s behind it, a follower through its rounds, over its latest trades and the last 7 and 30 days | `get_wallet_copyability` (20 units) | `set_copy_rule` on request |
 | What one wallet did in one token | `get_wallet_token_activity` | |
 | The person's wallets, balances, positions | `get_my_wallets`, `get_my_balances`, `get_positions` | `get_token_info` for prices |
@@ -152,7 +152,7 @@ dropped. An object or list parameter sent as JSON text (`"stopLoss": "{\"priceUs
 and then checked like any other; text that is not valid JSON is refused with `invalid_argument`.
 
 A refused argument gives back the unit and the order-change slot the call reserved; only the call itself stays counted
-in the per-minute limit. Fix the argument the message names; never send the same call again.
+in the speed limit. Fix the argument the message names; never send the same call again.
 
 ## Tokens and chains
 
@@ -250,29 +250,33 @@ per day). Nothing here withdraws or transfers funds.
 ## Limits, costs and HTTP 429
 
 Limits are per account: every key and connected app of one person shares them. `get_usage` shows them and costs
-nothing.
+nothing. The MCP's packages are its own, apart from the Terminal agent's plans
+([README](README.md#limits)).
 
-| Window | Free plan | Premium | Counts |
-|---|---|---|---|
-| `burst` | 60 calls per minute | 300 | tool calls |
-| `daily` | 2,000 units per 24 hours | 10,000 | units: each call spends its tool's weight |
-| `orderChanges` | 30 per minute | 30 | creating, changing, cancelling orders and price alerts; one `cancel_orders` call is one change |
+| Window | Beginner (free) | Advanced | Professional | Counts |
+|---|---|---|---|---|
+| `speed` | 3 calls per second | 20 | 50 | tool calls |
+| `daily` | 500 units per 24 hours | 10,000 | 30,000 | units: each call spends its tool's weight |
+| `orderChanges` | 30 per minute | 30 | 30 | creating, changing, cancelling orders and price alerts; one `cancel_orders` call is one change |
 
-Weights: `get_token_safety_report` and `get_wallet_profile` 5; `get_token_holders`, `get_token_context` and
-`get_wallet_token_activity` 2; `get_tracked_wallets` with `section: "trades"` 1 per 5 live wallets (at least 1);
-`get_token_candles` 1 per set (each set also a call of the per-minute limit); every
-trading tool and `get_usage` 0 (they count in neither the burst nor the daily norm); everything else 1. Windows open
-with the first counted call: the daily norm resets 24 hours after it, not at midnight.
+Enterprise sets `speed` and `daily` by agreement. Weights: `get_wallet_copyability` 20; `get_token_onchain` and
+`get_wallet_trading_profile` 10; `get_token_safety_report` and `get_wallet_profile` 5; `get_token_holders`,
+`get_token_context`, `get_wallet_token_activity` and `get_token_top_traders` 2; `get_tracked_wallets` with
+`section: "trades"` 1 per 5 live wallets (at least 1); `get_token_candles` 1 per set (each set also a call of the speed
+limit); every trading tool (`set_copy_rule` included), `get_usage`, `update_copy_rule`, `close_copy` and `delete_price_alert` 0 and outside the
+speed limit too, so an agent can always stop; `get_watchlist`, `get_trade_presets`, `get_wallet_identity`,
+`get_token_alpha_trades`, `list_orders`, `list_copy_rules`, `track_wallet`, `untrack_wallet`, `update_watchlist` and `update_trade_preset` 0 units but inside the speed limit; everything else 1. Windows open with the first counted
+call: the daily norm resets 24 hours after it, not at midnight.
 
 A tool that answers with an error gives back its units and its order-change slot; its call stays counted in the
-burst. When a window is full the server answers the whole request with **HTTP 429** and a `Retry-After` header
+speed limit. When a window is full the server answers the whole request with **HTTP 429** and a `Retry-After` header
 (seconds), not with a tool result. The JSON body:
 
 | Field | Meaning |
 |---|---|
-| `code` | `rate_limited` (calls per minute), `daily_limit_reached` (units per day), `order_changes_limited` (order and alert changes per minute) |
-| `message` | the same in words |
-| `plan` | `free`, `premium` or `enterprise` |
+| `code` | `rate_limited` (calls per second), `daily_limit_reached` (units per day), `order_changes_limited` (order and alert changes per minute) |
+| `message` | the same in words, naming the package |
+| `plan` | `beginner`, `advanced`, `professional` or `enterprise` |
 | `limit` | the window's limit |
 | `remaining` | what the window still had before this request |
 | `resetsAt` | ISO time when the window starts over |
@@ -285,9 +289,9 @@ A refused request costs nothing. Tell the person, and do not call again before `
 - **A list in one call.** `get_token_info` takes up to 100 token ids and `get_wallet_identity` up to 200 addresses, 1
   unit a call. Compare, sort and shortlist with them, then read only the shortlist in depth.
 - **One item a call.** Every other research tool reads one token or one wallet per call:
-  `get_token_safety_report`, `get_token_onchain`, `get_wallet_profile` and `get_wallet_trading_profile` cost 5 units
-  each, `get_wallet_copyability` 20, `get_token_holders`, `get_token_context` and `get_wallet_token_activity` 2,
-  `get_token_candles` 1 a set. Send them for a shortlist of a few items, never for a whole list: 30 safety reports are
+  `get_token_safety_report` and `get_wallet_profile` cost 5 units each, `get_token_onchain` and
+  `get_wallet_trading_profile` 10, `get_wallet_copyability` 20, `get_token_holders`, `get_token_context`,
+  `get_wallet_token_activity` and `get_token_top_traders` 2, `get_token_candles` 1 a set. Send them for a shortlist of a few items, never for a whole list: 30 safety reports are
   150 units.
 - **Answered in turn.** The data reads of every read tool, yours and every other agent's at the same moment, wait in
   one queue: up to 40 reads a second together, and people take turns, so someone else's thirty wallets do not hold
@@ -299,7 +303,7 @@ A refused request costs nothing. Tell the person, and do not call again before `
   not read to the person as not read.
 - **Do not pay twice.** An answer is kept for a while (the card says how long): asking the same item again within it
   returns the same answer and spends the units again, so keep what you read. A call that ends in an error gives its
-  units back; every call, sent together or not, counts in the per-minute burst.
+  units back; every call, sent together or not, counts in the speed limit.
 
 ## Errors and refusals
 
@@ -872,7 +876,7 @@ on a higher timeframe. Several timeframes go in one call: the newest stretch in 
 larger timeframe. **Not for** the current price of many tokens (take `get_token_info`).
 
 **Permission** `market:read`. **Cost** 1 unit per set, whatever its size (a call of 3 sets is 3 units); each set also
-counts as one call of the per-minute limit; older pages cost the same. **Chains** the four.
+counts as one call of the speed limit; older pages cost the same. **Chains** the four.
 
 **Parameters**
 
@@ -1016,7 +1020,7 @@ sits in the PumpSwap pool"), never a holder; a row without `addressKind` is neve
 **Use it when** the person asks who made money on a token, or who traded it most, over the last WEEK. **Not for** who
 holds it now (take `get_token_holders`).
 
-**Permission** `market:read`. **Cost** 1 unit. **Chains** the four.
+**Permission** `market:read`. **Cost** 2 units. **Chains** the four.
 
 **Parameters**
 
@@ -1161,7 +1165,7 @@ holds it now (take `get_token_holders`).
 sold a token, and when. It reads every Alpha wallet, both groups together, and takes no `category`. **Not for** what
 they hold now (take `get_alpha_holdings`) or what they are buying across the chains (take `get_alpha_buys`).
 
-**Permission** `market:read`. **Cost** 1 unit. **Chains** the four.
+**Permission** `market:read`. **Cost** 0 units, but the call counts in the speed limit (a read of Qwerti's own database). **Chains** the four.
 
 **Parameters**
 
@@ -1274,7 +1278,7 @@ now and at their peak, and the developer's record. Measured facts with units, no
 conclusions. The `token-deep-research` skill reads it next to the safety report, the largest holders, the Alpha trades and the chart. **Not
 for** a safety verdict (take `get_token_safety_report`) or many tokens (take `get_token_info`).
 
-**Permission** `market:read`. **Cost** 5 units. **Chains** the four; `organic` on Solana only.
+**Permission** `market:read`. **Cost** 10 units. **Chains** the four; `organic` on Solana only.
 
 **Parameters**
 
@@ -1714,7 +1718,7 @@ and no label. **Not for** what a follower of the wallet gets (`get_wallet_copyab
 (take `get_wallet_profile`, section `summary`), its holdings or trades one by one (`get_wallet_profile` `holdings`,
 `activity`), or who is behind it (`get_wallet_identity`). The skill `wallet-deep-research` runs them together.
 
-**Permission** `market:read`. **Cost** 5 units. A first read of a wallet takes a few seconds; the answer is kept a
+**Permission** `market:read`. **Cost** 10 units. A first read of a wallet takes a few seconds; the answer is kept a
 minute. A Solana wallet is about 16 reads of the agents' common queue (40 a second for every agent together, people in
 turns) and an EVM wallet up to 28, as its sales are read too (probe of 10.12): at the queue's rate 20 wallets in one
 step take about 8 to 14 s, all whole. A call that would not start within 60 s answers `queue_busy` at once (see
@@ -1800,7 +1804,7 @@ behind it got by the wallet's exit beside what the wallet got, round by round; a
 and the last 30 days, from the wallet's rounds Qwerti keeps between calls (`history`). Before copying a wallet, or to
 choose between wallets to copy. Any public wallet: an EVM address is read on BNB Chain, Base and Robinhood Chain
 together, a Solana address on Solana. Measured shares, each with the sample it was counted on; no score and no label.
-**Not for** how the wallet trades itself (`get_wallet_trading_profile`, 5 units) or its PnL (`get_wallet_profile`). The
+**Not for** how the wallet trades itself (`get_wallet_trading_profile`, 10 units) or its PnL (`get_wallet_profile`). The
 skill `wallet-deep-research` calls it when the answer has to say whether the wallet is worth following: a question
 about copying or following it, or a full research of the wallet.
 
@@ -1874,7 +1878,7 @@ would not start this call within 60 s; nothing was read, no units spent), `reque
 for wallets Qwerti knows as traders or KOLs; any other wallet has no name, which does not mean nobody. Up to 200 addresses per call. **Not for** a wallet's results (take
 `get_wallet_profile`).
 
-**Permission** `market:read`. **Cost** 1 unit.
+**Permission** `market:read`. **Cost** 0 units, but the call counts in the speed limit (a read of Qwerti's own database).
 
 **Parameters**
 
@@ -2107,7 +2111,7 @@ twice). It lists limit orders, take profit / stop loss, market trades and price 
 names them. **Not for** one order in full (take `get_trade_status`). Read-only. Newest first, at most 100 orders a page:
 when `total` is above what you have read, read the next `page`.
 
-**Permission** `wallet:read`. **Cost** 1 unit.
+**Permission** `wallet:read`. **Cost** 0 units, still counted in the speed limit.
 
 **Parameters**
 
@@ -2277,7 +2281,7 @@ the trade; absent without a rate), `marketCapUsd` (at the trade), `tradeTime` (I
 
 **Use it when** the person asks about the tokens they starred. Pass the ids to `get_token_info` for prices.
 
-**Permission** `wallet:read`. **Cost** 1 unit.
+**Permission** `wallet:read`. **Cost** 0 units, but the call counts in the speed limit (a read of Qwerti's own database).
 
 **Parameters**: none.
 
@@ -2362,7 +2366,7 @@ asks.
 **Use it when** the person asks to follow a wallet. The wallet joins the Tracker, watched live, with the Terminal's
 default alerts. Adding a wallet that is already tracked updates its name and labels instead of failing.
 
-**Permission** `account:write`. **Cost** 1 unit.
+**Permission** `account:write`. **Cost** 0 units, still counted in the speed limit.
 
 **Parameters**
 
@@ -2392,7 +2396,7 @@ wallet address), `list_full` (100 wallets: the person removes one first), `accou
 **Use it when** the person asks to stop following a wallet. It leaves the Tracker with its name, labels and alert
 settings.
 
-**Permission** `account:write`. **Cost** 1 unit.
+**Permission** `account:write`. **Cost** 0 units, still counted in the speed limit.
 
 **Parameters**
 
@@ -2420,7 +2424,7 @@ Tracker: nothing to remove), `account_not_found`, `request_failed`.
 **Use it when** the person asks to star or unstar a token. Adding a starred token, or removing one that is not there,
 succeeds without change.
 
-**Permission** `account:write`. **Cost** 1 unit. **Chains** the four.
+**Permission** `account:write`. **Cost** 0 units, still counted in the speed limit. **Chains** the four.
 
 **Parameters**
 
@@ -2527,7 +2531,7 @@ profit, stop loss) and take profit / stop loss on a buy of one are refused with 
 coin pays the wallet's network fees. Buys are capped by the person's Max per trade
 and Max per day for this key; sells are not. Every answer is `orders` (see [Life of a trade or
 order](#life-of-a-trade-or-order)), except `cancel_orders`; refusals are listed there too. Trading tools cost no units and do not count in the
-per-minute limit; creating, changing and cancelling orders counts in the 30 order changes per minute.
+speed limit; creating, changing and cancelling orders counts in the 30 order changes per minute.
 
 ### Execution settings: presets, priority fee, tip, MEV protection
 
@@ -2561,7 +2565,7 @@ against their ranges on every chain: a value outside its range is refused on BNB
 the person's three presets from the Terminal and which one is active. To change one, on the person's word, take
 `update_trade_preset`.
 
-**Permission** `wallet:read`. **Cost** 1 unit.
+**Permission** `wallet:read`. **Cost** 0 units, but the call counts in the speed limit (a read of Qwerti's own database).
 
 **Parameters**: none.
 
@@ -2606,7 +2610,7 @@ preset"), or says yes to a change you proposed. Never in an unattended round. Sh
 these are also the settings of the person's own trading in the Terminal, and every trade made with the preset pays its
 priority fee and tip in SOL and accepts its slippage. **Not for** one trade's settings (pass them to the trading tool).
 
-**Permission** `trade:execute` (Auto trading). **Cost** 1 unit.
+**Permission** `trade:execute` (Auto trading). **Cost** 0 units, still counted in the speed limit.
 
 **Parameters** (only `preset` is required; pass only what changes, in the units of `get_trade_presets`)
 
@@ -3178,7 +3182,7 @@ own high-risk check) and shows in the person's notifications.
 - The person's own Terminal wallets cannot be copied. Two keys of one person may each copy the same wallet: these are
   two rules, and each buys its own copy.
 - A new wallet is heard within about a minute of its rule; what it traded before that is not copied.
-- A key copies up to 100 wallets. The rule tools and `close_copy` cost 1 unit a call; the server's copies cost nothing,
+- A key copies up to 100 wallets. `set_copy_rule`, `update_copy_rule` and `close_copy` cost nothing and sit outside the speed limit, and `list_copy_rules` costs 0 units, so an agent can always find and stop a rule; the server's copies cost nothing,
   and so does a `close_copy` answered `alreadyClosed` (no new sale: an earlier one's sale had closed the copy).
 - **What a copy costs the network.** On Solana (02.12, SOL about 71 USD): about 0.015 USD a trade, about 0.03 USD a
   copy bought and sold, that is 3 % of a 1 USD copy and 0.3 % of a 10 USD one. The first buy of a coin also puts a
@@ -3193,7 +3197,7 @@ own high-risk check) and shows in the person's notifications.
 already has for it. It spends real money without asking again, so call it only on the person's word, and never choose
 the three required values for them: ask. **Not for** watching a wallet (`track_wallet`) or one buy now (`buy_token`).
 
-**Permission** `trade:execute` (Auto trading). **Cost** 1 unit.
+**Permission** `trade:execute` (Auto trading). **Cost** 0 units, outside the speed limit, as every trading tool.
 
 **What a copy costs.** Each trade of a copy (its buy, its stop loss or take profit, its sales) pays Qwerti 0.5 % of the
 trade on Solana and 0.35 % on BNB Chain, Base and Robinhood Chain; an ordinary Terminal trade pays 0.25 %. On those
@@ -3293,7 +3297,7 @@ rule (`takeProfitPercent`, `chainIds`, `maxDailyUsd`, `maxOpenCopies`, `preset`,
 
 **Use it when** the person asks what is being copied, or before changing or stopping a rule.
 
-**Permission** `wallet:read`. **Cost** 1 unit. No parameters.
+**Permission** `wallet:read`. **Cost** 0 units, still counted in the speed limit. No parameters.
 
 **Call**
 
@@ -3339,7 +3343,7 @@ key, are not; their rows stay in `get_copy_trades`.
 **Use it when** the person asks to stop copying a wallet for now, to copy it again, or to remove the rule. **Not for**
 changing a rule's values (`set_copy_rule`) or closing the copies it holds (`close_copy`).
 
-**Permission** `trade:execute` (Auto trading). **Cost** 1 unit.
+**Permission** `trade:execute` (Auto trading). **Cost** 0 units, outside the speed limit: pausing or deleting a rule always goes through.
 
 **Parameters**
 
@@ -3399,7 +3403,7 @@ what is left of the copy; when their sales covered it whole it sells nothing, ta
 the copy". Never ask them whether they sold the copy. A sale outside the Terminal (another wallet app, coins sent away)
 is not seen: the copy keeps its amount, and `close_copy` sells that amount of the token from the wallet.
 
-**Permission** `trade:execute` (Auto trading; the key needs `orders:manage` too, as for `set_copy_rule`). **Cost** 1 unit.
+**Permission** `trade:execute` (Auto trading; the key needs `orders:manage` too, as for `set_copy_rule`). **Cost** 0 units, outside the speed limit: closing a copy always goes through.
 Any key of the person with Auto trading may close any of their copies, also those of a paused or deleted rule; the rule
 itself is not changed.
 
@@ -3638,7 +3642,7 @@ active alerts), `trading_mode_off` (no embedded wallet yet: the person signs in 
 **Use it when** the person asks to remove an alert, theirs or an agent's. An order's id is refused with
 `invalid_argument`: cancel an order with `cancel_order`, or everything this connection placed with `cancel_orders`.
 
-**Permission** `account:write`. **Cost** 1 unit; counts in the 30 order changes per minute.
+**Permission** `account:write`. **Cost** 0 units, outside the speed limit; counts in the 30 order changes per minute.
 
 **Parameters**
 
@@ -3677,10 +3681,11 @@ pressed Stop agent. Free: it counts in no limit and needs no permission.
 
 ```json
 {
-  "plan": "free",
-  "burst": { "limit": 60, "used": 1, "remaining": 59, "resetsAt": "2026-11-19T06:17:55.378Z" },
-  "daily": { "limit": 2000, "used": 457, "remaining": 1543, "resetsAt": "2026-11-19T21:23:41.519Z" },
-  "orderChanges": { "limit": 30, "used": 0, "remaining": 30, "resetsAt": "2026-11-19T06:17:54.216Z" },
+  "plan": "advanced",
+  "validUntil": "2027-01-13T08:01:19.323Z",
+  "speed": { "limit": 20, "used": 1, "remaining": 19, "resetsAt": "2026-12-14T08:01:22.728Z" },
+  "daily": { "limit": 10000, "used": 457, "remaining": 9543, "resetsAt": "2026-12-15T07:23:41.519Z" },
+  "orderChanges": { "limit": 30, "used": 0, "remaining": 30, "resetsAt": null },
   "connection": {
     "name": "My bot", "expiresAt": "2027-02-17T06:10:00.000Z",
     "scopes": ["market:read", "wallet:read", "quote:read", "account:write", "trade:execute", "orders:manage"],
@@ -3695,8 +3700,9 @@ pressed Stop agent. Free: it counts in no limit and needs no permission.
 
 | Field | Meaning | Empty |
 |---|---|---|
-| `plan` | `free`, `premium` or `enterprise` | |
-| `burst` | tool calls per minute | |
+| `plan` | the account's MCP package: `beginner` (free), `advanced`, `professional` or `enterprise` | |
+| `validUntil` | when the paid package ends, ISO; the next lower package, if any, or Beginner follows | `null` = Beginner, Enterprise or an endless grant |
+| `speed` | tool calls per second; trading, `get_usage` and the stop actions are not counted | |
 | `daily` | the daily norm in UNITS (weight, not calls) | |
 | `orderChanges` | order and price-alert changes per minute (market buys and sells are not changes) | |
 | `limit`, `used`, `remaining` | of each window | `used: 0` with a `resetsAt` = the window is open and everything in it was given back |
@@ -3721,6 +3727,19 @@ Limits are per account, shared by every agent the person connected; see [Limits,
 
 ## Changelog
 
+- 2026-12-16: `untrack_wallet` 0 units, still counted in speed (owner 16.12): it finds the wallet in Qwerti's own
+  database, no longer through the Tracker list that asked a data provider for every wallet's stats.
+- 2026-12-16: `track_wallet`, `update_watchlist` and `update_trade_preset` 0 units, still counted in speed (owner
+  15.12: they only write Qwerti's own database).
+- 2026-12-16: costs (owner 15.12): `set_copy_rule` 0 and outside the speed limit, as every trading tool;
+  `list_orders` and `list_copy_rules` 0 units, still counted in speed, so an agent whose day is used up still finds
+  and stops its orders, alerts and copy rules.
+- 2026-12-16: the MCP's own packages (server 0.5.49): `get_usage` returns `plan` as `beginner`, `advanced`,
+  `professional` or `enterprise`, a new `validUntil`, and `speed` (tool calls per second) in place of `burst` (per
+  minute); an HTTP 429's `plan` and `code` follow. Costs: `get_token_onchain` and `get_wallet_trading_profile` 10 units,
+  `get_token_top_traders` 2; `update_copy_rule`, `close_copy` and `delete_price_alert` 0 and outside the speed limit;
+  `get_watchlist`, `get_trade_presets`, `get_wallet_identity` and `get_token_alpha_trades` 0 units, still counted in
+  speed.
 - 2026-12-16: Copy Trading (server 0.5.48): when the wallet sells while the copy's buy is still executing, the server
   waits for the buy and sells the copy right after it fills, not 5 to 60 seconds later; a sell row waiting for that
   says so. No tool changed.

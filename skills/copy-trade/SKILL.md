@@ -328,8 +328,9 @@ the person's own words and can be proposed as these values, but still show them 
 - A copy's take profit and stop loss live 7 days after the buy filled. For copies open longer, extend them as
   `protect-positions` does (`update_order` `expiryAt`).
 
-**Cost:** setting, changing and listing rules, reading the journal and `close_copy` cost 1 unit a call (a `close_copy`
-answered `alreadyClosed`, with no new sale, costs nothing); the server's own copies cost nothing and need no round of yours.
+**Cost:** setting a rule, pausing, resuming or deleting one (`update_copy_rule`) and `close_copy` are free and outside
+the limits, and listing the rules costs 0 units (it counts only in the calls a second), so they go through even when the
+day's units are used up; reading the journal costs 1 unit a call; the server's own copies cost nothing and need no round of yours.
 One read of the journal an hour is plenty.
 
 ## Refusals: tell the person, do not loop

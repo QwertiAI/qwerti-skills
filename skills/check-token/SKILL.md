@@ -34,7 +34,7 @@ Do not use it to compare many tokens: call `get_token_info` once with all ids in
 
 Chains: steps 2, 4 to 7 cover Solana 792703809, BNB Chain 56, Base 8453, Robinhood Chain 4663. For any other chain say what is not covered and stop.
 
-Total cost for the full card: about 11 units (10 when the id was already known, step 1). If a step returns an error, say so and continue with the rest; do not retry in a loop.
+Total cost for the full card: about 10 units (9 when the id was already known, step 1); step 7 adds 2. If a step returns an error, say so and continue with the rest; do not retry in a loop.
 
 ## Reading the numbers
 

@@ -35,7 +35,7 @@ A sell order's amount is fixed when it is placed: `percent` becomes a token amou
 
 These orders expire 7 days after they are placed unless you pass `expiryDays` (up to 30) when placing them; `update_order` with a later `expiryAt` (at most 30 days from now) keeps them longer. `update_order` cannot change a part's amount: to resize, cancel the pair and place it again.
 
-Cost: 5 units (positions, balances, two order lists, price); placing is free, each part one of 30 order changes a minute; moving the stops later adds 1 for the price.
+Cost: 3 units (positions, balances, price; the two order lists are free); placing is free, each part one of 30 order changes a minute; moving the stops later adds 1 for the price.
 
 ## Refusals: tell the person, do not loop
 

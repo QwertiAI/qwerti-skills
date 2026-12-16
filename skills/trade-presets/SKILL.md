@@ -22,7 +22,7 @@ For the trade itself use `buy-with-tp-sl` or `limit-and-alert`, their checks of 
 
 ## Read the presets
 
-`get_trade_presets` (no parameters, 1 unit, needs the wallet-read permission). It answers:
+`get_trade_presets` (no parameters, free of units, needs the wallet-read permission). It answers:
 
 | Field | Meaning |
 |---|---|
@@ -45,7 +45,7 @@ Add `preset` (1, 2 or 3) to `buy_token`, `sell_token`, `create_limit_order` or `
 - If they describe a preset by its settings ("the one with the tip"), read the presets and pick the matching number; if two match or none does, ask.
 - A preset is read fresh every call: if the person changed it in the Terminal a minute ago, the new values apply.
 
-Cost: 1 unit to read the presets; trading calls are free, and the checks before a trade cost what `buy-with-tp-sl` or `limit-and-alert` says.
+Cost: reading the presets is free (it counts only in the calls a second); trading calls are free, and the checks before a trade cost what `buy-with-tp-sl` or `limit-and-alert` says.
 
 ## Your own values for one trade
 
@@ -72,7 +72,7 @@ Only when the person asks for the change, or says yes to a change you proposed. 
 3. On their yes: `update_trade_preset`, one call at a time (two at once can lose one change), with `preset` and only the fields that change, in the units of `get_trade_presets` (`slippagePercent` percent points or `"auto"`, `priorityFeeSol` and `bribeSol` in SOL as text, `bribeSol: "0"` = no tip, `mevProtect`, `priceProtectionPercent` with `null` = off); `makeActive: true` also makes it the preset the Terminal uses. Everything else stays as it was.
 4. Report `before` and `after` from the answer, and `activePreset`; read `get_trade_presets` again to confirm. A Terminal tab that is already open shows the new values after a reload.
 
-`agent_stopped`: the person pressed Stop agent, so no preset changes until they resume it in Settings. `invalid_argument` names the field and its range: tell the person, do not pick another value yourself. `presets_not_saved`: the person's settings are still in their browser and move to the account the next time they open the Terminal; ask them to open it once. Changing a preset needs Auto trading on this key (`trade:execute`) and costs 1 unit.
+`agent_stopped`: the person pressed Stop agent, so no preset changes until they resume it in Settings. `invalid_argument` names the field and its range: tell the person, do not pick another value yourself. `presets_not_saved`: the person's settings are still in their browser and move to the account the next time they open the Terminal; ask them to open it once. Changing a preset needs Auto trading on this key (`trade:execute`) and costs no units.
 
 ## Keep your own named settings
 
