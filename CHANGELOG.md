@@ -5,6 +5,11 @@ bot) to Qwerti Terminal over MCP. Newest first. Each line is written in the same
 
 ## 2026-12-17
 
+- **Copy Trading on BNB Chain, Base and Robinhood Chain: the same price rule as on Solana, and copies about half a second
+  sooner.** A copy's buy there no longer stops over slippage either: its only price limit is the rule's
+  `maxPriceAbovePercent` over the wallet's own price, checked on the Terminal's quote right before signing. The server
+  now hears these wallets' trades about 0.55 s before it did. Server 0.5.54, plugin 0.4.35.
+
 - **Copy Trading buys only what really happened on chain.** The server hears many wallet trades a fraction of a second
   before the network confirms them; on Solana a copy's buy is now signed only once the wallet's own trade is
   confirmed. A wallet trade not confirmed within about 1 s is journaled `wallet_trade_dropped` and nothing is bought. Server
