@@ -434,6 +434,7 @@ A failed transaction's `failReason`: `slippage-exceeded`, `out-of-gas`, `insuffi
 | `signing_paused` | Qwerti's signing service did not sign for this wallet; nothing was traded. Usually a pause of up to an hour after the signing policy refused the wallet's trades several times in a row (it covers every chain of that wallet address); otherwise a fault on Qwerti's side that may clear in minutes, and `failText` says which. It is not Trading mode: switching it off and on does not help and cancels the person's orders. Do not repeat the trade now; tell the person |
 | `no_route` | no route can execute this trade: not enough liquidity for the amount, an amount under the route's minimum, a network fee above what the trade returns, or a token that cannot be traded. The same code is given when no price source answered through the whole attempt, so check once more later before treating the token as untradable |
 | `not_started` | a market order that never started, or was still not done, in its window: 5 minutes from placing, 30 seconds for a Copy Trading copy's buy (the wallet's other order held the coin, trading was paused, it was lost in a restart, or a copy's first try failed and the next would come too late); nothing was traded |
+| `wallet_trade_dropped` | a Copy Trading copy's buy of a trade the server heard before the network confirmed it: the wallet's trade was not confirmed within about 1 s, so nothing was bought and nothing was signed |
 | `insufficient_balance` | when the order ran, the wallet lacked the stablecoin, or the native coin for the network fee; a market buy ends at once |
 | `insufficient_native_reserve` | an agent's limit buy on Solana ended `cancelled` when it fired: after its priority fee and tip it would have left less than 0.01 SOL; `failText` gives the numbers. Not retried: a top-up and a new order are needed |
 | `no_position` | the wallet no longer holds enough of the token to sell; a market sell without the balance ends here at once |
@@ -3144,10 +3145,11 @@ own high-risk check) and shows in the person's notifications.
   not place in time (it begins a copy no later than 58 seconds after the wallet's trades reach it, which a burst of
   trades can use up, or the Terminal kept failing to take the buy), both journaled as `trade_too_old`; a trade whose size in
   USD is not known; a buy smaller than the rule's `minWalletUsd`; a buy while our price is more than the rule's
-  `maxPriceAbovePercent` above the price the wallet bought at (refused as `price_above_limit`). That is a check
-  before the buy, not a cap on the price paid: it compares the Terminal's own price, which can be up to 10 seconds
-  old, and the buy then goes at the market with the preset's slippage, so the fill can end up a few percent above that
-  line (in a test, a 25 % ceiling was checked at +23.6 % and the copy filled at +27.8 %).
+  `maxPriceAbovePercent` above the price the wallet bought at (refused as `price_above_limit`). On Solana our price
+  is the quote of the buy itself, our fee left out, right before signing; on BNB Chain, Base and Robinhood Chain it is
+  the Terminal's own price, up to 10 seconds old. It is a check before the buy, not a cap on the price paid: the buy
+  then goes at the market with the preset's slippage, so the fill can end up above that line by as much as that
+  slippage allows.
 - **A copy's buy gets one try.** When that try fails, the buy ends `failed` at once with the reason of the try and is
   not tried again: a second try seconds later would buy at a price that has already run, and by then the wallet may
   be out. A buy that got no try at all within 30 seconds ends `not_started`.
@@ -3220,7 +3222,7 @@ what changes, `null` clears an optional value)
 | `sizePercent` | number | with `wallet_percent` | unchanged | percent points of the wallet's own buy, 0.01 to 100 |
 | `sizeCapUsd` | string or number | with `wallet_percent` | unchanged | the most one copy may spend, USD |
 | `minWalletUsd` | string or number | new rule | unchanged | the wallet's buys smaller than this many USD are not copied; `"0"` = any size |
-| `maxPriceAbovePercent` | number | new rule | unchanged | percent points, 0 to 10000: no copy while our price (up to 10 seconds old) is more than this above the price the wallet bought at; a check before the buy, not a cap on the price paid; 0 = not above the wallet's price at all |
+| `maxPriceAbovePercent` | number | new rule | unchanged | percent points, 0 to 10000: no copy while our price is more than this above the price the wallet bought at (Solana: the buy's own quote, our fee left out, right before signing; other chains: our price, up to 10 seconds old); a check before the buy, not a cap on the price paid; 0 = not above the wallet's price at all |
 | `stopLossPercent` | number or `null` | no | none | stop loss on every copy, percent below our entry price, 0.1 to under 100; goes a little against copying: the wallet may sit through a −99 % fall, and the stop can sell the copy before the wallet sells |
 | `takeProfitPercent` | number or `null` | no | none | take profit on every copy, percent above our entry price, 0.1 to 10000 |
 | `followSells` | boolean | no | | no longer exists (05.12): a copy is always sold when the wallet sells. `false` is refused with `invalid_argument` and nothing is saved; `true` changes nothing. Leave it out |
@@ -3581,7 +3583,8 @@ token when the wallet bought);
 `refused` = the Terminal refused it, `reason` is the same code `buy_token`
 answers with (`price_above_limit`, `limit_per_trade`, `limit_daily`, `insufficient_balance`, `insufficient_native_reserve` = at that
 moment less SOL than the reserve plus the buy's network fee (read `get_my_balances` before asking for a top-up: it may
-have been topped up since), `trading_mode_off`, `agent_stopped`, …); `failed` = the buy was placed and did not execute, `reason` is its `failCode`: `token_high_risk`,
+have been topped up since), `trading_mode_off`, `agent_stopped`, `wallet_trade_dropped` = the wallet's trade was
+seen before the network confirmed it and was not confirmed within about 1 s, so nothing was bought and nothing was signed, …); `failed` = the buy was placed and did not execute, `reason` is its `failCode`: `token_high_risk`,
 `price_moved`, `no_route`, `execution_failed` (the transaction could not be completed; `get_trade_status` says why: `failText`, or
 `lastAttemptFailText` when the buy's 30 seconds ran out after a try):
 a copy's buy lives 30 seconds from placing and `reason` is why its try failed; `not_started` = it got no try within
@@ -3729,6 +3732,10 @@ Limits are per account, shared by every agent the person connected; see [Limits,
 (try again in a minute).
 
 ## Changelog
+
+- 2026-12-17: Copy Trading (server 0.5.53): a new outcome, `wallet_trade_dropped` (a `refused` row), for a copy's buy
+  of a wallet trade the server heard before the network confirmed it and that was not confirmed within about 1 s; nothing is
+  bought or signed.
 
 - 2026-12-16: `get_wallet_copyability` (server 0.5.52): the follower trades 1.5 s after the wallet, not 3 s:
   `copyEntry`, `copyRounds` and `history` price its entry and each sale 1.5 s after the wallet's trade. Rounds kept

@@ -100,10 +100,10 @@ There are no defaults. A rule without these three is refused, and you never pick
    of what it buys, at most 50 USD").
 2. **The smallest wallet buy worth copying**, in USD ("only its buys of 500 USD and more"; "0" = any size).
 3. **How far the price may have run** when the copy is bought: percent above the price the wallet bought at ("do not
-   buy if the price is already 10 % above its price"). Say what it is: a check before the buy, on the Terminal's own
-   price, which can be up to 10 seconds old. The buy then goes at the market with the preset's slippage, so the
-   price paid can end up a few percent above that line (in a test: a 25 % ceiling, checked at +23.6 %, filled at
-   +27.8 %). It is not a cap on the price paid.
+   buy if the price is already 10 % above its price"). Say what it is: a check right before the buy. On Solana it is
+   checked on the quote of the buy itself, our fee left out; on BNB Chain, Base and Robinhood Chain on the Terminal's
+   own price, up to 10 seconds old. The buy then goes at the market with the preset's slippage, so the price paid can
+   end up above that line by as much as that slippage allows. It is not a cap on the price paid.
 
 Offer, and set only if the person wants them: a stop loss and a take profit on every copy (percent from the copy's own
 entry price), which chains, the most the rule may spend

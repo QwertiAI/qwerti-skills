@@ -3,6 +3,18 @@
 What changed for people who connect their own AI agent (Claude Code, Cursor, Codex, the Claude and ChatGPT apps, a custom
 bot) to Qwerti Terminal over MCP. Newest first. Each line is written in the same change that ships it.
 
+## 2026-12-17
+
+- **Copy Trading buys only what really happened on chain.** The server hears many wallet trades a fraction of a second
+  before the network confirms them; on Solana a copy's buy is now signed only once the wallet's own trade is
+  confirmed. A wallet trade not confirmed within about 1 s is journaled `wallet_trade_dropped` and nothing is bought. Server
+  0.5.53, plugin 0.4.34.
+
+- **Copy Trading on Solana no longer skips a wallet's buy over slippage.** The only price limit of a copy's buy is the
+  rule's `maxPriceAbovePercent` over the wallet's own price, checked on the Terminal's quote right before signing;
+  above it the buy is `price_above_limit` with our price as `referencePriceUsd`. The preset's slippage still protects
+  the transaction itself. EVM copies are checked as before.
+
 ## 2026-12-16
 
 - **Wallet Deep Research counts a follower 1.5 seconds behind the wallet, about when a copy lands now.**
