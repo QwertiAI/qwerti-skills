@@ -21,9 +21,16 @@ Not for studying a wallet first (use `wallet-review`), and not for a one-off buy
 
 ## How it works: say this to the person before the first rule
 
-- When the wallet buys a token, the server buys a copy from their Terminal wallet a few seconds later, so usually at a
-  slightly different price. Only the wallet's first buy of a token is copied; its top-ups of a token the rule already
-  holds are not.
+- When the wallet buys a token, the server buys a copy from their Terminal wallet: it sends the copy about 0.7 s after
+  it hears the wallet's trade on Solana, and about 1.5 s after on BNB Chain and Robinhood Chain (not measured on Base
+  yet), so the copy usually gets a slightly different price.
+  Only the wallet's first buy of a token is copied; its top-ups of a token the rule already holds are not.
+- **On BNB Chain, Base and Robinhood Chain, keep a little of the chain's coin in the copying wallet** (BNB on BNB
+  Chain, ETH on Base and Robinhood Chain): then each copy pays its own gas, goes out fastest and costs least. Without
+  it Qwerti pays the gas, and such a copy goes out several seconds later, costs an extra 0.03 USD a trade on Base,
+  0.10 USD on BNB Chain and 0.40 USD on Robinhood Chain (at most 2 % of the trade), and a trade under 2 USD on Base,
+  5 USD on BNB Chain or 20 USD on Robinhood Chain does not go out at all (`gas_unavailable`): a small copy is not
+  bought, and the sale of a copy worth less than that fails the same way. Say this before the first rule on these chains.
 - **The copy exits the way the wallet does.** When the wallet sells part of that token, the copy sells the same share
   of its own: the wallet sells 30 % of what it held, the copy sells 30 %. The server reads that share on chain (what the
   wallet held right before its sale and what it holds now), not from the feed's dollar figure. The rest of the copy
@@ -79,9 +86,8 @@ Not for studying a wallet first (use `wallet-review`), and not for a one-off buy
   pay its own gas and Qwerti pays it, a charge for that gas: about 0.03 USD on Base, 0.10 USD on BNB Chain and
   0.40 USD on Robinhood Chain per trade, never more than 2 % of the trade. So with the chain's coin in the wallet a
   copy bought and sold through Relay costs up to about 1 % there too, and without it a small copy costs more (a
-  20 USD copy on BNB Chain: about 1 % per trade, 2 % bought and sold). So before copying on these three chains,
-  tell the person to keep some of the chain's coin in the wallet for gas: a trade that pays its own gas costs less
-  than one whose gas Qwerti pays. An ordinary Terminal trade (by hand, a limit order, an agent's `buy_token` or
+  20 USD copy on BNB Chain: about 1 % per trade, 2 % bought and sold; the chain's coin in the wallet avoids it, see
+  above). An ordinary Terminal trade (by hand, a limit order, an agent's `buy_token` or
   `sell_token`) pays 0.25 %. The fee is inside the trade, so `spentUsd` and `receivedUsd` already count it.
 - The person's own Terminal wallets cannot be copied, nor a burn or null address (`0x…dEaD`, `0x000…0`): it takes
   in tokens every minute and trades nothing.
@@ -361,7 +367,7 @@ already more than 10 % above its price, stop loss −25 % on every copy, sell wh
 computer off. Stop it any time: "stop copying alpha".
 
 Last 24 hours, alpha:
-10:31 it bought BONK at 0.0000213 USD (1,900 USD). Copied 4 s later: 20 USD at 0.0000215 USD (+0.9 %), stop −25 %. Open.
+10:31 it bought BONK at 0.0000213 USD (1,900 USD). Copied 1 s later: 20 USD at 0.0000215 USD (+0.9 %), stop −25 %. Open.
 11:02 it bought WIF again: skipped, the rule already holds WIF.
 11:40 it sold 40 % of its WIF: your copy sold 40 % too, 6.48 WIF for 9.24 USD; 9.72 WIF left, stop and take profit cut to it.
 11:52 it sold the rest of its WIF: your copy sold its 9.72 WIF for 13.40 USD and is closed.

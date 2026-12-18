@@ -5,6 +5,28 @@ bot) to Qwerti Terminal over MCP. Newest first. Each line is written in the same
 
 ## 2026-12-17
 
+- **Wallet Deep Research counts a follower 0.8 seconds behind the wallet on Solana and 1.5 seconds on EVM chains.**
+  That is about how soon Copy Trading sends a copy after it hears the wallet's trade: about 0.7 s on Solana, about
+  1.5 s on BNB Chain and Robinhood Chain. `get_wallet_copyability` prices a Solana follower's entry and each of its
+  sales at the end of the wallet's own second (was the next one, at 1.5 s); on BNB Chain, Base and Robinhood Chain
+  nothing changes. Kept Solana rounds get the new moments on the wallet's next call. Server 0.5.55, plugin 0.4.36
+  (`wallet-deep-research`).
+
+- **Copy Trading: an EVM copy's first sale no longer waits for an approval.** Right after a market buy fills on BNB
+  Chain, Base or Robinhood Chain (a copy's or one your agent made), the server approves the bought token for its sale
+  in the background, so the sale goes out without that step (it took a median 1.2 s on Robinhood Chain sales on 17.12).
+  A wallet's trade paid in the chain's own coin through a Uniswap v4 pool is now read straight from the chain, so its
+  copy no longer waits for the backup feed. The `copy-trade` skill says how soon a copy goes out after the server
+  hears the wallet's trade (about 0.7 s on Solana, about 1.5 s on BNB Chain and Robinhood Chain), and why to keep a
+  little of the chain's coin in the copying wallet on BNB Chain, Base and Robinhood Chain: without it Qwerti pays the
+  gas, and the copy goes out several seconds later, pays 0.03–0.40 USD more a trade (at most 2 % of it), and a trade
+  under 2 USD on Base, 5 USD on BNB Chain or 20 USD on Robinhood Chain does not go out. Server 0.5.55, plugin 0.4.36
+  (`copy-trade`).
+
+- **Trading mode off reaches your agent's market trades within an hour.** A `buy_token` or `sell_token` placed up to
+  an hour after you turn Trading mode off (was 10 minutes) ends `failed` with `trading_mode_off` before anything is
+  signed; limit orders, stops and take profits read it every time, as before. Server 0.5.55.
+
 - **Copy Trading on BNB Chain, Base and Robinhood Chain: the same price rule as on Solana, and copies about half a second
   sooner.** A copy's buy there no longer stops over slippage either: its only price limit is the rule's
   `maxPriceAbovePercent` over the wallet's own price, checked on the Terminal's quote right before signing. The server
