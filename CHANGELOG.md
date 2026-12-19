@@ -5,6 +5,13 @@ bot) to Qwerti Terminal over MCP. Newest first. Each line is written in the same
 
 ## 2026-12-19
 
+- **Wallet Deep Research no longer gives the price at one moment after a wallet's buy.** The prices 1 minute, 5 minutes,
+  1 hour and 24 hours after an entry are gone from `get_wallet_copyability` for every wallet: one moment says nothing
+  about how high the price went in between. How high it went (the traded highs over 5 minutes, 1 hour and 24 hours) and
+  the follower with take profits are measured only for the wallets Qwerti's feed tracks (the KOL and Smart Money lists
+  and the wallet base); for any other wallet the agent says so. A first look at a wallet now takes about half the reads
+  and answers in about 6 to 8 seconds instead of 10 to 11. Server 0.5.58, plugin 0.4.38 (`wallet-deep-research`).
+
 - **Wallet Deep Research: how high the price went after a copy's entry, and a follower with take profits.** For a
   wallet Qwerti's trade feed hears (the KOL and Smart Money lists and the wallet base), `get_wallet_copyability` builds
   its 7- and 30-day history in the background from the trades the feed kept, so the call no longer waits on price reads

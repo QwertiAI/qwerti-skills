@@ -1,6 +1,6 @@
 ---
 name: wallet-deep-research
-description: Research one wallet or a list of wallets in depth with Qwerti Terminal - who is behind it, how old it is, how it trades (how long it holds, how early in a token's life it buys, how it builds and exits positions, its sizes, when in the day it trades), what its results come from, the sales of tokens it never bought, what it holds and does now, how the price moved after its latest buys and the price a follower meets 0.8 s (Solana) or 1.5 s (EVM) after them, what the positions it sold out of brought, how it enters and leaves each round and what a follower got by its exit - so you can tell what kind of trader it is and whether following it is worth it. Use when the person asks for a deep dive, a full research or due diligence on a wallet or a list of wallets, who a wallet really is, how it trades, how many wallets of a list are real traders and how many bots, or whether to copy or follow it. Read-only; a quick look is wallet-review.
+description: Research one wallet or a list of wallets in depth with Qwerti Terminal - who is behind it, how old it is, how it trades (how long it holds, how early in a token's life it buys, how it builds and exits positions, its sizes, when in the day it trades), what its results come from, the sales of tokens it never bought, what it holds and does now, the price a follower meets 0.8 s (Solana) or 1.5 s (EVM) after its buys, what the positions it sold out of brought, how it enters and leaves each round and what a follower got by its exit - so you can tell what kind of trader it is and whether following it is worth it. Use when the person asks for a deep dive, a full research or due diligence on a wallet or a list of wallets, who a wallet really is, how it trades, how many wallets of a list are real traders and how many bots, or whether to copy or follow it. Read-only; a quick look is wallet-review.
 ---
 
 # Wallet Deep Research
@@ -138,13 +138,6 @@ The same units, `unchecked` and `failedChainIds` as above, for its own reads. It
 itself, at its own moment, so on a busy wallet their counts differ. Never set a count of one against a count of the
 other.
 
-- `follow`: its latest first buys of different tokens with a full hour behind them, and how the price moved after
-  each from the price the wallet itself paid: at the end of the minute after the buy, at 5 minutes, at 1 hour, and the
-  highest price within the hour. It is the price path of the tokens the wallet picks, on minute candles and on 10 buys:
-  it says nothing about what a copy gets, and is never a reason for or against Copy Trading (a copy enters seconds
-  after the wallet and leaves when the wallet leaves: that is `copyEntry`, `copyRounds` and `history`). Quote it only
-  when the person asks about entering by themselves after seeing a buy. An entry without candles is left out and named
-  in `unchecked` (`follow.entries`).
 - `copyEntry`: the price met by a follower who buys the follower's delay after each of the wallet's buys (0.8 s on
   Solana, 1.5 s on BNB Chain, Base and Robinhood Chain; Copy Trading sends a copy about 0.7 s after it hears the
   wallet's trade on Solana, about 1.5 s on BNB Chain and Robinhood Chain; Base not measured yet), on its first buys of up to 100 tokens among the trades read, newest first (`entries`, back to
@@ -153,13 +146,7 @@ other.
   when the person follows it on one chain). The wallet's price = what it paid on average for its buys of the token in
   the second of its first buy. `gapMedianPercent` and `gapP90Percent`: where that price stood against what the wallet
   paid, below it when negative (median and 90th percentile of price at the follower's delay / the wallet's price − 1); `gapOver30Share` and
-  `gapOver100Share`: the percent of `measured` where it stood more than 30 % and more than 100 % above. `after1m` and
-  `after5m`: from that price at the follower's delay, the median change 1 and 5 minutes after the buy and the percent of entries where
-  the price was then higher (`higherShare`), each over its own `measured`. They are two single moments, not the highest
-  or the lowest price in between, and not a copy's result: a copy is sold when the wallet sells. Set them beside how
-  long the wallet holds (`medianHoldMinutes`, `holdShares`): quote them only for a wallet that usually holds longer
-  than that minute or those 5 minutes; for a wallet that leaves within seconds they say nothing about a copy, and are
-  never given as a reason against one. Historical prices, not fills: no fee and no
+  `gapOver100Share`: the percent of `measured` where it stood more than 30 % and more than 100 % above. Historical prices, not fills: no fee and no
   slippage; the wallet's price comes from its trade history and can be 1-3 % off its exact fill, so a share near +30 %
   or +100 % is approximate. Say the delay of the wallet's chain with each figure (the examples here are a Solana
   wallet's). Give each figure with its sample: "on 100 of its first buys since 8 December, the price 0.8 s
@@ -180,13 +167,11 @@ other.
   rounds since 8 December, a follower 0.8 s behind it made a median −32 % and was in profit on 19; the wallet itself a median +0.2 %, in profit on 51".
 - `history`: a period, where `copyEntry` and `copyRounds` are the latest 100. Qwerti keeps the wallet's rounds from
   every call for 90 days and counts the last 7 and the last 30 days by when each round began (`days7`, `days30`). Each
-  window: the rounds that began in it, how many had a price at the follower's delay, the entry gap as in `copyEntry`, where the price
-  went 1 minute, 5 minutes, 1 hour and 24 hours after a follower's entry, and on its closed rounds what such a follower
+  window: the rounds that began in it, how many had a price at the follower's delay, the entry gap as in `copyEntry`, and on its closed rounds what such a follower
   got: the median, the share in profit, the equal-stake total (the same money on every round, the results added
   up, in percent of one stake: +350 = 3.5 stakes won), the deepest fall of that running total, the longest run of
   losing rounds in a row and the three best rounds' part of all the profit; beside it the wallet's own median, share in
-  profit and equal-stake total on the same rounds. The copy's result is `follower`; the prices 1 minute, 5 minutes,
-  1 hour and 24 hours after the entry are single moments, read as in `copyEntry`, never the result.
+  profit and equal-stake total on the same rounds. The copy's result is `follower`.
   Past prices, no fee, no slippage: a real copy gets less, say so.
   `coveredSince` = from when the kept history has no gap. A window that starts before it is short and is named in
   `unchecked` (`not_covered`): give the days it really covers ("over the 2 days on record", never "over 30 days"). The
@@ -196,8 +181,7 @@ other.
   that the record will be longer next time.
   A wallet Qwerti's own trade feed hears (the KOL and Smart Money lists and the wallet base) is different: its
   `history` is built in the background from the trades the feed kept, from when the feed first heard it and at most 30
-  days back, so for a wallet added a few days ago it covers those days; `after1m`–`after24h` are not asked for it
-  (present only from rounds an earlier call kept, then over that older part only). Each
+  days back, so for a wallet added a few days ago it covers those days. Each
   window of such a wallet has `highs`: the highest price that traded with at least 1,000 USD within 5 minutes, 1 hour
   and 24 hours after a follower's entry, against the follower's entry price, a median over the entries whose window
   was read (`traded` of `measured` had that much trading; a thin wick does not count). It is how far the price went
@@ -205,7 +189,9 @@ other.
   24-hour high reached +10, +50 and +100 %. `takeProfits`: a follower selling a third at +10 %, a third at +50 % and
   the rest at +100 % (what is left at the wallet's last sale), on the closed rounds measured: set it beside its own
   `withWallet` (selling with the wallet on the same rounds), not beside `follower`, when the person asks whether to copy
-  with take profits. Give each with its sample, as above.
+  with take profits. Give each with its sample, as above. `highs`, `touched24h` and `takeProfits` are measured only for
+  wallets Qwerti's feed tracks: for any other wallet they are absent (`not_covered`), and you tell the person that how
+  high the price went after a copy's entry is measured only for the wallets Qwerti tracks.
 
 ## Who the wallet is: how to read the pattern
 
@@ -236,12 +222,9 @@ token, the copy sells the same share of its own; when the wallet holds none afte
 
 What such a copy got is measured: `follower` in `history` and in `copyRounds` (in 0.8 s after the wallet's first buy on Solana
 and 1.5 s on EVM chains, out as long after each of its sales), with the price a copy meets on entry in `copyEntry`. Whether the wallet pays its
-followers is answered from these and from nothing else. A price at a fixed minute or hour after a buy (`follow`,
-`after1m`, `after5m`, `after1h`, `after24h`) is not a copy's result: the copy leaves when the wallet leaves, within
-seconds if the wallet holds for seconds.
+followers is answered from these and from nothing else.
 
-Entering by themselves after seeing a buy is not what this skill answers. Only when the person asks about exactly
-that: one sentence from `follow`, the price path they would have met a minute and later after its buys.
+Entering by themselves after seeing a buy is not what this skill answers.
 
 Call the feature by its name, Copy Trading, in whatever language you answer: it is Qwerti's own, not something the
 person has to find elsewhere. Today a copy rule is set through an AI agent connected to Qwerti over MCP (skill
@@ -270,8 +253,7 @@ Then four points, in this order (the numbers in the examples are made up: yours 
    850 USD: that sets the size of a copy and the smallest buy worth copying"; "the pools of its latest tokens hold
    5 000 to 20 000 USD: a copy far smaller than that passes without moving the price" (where the reads show the
    liquidity; `get_token_info` when it matters); for a Solana wallet "0.8 s after its buys the price is a median 32 % above what it paid, and
-   more than 30 % above on 54 of 100: a price ceiling of +30 % skips about half of its buys" (`copyEntry`, never
-   `follow`). You give the wallet's numbers, the person picks the values.
+   more than 30 % above on 54 of 100: a price ceiling of +30 % skips about half of its buys" (`copyEntry`). You give the wallet's numbers, the person picks the values.
 3. What a copy does differently from this wallet, two facts at most and only where its numbers make them matter, each
    with its number and without a judgement: "it adds to 62 % of its positions: the copy takes the first buy only"; "it
    sells 70 % of positions in parts: the copy sells the same share at each, and sales seconds apart come out as one".
