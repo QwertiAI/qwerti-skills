@@ -3,6 +3,16 @@
 What changed for people who connect their own AI agent (Claude Code, Cursor, Codex, the Claude and ChatGPT apps, a custom
 bot) to Qwerti Terminal over MCP. Newest first. Each line is written in the same change that ships it.
 
+## 2026-12-19
+
+- **Wallet Deep Research: how high the price went after a copy's entry, and a follower with take profits.** For a
+  wallet Qwerti's trade feed hears (the KOL and Smart Money lists and the wallet base), `get_wallet_copyability` builds
+  its 7- and 30-day history in the background from the trades the feed kept, so the call no longer waits on price reads
+  for it. Each window adds the highest price that traded with at least 1,000 USD within 5 minutes, 1 hour and 24 hours
+  after a follower's entry (a thin wick does not count), how often the 24-hour high reached +10, +50 and +100 %, and
+  what a follower selling in thirds at +10 %, +50 % and +100 % got, beside selling with the wallet on the same trades.
+  The single prices 1 minute to 24 hours after the entry are no longer asked for such a wallet. Server 0.5.57, plugin 0.4.37 (`wallet-deep-research`).
+
 ## 2026-12-17
 
 - **Wallet Deep Research counts a follower 0.8 seconds behind the wallet on Solana and 1.5 seconds on EVM chains.**

@@ -194,6 +194,18 @@ other.
   wallet has made more trades than one read holds (about 1,000 on Solana, about 200 per chain elsewhere): for a busy
   wallet that is about a day; after a longer pause the record starts again from that call. Never promise the person
   that the record will be longer next time.
+  A wallet Qwerti's own trade feed hears (the KOL and Smart Money lists and the wallet base) is different: its
+  `history` is built in the background from the trades the feed kept, from when the feed first heard it and at most 30
+  days back, so for a wallet added a few days ago it covers those days; `after1m`–`after24h` are not asked for it
+  (present only from rounds an earlier call kept, then over that older part only). Each
+  window of such a wallet has `highs`: the highest price that traded with at least 1,000 USD within 5 minutes, 1 hour
+  and 24 hours after a follower's entry, against the follower's entry price, a median over the entries whose window
+  was read (`traded` of `measured` had that much trading; a thin wick does not count). It is how far the price went
+  after a copy bought, the room a take profit had, never the copy's result. `touched24h`: the percent of entries whose
+  24-hour high reached +10, +50 and +100 %. `takeProfits`: a follower selling a third at +10 %, a third at +50 % and
+  the rest at +100 % (what is left at the wallet's last sale), on the closed rounds measured: set it beside its own
+  `withWallet` (selling with the wallet on the same rounds), not beside `follower`, when the person asks whether to copy
+  with take profits. Give each with its sample, as above.
 
 ## Who the wallet is: how to read the pattern
 
