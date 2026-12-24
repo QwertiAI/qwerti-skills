@@ -1,6 +1,6 @@
 ---
 name: buy-with-tp-sl
-description: Buy a token now with a stablecoin from the person's Qwerti Terminal wallet and attach take profit and stop loss. Use when the person says buy, ape, get in, with an amount and levels. Real, irreversible trade; needs a key with Auto trading on. For a position already held use protect-positions.
+description: Buy a token now with a stablecoin from the person's Qwerti Terminal wallet and attach take profit and stop loss, a trailing stop, a stop to break-even or an exit by time. Use when the person says buy, ape, get in, with an amount and levels. Real, irreversible trade; needs a key with Auto trading on. For a position already held use protect-positions.
 ---
 
 # Buy with take profit and stop loss
@@ -18,7 +18,7 @@ Not for research only (use `check-token`) and not for a price-triggered buy (use
 
 ## What you need from the person
 
-Token (name or address, and the chain if the symbol exists on several), amount in USD of the chain's stablecoin, and the TP and SL levels. If the person gave all of it, go ahead. If the token or amount is missing, ask. If TP or SL is missing, ask once whether they want them, and do not invent levels. Never round an amount up.
+Token (name or address, and the chain if the symbol exists on several), amount in USD of the chain's stablecoin, and the TP and SL levels. If the person gave all of it, go ahead. If the token or amount is missing, ask. If TP or SL is missing, ask once whether they want them, and do not invent levels. A trailing stop, a move to break-even or a sale by time only when they ask, with their numbers. Never round an amount up.
 
 Trading works only on Solana 792703809, BNB Chain 56, Base 8453 and Robinhood Chain 4663, paid in that chain's stablecoin. There is no withdraw or transfer tool; if asked, say it does not exist and the person withdraws in the Terminal.
 
@@ -32,11 +32,12 @@ Trading works only on Solana 792703809, BNB Chain 56, Base 8453 and Robinhood Ch
 6. Confirm. If the person already named token and amount, restate them in one line and proceed. If they did not, name token, chain, amount and the TP and SL levels and wait for a yes.
 7. `buy_token` with `chainId`, `tokenAddress`, `amount` (the stablecoin to spend, a decimal such as `"50"`, ≈ USD), optional `slippagePercent` (percent points; omit for Auto), `takeProfit`, `stopLoss` and a fresh `idempotencyKey`. Optional `payToken` only if the person names a stablecoin.
    - `takeProfit` and `stopLoss` are objects with exactly one of `priceUsd` (a level, USD per token, decimal string) or `percent` (distance from the actual entry price: `{ "percent": 50 }` = +50 % for take profit, `{ "percent": 20 }` = −20 % for stop loss). The entry is the stablecoin paid ÷ the tokens received, so the swap's fees and price impact are inside it; the network fee in SOL, BNB or ETH is not. "+50 % / −20 %" maps to `percent`; "sell at 0.002 USD" maps to `priceUsd`. The legs are sells that wait until the buy fills. Tell the person the resulting levels.
+   - Smart exits, run by Qwerti's server with no agent online: `trailingStop: { "dropPercent": 25 }` sells once the price falls 25 % from its highest since the fill, counted from the price paid (`activateAtPercent` inside it starts it only after a rise over the entry), `breakEvenAtPercent: 30` moves the stop to the entry price after +30 %, `exitAfterMinutes: 360` sells what is left 6 hours after the fill. Tell the person: the server reads the price about once a minute, so on a coin that lives for minutes (most fresh memecoins) the high is caught late and the sale comes lower than 25 % under the real top; a trailing stop does not save from the creator pulling the liquidity, the price then falls between two trades; with no `stopLoss`, and until the rise is reached, nothing sells on a fall; a sale at the entry price still loses the fees.
    - Omit `payToken` and `slippagePercent` unless the person named them. Auto slippage is sized from the pool's liquidity: 2 % at 200,000 USD or more, 3 % from 50,000, 4 % from 25,000, 5 % from 10,000, 10 % below, 5 % when liquidity is unknown, plus room for a known token tax. The worst fill is about twice the slippage plus the fee above the price measured when the buy was placed; past that the buy fails `price_moved` and nothing is bought.
    - Leave `takeProfit` and `stopLoss` out if the person declined protection.
    - `idempotencyKey` is a new unique string for each trade the person intends. If a call times out or the answer is unclear, retry with the SAME key: the server returns the same order instead of buying twice. A new key means a new trade, so never make one for a retry.
 8. The call waits up to 15 seconds. Follow the answer's `next`: `final` = done; `poll` = still running, call `get_trade_status` with `orderId` every few seconds, a handful of times (`lastAttemptFailText` says why a try failed while the Terminal retries); `check_positions` = sent but not confirmed, never buy again. If it is still running, give the person the `orderId` and stop polling. If it ended `failed` or `cancelled`, relay `failText` in plain words and do not buy again on your own. The answer's `orders[0]` is the buy (`status`, `done`, `fills` with `spentUsd`, `receivedUsd`, `txHash`, `explorerUrl`); the TP/SL legs follow it. `remainingDailyUsd` is what the key may still buy in the rolling 24 h (`null` = Unlimited).
-9. Report: token, amount spent, price, status, and the TP and SL legs. The TP and SL orders start working when the buy fills: in the answer of a filled buy they read `active` with their `triggerPriceUsd` and `expiryAt`. A leg still `waiting_parent` after a filled buy had not armed yet when it was read: check it with `get_trade_status` before telling the person the position is protected. Each leg expires 7 days after the fill (its `expiryAt`): tell the person, and offer to extend it with `update_order` `expiryAt` (at most 30 days from now) or to keep it with `protect-positions`.
+9. Report: token, amount spent, price, status, and the TP and SL legs. The TP and SL orders start working when the buy fills: in the answer of a filled buy they read `active` with their `triggerPriceUsd` and `expiryAt`. A leg still `waiting_parent` after a filled buy had not armed yet when it was read: check it with `get_trade_status` before telling the person the position is protected. Each leg expires 7 days after the fill, 30 with a smart exit (its `expiryAt`): tell the person, and offer to extend it with `update_order` `expiryAt` (at most 30 days from now) or to keep it with `protect-positions`.
 
 Cost: 3 units (search, balances, quote); 5 when `rules.md` exists (its check reads the orders list, free, positions and prices); 10 when the rules set a minimum Safety score; 8 with a Safety check the person asked for without rules. The buy and following it with `get_trade_status` are free.
 
@@ -104,3 +105,5 @@ Short, with currency and percent signs. End with what is still open (a leg waiti
 > Buy 50 USD of this token, take profit at +50% and stop loss at -20%.
 
 > Put 200 USD into WIF on Solana, take profit at +100% and stop loss at -30%.
+
+> Buy 50 USD of BONK with a trailing stop 25% under the high, and sell what is left after 6 hours.

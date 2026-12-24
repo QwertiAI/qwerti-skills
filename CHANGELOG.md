@@ -3,6 +3,255 @@
 What changed for people who connect their own AI agent (Claude Code, Cursor, Codex, the Claude and ChatGPT apps, a custom
 bot) to Qwerti Terminal over MCP. Newest first. Each line is written in the same change that ships it.
 
+## 2026-12-23
+
+- **Your agent now hears when a trade rolled back because of slippage.** On Base, BNB Chain and Robinhood Chain a trade
+  that was sent and came back because the price had moved past your slippage used to say only that it failed. Now it says
+  so, in words to pass on and as `failReason: slippage-exceeded`, and your agent can offer you a repeat with a larger
+  slippage instead of guessing. `onchain-reverted` now means another reason, or a route that gave none. Nothing to update.
+- **A long backtest is not lost to a restart.** If our server restarts or its database is busy while a backtest counts its
+  cases or runs, it goes on by itself from what it had saved, and your agent can say how many days of the period are counted.
+  On Beginner, trying another stop on the same event and dates the same day is still the same one of your 3 free backtests.
+  Three figures got more honest: a buy nobody could have made (from an emptied pool, or one too small for the sum, by the same
+  slippage a live order has) is not counted, and the list of trades shows the very buys the report counts. And what a
+  trade loses to the size of the pool now matches real quotes (before, it came out about twice as much), and a coin still on its
+  launchpad's curve pays that launchpad's own fee. Reports of version 3 are not compared with earlier ones.
+  Server 0.5.82, plugin 0.4.63.
+- **Backtest a rule before it gets your money.** Tell your agent an idea ("buy 20 USD when 5 Alpha wallets buy one token
+  within 15 minutes and it breaks its high, stop 30 %, take profit 50 %") and it plays the rule on the past: every time
+  it happened since 20 September 2026, not a sample. First it counts, for free: how often it happened, what is left after
+  each filter, and what the full test costs. On your yes every case is bought a few seconds after its event and sold by
+  your exits, at the prices of those minutes, with slippage by the size of the pool, fees and the token's own tax. The
+  report says what it made or lost, whether one lucky token did it all, the worst losing run, how much money you would
+  have needed at once, and what could not be checked; up to five ways to sell stand side by side. What you tested is set
+  as a live rule with the same words. Price: 3 units a case; on Beginner no units, 3 backtests a month. A token too old or
+  too young for your filters makes no case and costs nothing. Three new tools
+  (`backtest_rule`, `run_backtest`, `get_backtest`) and the skill `backtest`. The past is not a promise. Server 0.5.81,
+  plugin 0.4.62.
+- **Two new filters for event rules, and "any one of these".** A rule can now ask how the token trades at that very
+  moment: how far its price is from the highest price of the last hour, 4 hours or day (0 and above = a breakout), and
+  how many times the last 5 minutes beat its usual volume. And filters can stand in a group where one is enough:
+  "liquidity from 50 000 USD, and a breakout or a volume three times the usual". The numbers are yours, the agent asks. A
+  check costs 1 unit, as before. On a token younger than the window you name the two are not measured and the rule stays
+  silent. Also: when no migrated coins reach us, your agent now says so as it sets a rule on them. And a
+  misspelled setting inside a rule's filters or its buy is now refused with the right names. Before, it was dropped
+  without a word: a buy sent with `stopLoss` instead of `stopLossPercent` was saved with no stop. Server 0.5.80,
+  plugin 0.4.61.
+- **New event: a coin migrated off its launchpad.** Your agent can set a rule on coins the moment they leave Pump.fun,
+  Bonk, Four.Meme and other launchpads for an open pool, and tell you or buy by itself. Filters, each optional, with your
+  own numbers: chain, launchpad, age, market cap, volume, liquidity, holders, the top 10, the developer, snipers,
+  bundlers and insiders, whether the coin has X, a website or Telegram. They cost no units. A coin whose
+  figure was not measured is passed over, and `list_event_rules` shows how many were. Good to know: these figures are true at the migration only, and on some
+  launchpads the creator can empty the pool at any moment, faster than a stop loss sells. Checked live on Solana and on
+  one BNB Chain coin; Base and Robinhood Chain are connected and not yet seen live. Server 0.5.79, plugin 0.4.60.
+- **A stop loss that moves by itself.** Until now a stop stayed where it was put unless your agent woke up and moved it.
+  Now Qwerti's server does it around the clock, with your computer off:
+  - trailing stop: it follows the price up and sells once the price falls your percent from its high; you may have it
+    start only after a rise you name;
+  - break-even: after your rise over the entry the stop moves to the entry price;
+  - exit by time: what is left is sold after your number of minutes, up to 30 days, also when you sold a part by hand
+    before.
+  They go with a buy, a limit buy, a position you already hold and the buy of an event rule, a ladder of take profits
+  included. Every number is yours: the agent asks and fills in nothing. Such orders live 30 days instead of 7. Good to
+  know: the server reads the price about once a minute and wants two trades to confirm a high, so on a coin that lives
+  for minutes the high is caught late and the sale comes lower. A trailing stop does not save you from a creator who
+  pulls the liquidity: the price then falls between two trades. Your agent sees them as `trailingStop`,
+  `breakEvenAtPercent` and `exitAfterMinutes`, and their state as `smartExits` in `list_orders`. Server 0.5.78, plugin
+  0.4.59.
+- **A rule that cannot buy anyway no longer uses your units.** With its budget used up, its day's loss or open positions
+  reached or its losing sells in a row, a rule with a minimum liquidity or market cap used to check the token and use a
+  unit for every event. Now it uses none until it can buy again. A rule that also
+  filters by the token itself (liquidity, market cap, age or trading) still uses 1 unit for every event it checks, budget
+  used up or not: the filter decides whether the rule fires at all. The AI Trading page says "From 0 units" for setting and
+  changing a rule, what uses units, and what happens when none are left. The wake script's log now calls a run's cost
+  Claude Code's estimate: on a subscription it is not money charged. Server 0.5.77, plugin 0.4.58.
+- **Event rules: what uses your daily units, all of it.** Until now only filters on the token itself used units. Two more
+  things do now:
+  - a minimum liquidity or market cap in a rule's protection: 1 unit for each event whose token is checked, and still 1
+    when the rule has filters on the token too;
+  - a rule on a developer's sales: 1 unit for each new token when you set the rule or add tokens to it. A developer
+    Qwerti found in the last 24 hours is free, and so is every firing.
+  Everything else about rules stays free. When the day's units run out, a rule whose only check is the
+  minimum keeps telling you about events but buys nothing until the norm starts over (`daily_units_used_up`); a rule on
+  developers that needs more units than you have left is not saved and takes none. `create_event_rule` and
+  `update_event_rule` say how many units they took. Server 0.5.76, plugin 0.4.57.
+
+## 2026-12-22
+
+- **A rule that sells everything now sells everything.** On coins with 18 decimals (BNB Chain, Base, Robinhood Chain)
+  a sale of all a rule had bought could be refused with `insufficient_balance` over a rounding difference far below a
+  cent, and the coin stayed in the wallet. The same went for `sell_token` with the exact amount a buy received. Both
+  now sell it the way a 100 % sale does (a crumb far below a cent stays in the wallet); an amount the wallet really
+  does not hold is still refused. A copy you sold yourself down to such a difference now closes, with its stop, and a
+  rule's take profit or stop left with no more than that is taken off. Server 0.5.75.
+- **A token you just put under technical analysis is said to wait its turn.** The answer used to say that the analysis
+  takes no new token, even when there was room. Waiting tokens are taken every 5 minutes, in the order they were added,
+  while there is room. Server 0.5.75.
+- **The wake script no longer loads your other MCP servers into a run.** Of the servers set up in your Claude Code a
+  run connects only Qwerti, and it tells Claude Code not to load your claude.ai connectors. The key comes from
+  `QWERTI_API_KEY`: it is not on the command line, in a file or in the log, and a key with a space or a line break
+  inside is refused at the start. A run also loads a Qwerti tool's full text only when it needs the tool, so its first
+  request is about 6 to 11 times smaller. `model` in `wake.json` sets the model of the runs; without it they use your
+  Claude Code's default. If you already use the script, copy the new `qwerti-wake.mjs` over the old one. Plugin
+  0.4.56.
+- **The wake script no longer asks for a limit in dollars.** `maxBudgetUsd` in `wake.json` is optional now: the runs
+  use the model set in your Claude Code and spend your subscription limits or your API money, and `runsPer24h` is what
+  holds that down. If you pay by the API you can still set it; Claude Code checks it after an answer arrives, so a run
+  can end above it (a live run on 22 December 2026 with "0.20" cost 1.02 USD). Plugin 0.4.56.
+- **One rule can place a whole ladder of take profits and stops.** "After the buy, four take profits in equal parts every
+  10 %, and the same with stops": give the rule's `buy` up to 10 take profits and up to 10 stop losses, each with its own
+  share of the position. The nearest take profit is paired with the farthest stop, so after each take profit the coins
+  left keep their nearer stops. From the moment of the buy the whole position stands under your nearest stop, and the
+  ladder takes its place usually within seconds. Every number is yours. The stops of one position now count as one losing
+  sale, so a ladder does not pause a rule that stops after two. Server 0.5.74, plugin 0.4.55.
+- **A rule on many tokens' developers says when it needs one more try.** Setting a "the developer sold" rule on many tokens
+  Qwerti has not seen before can take longer than one call: your agent is then told to send the same call again, and only
+  the developers not found yet are looked up. A known token's developer is found at once. Server 0.5.73, plugin 0.4.54.
+- **Checking a token inside an event rule now costs 1 unit.** A rule that looks at the token itself before it fires (its
+  liquidity, market cap, age, volume, trades or price change) uses 1 unit of your daily norm for each event it checks,
+  the same as asking for the token's info. Every other rule stays free. If the day's units run out, such a rule waits,
+  your agent's paid tools stop too, and both go on when your day starts over; your agent sees how many events it missed. `get_usage`
+  shows what your rules spent. A rule on every signal can use the free plan's 500 units in under
+  half an hour, one on all Alpha wallets in about an hour and a half: narrow it to chosen tokens or wallets. Server 0.5.71, plugin 0.4.52.
+- **You set how many times a day the wake script may start your agent.** `runsPer24h` in `wake.json` is now required
+  (1 to 1000), like `trading`: the script has no number of its own and does not start without it. Each run spends your
+  model subscription or API money, and your agent says so before saving it. Plugin 0.4.51.
+- **Your agent can read a token's chart levels and put any token under Qwerti's technical analysis.** `get_token_zones`
+  gives a token's zone map and possible supports, `get_token_signals` its signals and support moments over a window
+  (both 0 units). `update_ta_tokens` puts any token of the four chains under the analysis (1 unit a call plus 5 for each
+  new token; while the analysis takes no new token it waits in a queue; a token unused for 7 days leaves the list), and
+  `get_ta_tokens` shows the list. A chart rule with `myTaTokens: true` follows the tokens on that list, and a chart rule
+  on a token nobody analyses says so when you set it. Server 0.5.70, plugin 0.4.50.
+- **Your agent can act on a rule with nobody at the chat.** The new `event-wake` skill gives you a small script for
+  your computer or server: it checks your rules' feed (no units) and starts your own agent with what fired, one run at
+  a time. You choose what the agent does and whether it may trade (`trading` "on" or "off", no default). A run works
+  in `qwerti-agent/` only, uses the Qwerti tools its `trading` allows, writes only your journal and cannot change your
+  webhook, as long as your own Claude Code settings allow nothing more. Its timings and caps are listed in the skill
+  and may change. Plugin 0.4.49.
+- **An event rule can check the token itself before it fires.** `onlyIf` now takes the token's liquidity, its market cap
+  now, its age, and over the last 5 minutes to 24 hours its volume, trades, buys, sells and price change: "wake me when
+  3 Alpha wallets bought a token, but only if its liquidity is at least $50,000 and it is older than a day". Every
+  number is yours; nothing is filled in. A figure we could not measure never passes, so the rule stays silent rather
+  than wake you on a token nobody measured. An event turned away stays turned away, even if the token changes a minute
+  later, and uses up neither the rule's hourly limit nor its quiet time. Server 0.5.69, plugin 0.4.48.
+- **An event rule can buy and sell by itself.** `create_event_rule` and `update_event_rule` take a trade in `do`:
+  `buy` (USD for each buy, optional take profit and stop loss) or `sell` (the share to sell). The rule trades at the
+  market the moment its event comes, around the clock, as your key: inside its max per trade and max per day, with
+  Auto trading on. Nothing is filled in for you. For a sale you choose what it sells (only what the agent's rules
+  bought, or the whole holding of that coin in the wallet) and what to do with a sell signal that reached us more than
+  2 minutes late (sell anyway, or skip and tell you); your agent asks, never picks. A late event never buys, and a
+  warning signal never buys.
+- **A rule's own limits now hold its buys.** Chains, minimum liquidity and market cap, a budget for open positions, the
+  most you accept to lose on closed sales in 24 hours, open positions at once, a ceiling on the entry price above the
+  event's price: each is checked before every buy, and a buy that fails one is not made and says why in `get_events`.
+  A figure we could not measure counts as a refusal, never as "fine". Sells are never held back.
+- **Pause after losing sales in a row, with your choice of how it ends.** Set the count and choose: the rule waits for
+  you to resume it, or rests the hours you name (1 to 168) and goes on by itself. The agent's key never lifts this
+  pause. There is no rules screen in the Terminal yet, so "waits for you" is lifted through the Terminal's API for now.
+- **Coins you sell by hand are taken off the rule's count within about a minute,** and their cost returns to the
+  rule's budget.
+- **A rule's sale never reaches past what the agent bought.** With "only what the agent's rules bought", two sell
+  signals seconds apart share those coins: the second sells its share of what the first left, never your own coins.
+  Just before each such sale the rule looks at those coins again: what their stop loss, their take profit or you sold
+  in the meantime is not sold a second time.
+- **Pausing or deleting a rule stops its trades at once.** A trade already queued for that rule is not sent, and
+  `get_events` says why. That holds for a rule already paused at its hourly limit too: your pause takes over, and a
+  rule resting after losing sales no longer goes on by itself once paused.
+- **A stop loss never disappears silently.** When every coin of a rule's buy is sold, its leftover take profit and stop
+  loss are taken off; you get the same notice as for any cancel by your agent, also when the agent's key was revoked
+  or Stop agent is on.
+- **Rule trades start switched off.** Until they are switched on for the server, a trading rule does everything but
+  the trade: `get_events` shows `would_buy` or `would_sell` with the figures it decided on, and no order is placed.
+  Switched off again, a trade already queued is not sent either (`rule_trades_off`).
+  Server 0.5.68, plugin 0.4.47.
+- **A developer who sells what he kept after "sold all" sends one more "sold all".** With `only: "all"` the rule fires
+  on each sell that leaves 1 % or less of what he held just before it, so selling that remainder later fires it again;
+  a sell of a holding worth under $0.50 never does. The texts promised one; now they say it.
+- **Re-sending a rule's limit no longer resets its skip count.** When your agent adds a coin to a rule and sends the same
+  hourly limit again, `limitSkipped` keeps counting and the "rule at its limit" bell does not ring again.
+- **One coin the data source fails on no longer costs the others.** In a `dev_sold` rule of many coins, a failure on one
+  coin's developer lookup affects that coin only.
+- **A `skip` rule never pauses, and a skipped event never arrives late.** With `atLimit: skip` the rule keeps going at
+  its own limit and at 300 alike; each event over the limit is skipped once, counted once, and never sent later, while an
+  event that fits the hour always goes out. `list_event_rules` shows `limitSkipped` as one number.
+- **"The developer sold everything" = 1 % or less left.** The extra "what is left is worth under $0.50" condition is gone,
+  so a developer who sold 99.5 % of a large holding is caught; a rule now takes up to 100 tokens.
+- **One more coin or wallet goes into an existing rule.** With 20 rules a key, the agent adds a token or wallet to the
+  list of a rule you already have instead of setting a new one.
+- **Zone prices in the bell and Telegram read in full.** The two bounds of a narrow zone no longer print as one number,
+  and a cheap coin's price no longer prints as an exponent.
+- **A webhook name that points inside counts toward switching the address off,** as any event that never arrived.
+  Server 0.5.65, plugin 0.4.45.
+- **Event rules: your own cap on events an hour, if you want one.** `create_event_rule` and `update_event_rule` take two
+  optional fields. `maxFiringsPerHour` is your limit, 1 to 300 in any hour; `atLimit` is what happens at it: `pause` (the
+  rule stops until you resume it) or `skip` (the rule keeps going, the events over the limit in the last hour are not
+  sent, and sending picks up by itself as the hour moves on; `list_event_rules` shows how many were skipped). Leave both
+  out and nothing changes: 300 events within an hour pause the rule. The agent sets them only when you ask to limit a rule.
+- **A loud chart rule: the agent offers to narrow it first.** A support-zone rule on every token got 300 events in
+  48 minutes in a test and paused itself. Before setting a chart rule on every token, the agent now offers to narrow it
+  to your own tokens, and asks whether you want an hourly limit.
+- **Support-zone events say which zone.** A token can have several possible supports at once. Every
+  `candidate_zone_event` now carries the zone's id, its scale (local, long, global) and its price band, so two touches on
+  one candle no longer read as twins.
+- **One chart moment, one event.** A dip bought back at support used to fire twice at the same second when the price sat
+  on both a map support and a possible support. It fires once now.
+- **A developer's holding when the rule is set: with the time it was read.** The `dev_sold` answer says the minute it read
+  the chain, and that `get_token_info`'s developer share comes from a data source and can lag by minutes; when the chain
+  did not answer in time it says "not measured" instead of saying nothing.
+- **Webhook addresses on your own computer: said up front.** Qwerti sends from the internet and cannot reach your
+  computer. `set_event_webhook` now tells the agent so before it tries: no `localhost`, private IP address or name inside a
+  private network; a public https address works (for a test from your computer, a tunnel service gives one). A name that
+  points into a private network is refused when it is set, with the same explanation, not at the first event. Server
+  0.5.64, plugin 0.4.44.
+
+## 2026-12-21
+
+- **Possible supports no longer fire on old news after a token comes back.** A `candidate_zone_event` rule used to hear
+  `touch`, `entry` or `at_risk` on the first candles of a token the chart engine took back after a break, for a support the
+  price already sat in. Qwerti now keeps what it knew about the token's supports while it is away and reads the candles it
+  missed when it comes back, so the rule hears only what happens from then on. Only a token seen for the first time, a new timeframe of its chart as the token ages, or
+  back after a break longer than its chart's window (8 hours on 1m up to 60 days on 4H), may still do it. Server 0.5.63,
+  plugin 0.4.43.
+- **Event rules: hear the moment a token's developer sells it.** A new kind for `create_event_rule`: `dev_sold`
+  with up to 10 tokens. Each sell of a token by its developer fires seconds after it reaches Qwerti, with how much he sold
+  and what he still holds right after that sell, read on chain in the token's smallest units (and as a share of supply);
+  with `only: "all"` only the sell after which he holds next to nothing (1 % of what he held or less, worth under $0.50),
+  not again on the leftover dust, plus any sell whose holding could not be read, saying so. His wallets are looked up when the rule is set and shown in the rule; a token whose developer is
+  not known is refused, and the answer says when he holds none now (the rule then waits for him to buy again). Tokens he
+  moves to another wallet without selling are not seen. Server 0.5.62, plugin 0.4.42.
+- **Rules on the chart: a signal or a possible support, the moment it happens.** `create_event_rule` takes two more
+  kinds. `signal_trigger` fires on a signal of Qwerti's chart engine on the tokens you name, or on every token it
+  follows: a buying surge, a breakout (up to three firings, from the first attempt to the breakout that held), a dip
+  bought back at support, a failed breakout as a warning, and more; `timeframes` keeps only the charts you want.
+  `candidate_zone_event` fires on the moments of a possible support: found, touched, entered, at risk, broken, became
+  a zone. Each signal comes with the words to tell you and, once Qwerti's chart engine has named the token, its
+  ticker; the feed, Telegram and your webhook say the same words.
+  A token the chart engine does not follow fires nothing, and a rule on every token with a frequent signal is paused
+  within the hour: name your tokens. A filter by trade size or market cap on these kinds, or on your own orders, is now
+  refused instead of keeping the rule silent. Server 0.5.61, plugin 0.4.41.
+- **Limits a rule's trades will keep, and a pause for one key.** `create_event_rule` and `update_event_rule` take
+  `protection`: the smallest liquidity and market cap a token must have, the chains, how many positions at once, the
+  rule's budget (what is left counts the result of its closed sales), the most it may lose in a day on closed sales,
+  a stop after so many losing sales in a row, and how far above the wallet's price it may buy. Each is optional and
+  only what the person names is set. Your agent may tighten them, and bring a rule's end nearer, but never loosen them
+  or move the end later: only the account owner does that. Rules do not trade yet, so for now each firing of a wallet's
+  buy in `get_events` shows `protectionCheck`, what the chain and the two minimums would have said about its token; a
+  token whose liquidity or market cap is not known counts as not measured, never as too small. The account owner can
+  also pause one key and resume it later: the key's waiting buys are cancelled when the pause begins and do not come
+  back, its buys, buy orders and moves of a waiting buy are refused `key_paused`, its copy rules copy no buy (they still read active in `list_copy_rules`) and its
+  event rules stay quiet, while its sells, stop losses, take profits and cancels keep working; `list_event_rules` and
+  `get_usage` show since when. Server 0.5.60, plugin 0.4.40.
+- **Event rules: tell Qwerti once what to watch, and hear it the moment it happens.** Seven new tools. With
+  `create_event_rule` your agent picks what to watch: the trades of wallets you name or of your whole Tracker (only buys
+  or sells, a size or market cap range, chains or tokens), Alpha wallets piling into one token (say 10 KOLs who bought
+  it within the hour and still hold), or your own orders and alerts (a stop filled, an alert reached). Qwerti's server
+  watches around the clock, with the agent offline, and each firing lands within seconds in a feed the agent reads with
+  `get_events` (50 a page, only what is new since the last read), and where the rule says: your Qwerti Telegram bot, or
+  your own server through a signed webhook (`set_event_webhook`: an HTTPS POST, tried again for 81 minutes when the
+  server is down), also straight into a Claude Code routine or a Cursor automation. An event that reached Qwerti more
+  than 2 minutes late says so. `list_event_rules`, `update_event_rule` (pause, resume, change) and `delete_event_rule`
+  manage them; a key changes only the rules it set. The seven cost 0 units of the daily norm. Server 0.5.59, plugin 0.4.39.
+
 ## 2026-12-19
 
 - **Wallet Deep Research no longer gives the price at one moment after a wallet's buy.** The prices 1 minute, 5 minutes,
@@ -99,7 +348,8 @@ bot) to Qwerti Terminal over MCP. Newest first. Each line is written in the same
   orders list cost 1 or 2 units less a run. The limits are beta, set to keep the load in check at the start: if you need
   more, message us on Telegram with your rough numbers.
 - **See what your agents used, by the day.** AI Trading has a new Usage tab, right after Plans and limits, with your
-  usage beside the rules of the limits: today's units against your plan's day and when it resets, or the units of the last 7 or 30 days, split by tool
+  usage beside the rules of the limits:
+  today's units against your plan's day and when it resets, or the units of the last 7 or 30 days, split by tool
   group, each in its own colour (Market, Token, Wallet, Tracking, Account, Trading), a bar for each of the last 30 days with the average, and what
   is left today. Professional and Enterprise share one card with a Standard / Enterprise switch, and What a call costs,
   under the plans across the page, lists each tool's and each skill's cost in a table per category.

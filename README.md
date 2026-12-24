@@ -42,6 +42,18 @@ or run on your machine apart from your agent.
   the Solana priority fee, tip and MEV protection for a single trade. It changes a preset only when you ask or say yes
   to its proposal, never in an unattended round, and shows the values before and after: they are your own trading
   settings in the Terminal too.
+- **Hear it the moment it happens, with your agent offline**: tell Qwerti once what to watch: wallets or your whole
+  Tracker and which trades matter (buys or sells, a size or market cap range, chains or tokens), Alpha wallets piling
+  into one token, or your own orders and alerts. Qwerti's server watches around the clock and writes each firing within
+  seconds to a feed your agent reads when it comes back, and where you choose: your Qwerti Telegram bot, or your own
+  server through a signed webhook (a Claude Code routine or a Cursor automation included).
+- **Test an idea on the past before it gets your money**: your agent counts how often a rule would have fired
+  (Alpha wallets' trades are kept since 20 September 2026, chart signals and possible supports since October), then plays
+  every case at the prices of those minutes, with slippage, fees and token taxes, and compares up to five ways to sell
+  (`backtest`). The same words then switch the rule on.
+- **Let your agent act on it with nobody at the chat**: a small script on your computer or server checks that feed and
+  starts your own agent with what fired, one run at a time; it checks the token, writes what it found to
+  your journal or trades inside your rules (`event-wake`). The runs are your own model's usage; the feed costs no units.
 
 Every tool, its parameters and the units of every field are in [TOOLS.md](TOOLS.md).
 
@@ -243,22 +255,24 @@ nothing else; for other clients copy the `skills/` folder into your client's ski
 |---|---|
 | `check-token` | Spot the red flags before your money is in: Qwerti's 0–100 Safety score, liquidity and its lock, who holds the token and what the Alpha wallets did with it in 24 hours |
 | `token-deep-research` | See who is really behind a token before you buy: who is buying today, whether the volume is real, what the launch insiders still hold, what the dev launched before and where the chart stands |
-| `buy-with-tp-sl` | Enter with your exit already set: a market buy from your Terminal wallet with take profit and stop loss attached in the same step |
+| `buy-with-tp-sl` | Enter with your exit already set: a market buy from your Terminal wallet with take profit and stop loss attached in the same step, or a trailing stop, a stop to break-even and a sale by time that Qwerti's server runs for you |
 | `morning-brief` | Wake up knowing where you stand: what your positions did in 24 hours, which alerts and orders fired while you were away, and what is still open |
 | `alpha-wallets` | Follow the money, not the noise: what the KOLs and Smart Money wallets Qwerti tracks (or only one group) bought net of sells in the time you name, whether they are up on it, and what they hold most |
 | `wallet-review` | Find out if a wallet is worth following: who is behind it, its PnL and win rate over 7 days, 30 days and a year, how it really trades and the tokens it created; track it on your word |
 | `wallet-deep-research` | Know who a wallet, or each wallet of a list, really is before you follow it: how long it holds, how early in a token's life it buys, whether its profit comes from trading or from tokens it never bought, and what a copy of its trades got by its own exits |
+| `backtest` | Find out if your idea would have made money before you put any in: every time it happened is played, not a sample, with where the profit came from, the worst losing run and what could not be checked |
 | `limit-and-alert` | Stop staring at the chart: a limit buy or sell waits at your level, and a price alert finds you in the Terminal and in Telegram |
 | `trending-tokens` | See what the market is chasing right now: the Terminal's Trending list with each token's trading over 5 minutes to 24 hours, plus the newest launches and tokenized stocks; a pick only when you ask |
 | `trade-presets` | Set how you trade once and stop retyping it: slippage, priority fee, tip and MEV protection from one of your 3 presets, tuned for a single trade or changed on your word |
 | `trading-rules` | Keep the agent inside your risk: size per trade and per day, open positions, chains, stop loss, a Safety and liquidity minimum and what never to touch, written once and checked before every trade |
 | `stop-everything` | One word stops the agent: every buy and alert it placed is cancelled at once, it asks before cancelling its stops, and it sells into the stablecoin only on a second word |
-| `protect-positions` | Leave no position unprotected: a stop on every position without one, break-even after the rise you set, and stops pulled up behind the price |
+| `protect-positions` | Leave no position unprotected: a stop on every position without one, and stops that move to break-even and follow the price up by themselves, around the clock |
 | `copy-trade` | Trade alongside the wallets you trust, around the clock: set a rule once (size, the smallest trade to copy, how far above the wallet's price a copy may be bought, stop loss) and Qwerti's server buys what the wallet buys within seconds and sells the copy when it sells |
 | `agent-pnl` | See whether your agent is making you money: its trades over a day or a week, realized PnL, winning sells, best and worst trade, and what is still open |
 | `read-chart` | Get the chart in plain words: the trend, the range and where the price sits in it, the volume and the distance from the high, from the recent stretch and the token's whole life. No forecast, only what the chart shows |
 | `ladder-buy` | Buy the dip without guessing the bottom: several limit buys at levels below the market inside one budget, each with its own stop. By price, not by time |
 | `take-profit-ladder` | Lock in profit on the way up: sell in parts as the price rises, each part with its own take profit and stop |
+| `event-wake` | Your agent acts the moment your rule fires, with no chat open: a small script on your computer or server starts it with the firing, and it checks the token, notes it in your journal or trades inside your rules |
 
 **Copying with limits.** A copy rule can be narrowed with thresholds and guards: the smallest wallet trade worth
 copying, how far the price may have run, a liquidity or market cap floor, a daily cap. Each one keeps out trades you
@@ -269,7 +283,9 @@ set one.
 **Working on its own.** `trading-rules` writes your rules to a `qwerti-agent/` folder in the agent's working folder
 (`rules.md`, `journal.md`); a client without files keeps them only for the conversation. The agent
 asks before each trade until you write the rules and tell it to work on its own. The server itself holds only Max per
-trade, Max per day and Stop agent: every other rule is kept by the agent. After a sell of 100 % a tiny remainder may stay
+trade, Max per day and Stop agent: every other rule is kept by the agent. One exception: an event rule that trades
+by itself carries its own limits (chains, minimum liquidity, a budget, a ceiling on the day's loss, a pause after
+losing sales), and the server checks them before each of that rule's buys. After a sell of 100 % a tiny remainder may stay
 in the wallet: amounts are rounded down on purpose.
 
 ## Safety
@@ -302,7 +318,10 @@ and candles 1 for each timeframe asked. The safety report covers one token per c
 many tokens, `get_token_info` gives market facts for up to 100 in one call). Trading costs nothing and is outside these
 limits, and so are setting, pausing or closing a copy and deleting a price alert; the lists of your orders and copy
 rules cost no units either: your agent can always find and stop what it set. Tracking a wallet or removing it, starring a token and
-changing a preset cost no units too. These limits are beta, set to keep the
+changing a preset cost no units too, and so do event rules, their feed and the webhook, with two exceptions: a rule that
+looks at the token itself (its liquidity, market cap, age or trading, as a filter or as the minimum its buys keep) uses 1
+unit for each event it checks, and a rule on developer sales uses 1 unit for each new token when you set it. Counting a rule's
+cases on the past is free; the backtest itself takes 3 units a case, and on Beginner no units, 3 a month. These limits are beta, set to keep the
 load in check at the start: if you need more, message us from Plans and limits on the AI Trading
 page with your rough numbers.
 
