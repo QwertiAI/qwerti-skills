@@ -27,9 +27,10 @@ a level drawn on a chart, and not for a forecast.
 
 1. **Turn the words into a rule.** The same parts as `create_event_rule`: `when` (the event), `onlyIf` (filters), `do`
    (a `buy` with `amountUsd` and the exits), `quietSec`, and `protection` if they set limits. What every event, filter
-   and exit means, its unit and whether the past can show it: [references/events-filters-exits.md](references/events-filters-exits.md).
-   - Something has no filter ("RSI under 30", "good holders")? Say so now, name the nearest one there is, and let them
-     choose. Never put it in silently.
+   and exit means, its unit and whether the past can show it: [references/blocks.md](references/blocks.md). The file is long:
+   search it for the names you need, never read it whole. The tool `get_rule_blocks` gives the same, one block at a time.
+   - Something has no filter ("RSI under 30", "good holders")? The last section of that file lists what is not there and the
+     nearest thing there is. Say so now, name it, and let them choose. Never put it in silently.
    - Ask only for what is missing and changes the answer: the number behind "a few wallets", the size of a buy, the
      exits. No exit named = held to the end of the period; ask whether that is what they mean.
    - A rule on tokens almost always needs `quietSec`: without it five more buyers of the same token are five more buys.
@@ -54,8 +55,8 @@ a level drawn on a chart, and not for a forecast.
 6. **Explain it** (below). For "show me the trades" ask `get_backtest` with `casesPage: 1`: the buys the report counts for the
    rule's own exits, the oldest first. `casesOf: "all"` adds the cases left out, each with its reason.
 7. **What next, their choice.** It lost: say so plainly, and that not setting the rule is the result. It made money: offer
-   to switch the same rule on with a small sum first (`create_event_rule`, the same fields, needs Auto trading on). Never
-   switch it on in the same breath.
+   to switch the same rule on with a small sum first (`create_event_rule`, the same fields, needs Auto trading on; skill
+   `auto-trade`). Never switch it on in the same breath.
 
 ## How to read a report
 

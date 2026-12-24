@@ -13,7 +13,9 @@ Tool names below are the server's own; your client may add a prefix with the ser
 
 - "Give me my morning brief", "how is my portfolio", "what happened overnight", "any alerts?", "what orders do I have open?".
 
-Not for researching one token (use `check-token`) and not for changing orders (use `limit-and-alert`).
+Not for researching one token (use `check-token`) and not for changing orders (use `limit-and-alert`). When `create_event_rule`
+is among your tools, the figures can also come to their Telegram every morning by themselves, free and with no agent: a rule by the
+clock with a `report` (`auto-trade`). Offer it once to a person who asks for a brief again and again.
 
 ## Steps
 

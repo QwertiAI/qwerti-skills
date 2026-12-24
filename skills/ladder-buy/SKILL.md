@@ -51,7 +51,7 @@ On Solana the server keeps 0.01 SOL on the wallet after a buy's priority fee and
 | `insufficient_balance` | Not enough stablecoin now; the person tops up before the steps fire. |
 | `insufficient_native_reserve` | A step that fired would leave less than 0.01 SOL, the reserve a later sell and stop loss need. That step bought nothing; the others keep waiting. Say how much SOL to top up on Solana: the text gives what is held and what is needed. |
 | `native_coin_sell` | A ladder on the native coin (SOL, BNB, ETH) cannot carry take profit or stop loss. |
-| `token_high_risk` | The Terminal blocks buying tokens it rates high risk. |
+| `token_high_risk` | The Terminal refused the buy: a check right before it said the token may be impossible to sell or is otherwise unsafe. The Safety report may not show it. |
 | `order_limit_reached` | Too many open orders on the account: fewer steps. |
 | `agent_stopped`, `insufficient_scope`, `grant_inactive` | Stop agent is on, or this connection cannot place orders. |
 | `order_changes_limited` (HTTP 429) | Wait for `Retry-After`, then place the rest. |

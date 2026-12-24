@@ -42,6 +42,12 @@ or run on your machine apart from your agent.
   the Solana priority fee, tip and MEV protection for a single trade. It changes a preset only when you ask or say yes
   to its proposal, never in an unattended round, and shows the values before and after: they are your own trading
   settings in the Terminal too.
+- **Say an idea once, in your own words, and let it run while you sleep**: "buy 20 USD when 5 Alpha wallets are in a coin, stop
+  30 %", "if crypto drops 5 % in an hour, sell everything". Your agent finds the parts of a rule that say it, asks for the numbers you
+  left out, reads the rule back and switches it on after your yes (`auto-trade`). What a rule cannot do, it says before it builds.
+- **Give it hours**: "every Monday at 9 buy 20 USD of SOL", "on Friday at 22:00 close everything", "every morning send me what rose, what
+  fell and which coins have no stop". Qwerti's server does it by your city's clock with your agent offline and writes the report itself,
+  free. And "how did my rules do this week?" gets an answer for each rule: what it spent, what its closed sales made, what it still holds.
 - **Hear it the moment it happens, with your agent offline**: tell Qwerti once what to watch: wallets or your whole
   Tracker and which trades matter (buys or sells, a size or market cap range, chains or tokens), Alpha wallets piling
   into one token, or your own orders and alerts. Qwerti's server watches around the clock and writes each firing within
@@ -272,6 +278,7 @@ nothing else; for other clients copy the `skills/` folder into your client's ski
 | `read-chart` | Get the chart in plain words: the trend, the range and where the price sits in it, the volume and the distance from the high, from the recent stretch and the token's whole life. No forecast, only what the chart shows |
 | `ladder-buy` | Buy the dip without guessing the bottom: several limit buys at levels below the market inside one budget, each with its own stop. By price, not by time |
 | `take-profit-ladder` | Lock in profit on the way up: sell in parts as the price rises, each part with its own take profit and stop |
+| `auto-trade` | Say your idea once, the way you would tell a friend, and it runs while you sleep: seconds after your event Qwerti's server buys, sells, closes or messages you, inside the limits you set. What a rule cannot do, you hear before anything is built |
 | `event-wake` | Your agent acts the moment your rule fires, with no chat open: a small script on your computer or server starts it with the firing, and it checks the token, notes it in your journal or trades inside your rules |
 
 **Copying with limits.** A copy rule can be narrowed with thresholds and guards: the smallest wallet trade worth
@@ -318,7 +325,7 @@ and candles 1 for each timeframe asked. The safety report covers one token per c
 many tokens, `get_token_info` gives market facts for up to 100 in one call). Trading costs nothing and is outside these
 limits, and so are setting, pausing or closing a copy and deleting a price alert; the lists of your orders and copy
 rules cost no units either: your agent can always find and stop what it set. Tracking a wallet or removing it, starring a token and
-changing a preset cost no units too, and so do event rules, their feed and the webhook, with two exceptions: a rule that
+changing a preset cost no units too, and so do event rules, the map of what they can do, their feed and the webhook, with two exceptions: a rule that
 looks at the token itself (its liquidity, market cap, age or trading, as a filter or as the minimum its buys keep) uses 1
 unit for each event it checks, and a rule on developer sales uses 1 unit for each new token when you set it. Counting a rule's
 cases on the past is free; the backtest itself takes 3 units a case, and on Beginner no units, 3 a month. These limits are beta, set to keep the

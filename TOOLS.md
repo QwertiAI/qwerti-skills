@@ -29,6 +29,7 @@ How to read a tool card:
   [Third-party text](#third-party-text)
 - Tool cards:
   - Find tokens: [`search_tokens`](#search_tokens), [`get_markets`](#get_markets), [`filter_tokens`](#filter_tokens)
+  - The market as a whole: [`get_market_delta`](#get_market_delta)
   - Many tokens at once: [`get_token_info`](#get_token_info)
   - One token in depth: [`get_token_safety_report`](#get_token_safety_report),
     [`get_token_candles`](#get_token_candles), [`get_token_holders`](#get_token_holders),
@@ -54,7 +55,7 @@ How to read a tool card:
   - Price alerts: [`create_price_alert`](#create_price_alert), [`delete_price_alert`](#delete_price_alert)
   - Technical analysis: [`get_token_zones`](#get_token_zones), [`get_token_signals`](#get_token_signals),
     [`get_ta_tokens`](#get_ta_tokens), [`update_ta_tokens`](#update_ta_tokens)
-  - Event rules: [`create_event_rule`](#create_event_rule), [`list_event_rules`](#list_event_rules),
+  - Event rules: [`get_rule_blocks`](#get_rule_blocks), [`create_event_rule`](#create_event_rule), [`list_event_rules`](#list_event_rules),
     [`update_event_rule`](#update_event_rule), [`delete_event_rule`](#delete_event_rule), [`get_events`](#get_events),
     [`set_event_webhook`](#set_event_webhook), [`delete_event_webhook`](#delete_event_webhook)
   - Backtests: [`backtest_rule`](#backtest_rule), [`run_backtest`](#run_backtest), [`get_backtest`](#get_backtest)
@@ -68,6 +69,7 @@ How to read a tool card:
 | "Find BONK", a ticker, a name or an address | `search_tokens` | use its `id` with every other tool |
 | What is moving, new launches, large caps, tokenized stocks | `get_markets` | `get_token_info` on the ids |
 | Tokens by numbers (age, liquidity, holders, volume, launchpad) | `filter_tokens` | `get_token_info` on the ids |
+| "Is the whole market falling?": crypto, the stock indices, the AI companies over minutes to a day | `get_market_delta` (free) | `create_event_rule` with `market_delta` to act on it |
 | Compare many tokens, check a watchlist or a portfolio | `get_token_info` (up to 100 ids, 1 unit) | `get_token_safety_report` on the shortlist |
 | "Is this token safe?" before a trade | `get_token_safety_report` (one token, 5 units) | holders, lock, Alpha trades |
 | A price chart, or a short and a long timeframe at once | `get_token_candles` (up to 3 sets in one call) | |
@@ -103,6 +105,9 @@ How to read a tool card:
 | Where a token's support and resistance are, what the price sits on | `get_token_zones` | `get_token_signals` for what happened at them |
 | What happened on a token's chart lately: signals, supports touched or broken | `get_token_signals` | `create_event_rule` to be told of the next one |
 | Zones, signals and chart rules on a token Qwerti does not analyse yet | `update_ta_tokens` (1 unit a call, plus 5 a new token) | `get_ta_tokens` |
+| An idea in the person's own words that should run by itself: "buy when 5 Alpha are in", "sell all if the market crashes", "what can a rule do?" | `get_rule_blocks` (free) | `create_event_rule` after their yes; `backtest_rule` to count it on the past first |
+| "Every Monday at 9 buy 20 USD of SOL", "on Friday at 22:00 close everything", "send me a report every morning" | `create_event_rule` with `schedule` | `rule.nextRunAt` and `deliveryNotes` say when it runs next |
+| "How did my rules do this week?" | `list_event_rules` with `resultsDays` (free) | `get_events` for each firing |
 | "Tell me when this wallet (or anyone in my Tracker) trades", around the clock, with the agent offline | `create_event_rule` | `get_events` to read what it caught; `set_event_webhook` to have it pushed |
 | "Would this rule have made money?", how often something happens, which stop or take profit works better | `backtest_rule` (free), then `run_backtest` on the person's yes (3 units a case) | `get_backtest` for the report; `create_event_rule` with the same fields to switch it on |
 | How many calls are left; this agent's buy limits, what is left of today's, Auto trading, Stop agent | `get_usage` (free) | |
@@ -249,8 +254,8 @@ trading permissions; without it they are absent.
 
 | Permission | Tools |
 |---|---|
-| `market:read` | `search_tokens`, `get_markets`, `filter_tokens`, `get_token_info`, `get_token_safety_report`, `get_token_candles`, `get_token_holders`, `get_token_top_traders`, `get_token_trades`, `get_token_liquidity_lock`, `get_token_alpha_trades`, `get_token_context`, `get_alpha_buys`, `get_alpha_holdings`, `get_wallet_leaderboard`, `get_wallet_profile`, `get_wallet_identity`, `get_wallet_token_activity` |
-| `wallet:read` | `get_my_wallets`, `get_my_balances`, `get_positions`, `list_orders`, `get_trade_history`, `get_tracked_wallets`, `get_watchlist`, `get_notifications`, `get_trade_presets`, `list_copy_rules`, `get_copy_trades`, `list_event_rules`, `get_events`, `backtest_rule`, `run_backtest`, `get_backtest` |
+| `market:read` | `search_tokens`, `get_markets`, `filter_tokens`, `get_market_delta`, `get_token_info`, `get_token_safety_report`, `get_token_candles`, `get_token_holders`, `get_token_top_traders`, `get_token_trades`, `get_token_liquidity_lock`, `get_token_alpha_trades`, `get_token_context`, `get_alpha_buys`, `get_alpha_holdings`, `get_wallet_leaderboard`, `get_wallet_profile`, `get_wallet_identity`, `get_wallet_token_activity` |
+| `wallet:read` | `get_my_wallets`, `get_my_balances`, `get_positions`, `list_orders`, `get_trade_history`, `get_tracked_wallets`, `get_watchlist`, `get_notifications`, `get_trade_presets`, `list_copy_rules`, `get_copy_trades`, `get_rule_blocks`, `list_event_rules`, `get_events`, `backtest_rule`, `run_backtest`, `get_backtest` |
 | `quote:read` | `get_quote` |
 | `account:write` (moves no money) | `track_wallet`, `untrack_wallet`, `update_watchlist`, `create_price_alert`, `delete_price_alert`, `create_event_rule`, `update_event_rule`, `delete_event_rule`, `set_event_webhook`, `delete_event_webhook` |
 | `trade:execute` (Auto trading) | `buy_token`, `sell_token`, `update_trade_preset`, `set_copy_rule`, `update_copy_rule`, `close_copy` |
@@ -278,7 +283,7 @@ Enterprise sets `speed` and `daily` by agreement. Weights: `run_backtest` 3 a ca
 `section: "trades"` 1 per 5 live wallets (at least 1); `get_token_candles` 1 per set (each set also a call of the speed
 limit); every trading tool (`set_copy_rule` included), `get_usage`, `update_copy_rule`, `close_copy` and `delete_price_alert` 0 and outside the
 speed limit too, so an agent can always stop; `get_watchlist`, `get_trade_presets`, `get_wallet_identity`,
-`get_token_alpha_trades`, `list_orders`, `list_copy_rules`, `track_wallet`, `untrack_wallet`, `update_watchlist`, `update_trade_preset`, `get_token_zones`, `get_token_signals`, `get_ta_tokens` and the seven event tools (`create_event_rule`, `list_event_rules`, `update_event_rule`, `delete_event_rule`, `get_events`, `set_event_webhook`, `delete_event_webhook`), `backtest_rule` and `get_backtest` 0 units but inside the speed limit; what an event rule checks by itself: 1 unit for each event whose token it checks, and 1 unit for each new token of a `dev_sold` rule when it is set ([Event rules](#event-rules), "What it costs"); `update_ta_tokens` 1 unit a call plus 5 for each token it newly puts under technical analysis, taken before the change (past the norm it is refused); everything else 1. Windows open with the first counted
+`get_token_alpha_trades`, `list_orders`, `list_copy_rules`, `track_wallet`, `untrack_wallet`, `update_watchlist`, `update_trade_preset`, `get_market_delta`, `get_token_zones`, `get_token_signals`, `get_ta_tokens` and the seven event tools (`create_event_rule`, `list_event_rules`, `update_event_rule`, `delete_event_rule`, `get_events`, `set_event_webhook`, `delete_event_webhook`), `get_rule_blocks`, `backtest_rule` and `get_backtest` 0 units but inside the speed limit; what an event rule checks by itself: 1 unit for each event whose token it checks, and 1 unit for each new token of a `dev_sold` rule when it is set ([Event rules](#event-rules), "What it costs"); `update_ta_tokens` 1 unit a call plus 5 for each token it newly puts under technical analysis, taken before the change (past the norm it is refused); everything else 1. Windows open with the first counted
 call: the daily norm resets 24 hours after it, not at midnight.
 
 A tool that answers with an error gives back its units and its order-change slot; its call stays counted in the
@@ -434,6 +439,7 @@ A failed transaction's `failReason`: `slippage-exceeded`, `out-of-gas`, `insuffi
 | `native_coin_sell` | a sell of the chain's native coin (SOL, BNB, ETH), by market, limit order, take profit or stop loss, or take profit / stop loss on a buy of one, or `update_order` on an order that sells one: the native coin pays the wallet's network fees, so an agent never sells it | buy it without take profit and stop loss; do not retry a sell; `cancel_order` still works on such an order |
 | `balance_unavailable` | the balance could not be read, so a percent sale cannot be sized; it is not a zero balance | try again in a minute |
 | `token_not_found` | the token has no price on that chain in Qwerti's market data: a wrong address (a wallet, another chain's token) never gets one | check the token with `get_token_info` or `search_tokens`; do not repeat the same call unless that shows it with a price |
+| `country_restricted` | a buy of a stock token (one of the 48 on the Markets page's Stocks tab) that its issuer closes to the country the person last signed in to the Terminal from: a market buy, a limit buy, a copy and an event rule's buy alike; nothing was bought. Selling one already held, price alerts and every other token work as before; `get_quote` still answers for such a token | tell the person; do not retry, and do not look for another token of the same stock to get around it |
 | `trigger_already_met` | the price is already past the level; with a `triggerDirection` on `create_limit_order`, our price already reached the level on that side, and the message, `referencePriceUsd` and `referencePriceAt` give our price and the time of the call (the price can be up to 10 seconds older) | use `buy_token` / `sell_token` now, or another level |
 | `order_limit_reached` | the account has 200 active orders, or 100 active price alerts | cancel or delete one first |
 | `order_not_found` | no order or alert with that id on this account | read ids with `list_orders` |
@@ -448,7 +454,7 @@ A failed transaction's `failReason`: `slippage-exceeded`, `out-of-gas`, `insuffi
 | `failCode` | Means |
 |---|---|
 | `price_moved` | before signing, the route's price was further from the price measured at placing than the slippage allows (after up to 3 tries), or the order's price protection tripped; nothing was traded. Copy Trading's sales of a copy are not checked this way: they go at the market, as a stop loss does |
-| `token_high_risk` | the Terminal blocked the buy: the token failed its safety check right before buying |
+| `token_high_risk` | the Terminal blocked the buy: a check right before it said the token may be impossible to sell or is otherwise unsafe. The Safety report may not show it: do not repeat the buy, tell the person |
 | `sell_blocked` | the token cannot be sold right now (honeypot or extreme sell tax) |
 | `route_refused` | the signing policy refused every route tried; nothing was traded. The cause is on Qwerti's side, not in the person's settings: do not repeat the trade now (repeated refusals pause signing for the wallet, see `signing_paused`) and tell the person |
 | `signing_paused` | Qwerti's signing service did not sign for this wallet; nothing was traded. Usually a pause of up to an hour after the signing policy refused the wallet's trades several times in a row (it covers every chain of that wallet address); otherwise a fault on Qwerti's side that may clear in minutes, and `failText` says which. It is not Trading mode: switching it off and on does not help and cancels the person's orders. Do not repeat the trade now; tell the person |
@@ -779,6 +785,86 @@ answer: offer to loosen one. Stablecoins and native coins are not left out.
 | `invalid_argument` | no range given | set at least one range |
 | `invalid_argument` | the screener refused `launchpads` (usually an unknown or wrongly cased name) | check the names; if they are right, try again in a minute |
 | `request_failed` | a passing failure | try again in a minute |
+
+## The market as a whole
+
+### `get_market_delta`
+
+**Use it when** the person asks about the market as a whole, not one token: "is everything falling?", "how is crypto
+over the last hour?", "did the AI companies drop too?". It is the average price change of a set over a window, every
+member with the same weight, with how many of them fell and rose. **Not for** the price or chart of one token (take
+`get_token_info` or `get_token_candles`). To act when the market crosses a level, set a rule with `create_event_rule`
+(`when.kind` `market_delta`); to act only while the market is calm, give a rule the `market_delta` filter.
+
+**Permission** `market:read`. **Cost** 0 units (it counts in the speed limit). **Chains** none: it is about markets.
+
+The sets: `crypto` = BTC, SOL, ETH, HYPE, BNB (spot on OKX, in USDT); `stocks` = `SP500` (S&P 500) and `NASDAQ100`
+(NASDAQ-100); `ai` = ANT (Anthropic), NVDA, AMD, AVGO, TSM, CBRS, MU, CRWV, NBIS, PLTR. `stocks` and `ai` are perpetuals
+on Hyperliquid. A rule may name one member by its symbol instead of a set.
+
+**Parameters**
+
+| Parameter | Type | Required | Default | Meaning |
+|---|---|---|---|---|
+| `windowMinutes` | integer 5-1440 | no | | one more window beside the usual ones (5, 60, 240 and 1440 minutes) |
+
+**Call**
+
+```json
+{ "name": "get_market_delta", "arguments": { "windowMinutes": 30 } }
+```
+
+**Answer** (shortened: 2 of 3 sets, 2 members of each, 3 of 5 windows)
+
+```json
+{
+  "at": "2026-12-24T02:19:00.000Z",
+  "markets": [
+    {
+      "market": "crypto", "name": "crypto",
+      "members": [{ "symbol": "BTC", "name": "Bitcoin" }, { "symbol": "SOL", "name": "Solana" }],
+      "windows": [
+        { "windowMinutes": 30, "percent": 0.19, "fell": 0, "rose": 5, "measured": 5, "members": 5 },
+        { "windowMinutes": 60, "percent": 0.19, "fell": 0, "rose": 5, "measured": 5, "members": 5 },
+        { "windowMinutes": 1440, "percent": 1.31, "fell": 0, "rose": 5, "measured": 5, "members": 5 }
+      ]
+    },
+    {
+      "market": "ai", "name": "AI",
+      "members": [{ "symbol": "ANT", "name": "Anthropic" }, { "symbol": "NVDA", "name": "Nvidia" }],
+      "windows": [
+        { "windowMinutes": 30, "percent": -0.33, "fell": 10, "rose": 0, "measured": 10, "members": 10 },
+        { "windowMinutes": 60, "percent": -0.15, "fell": 9, "rose": 1, "measured": 10, "members": 10 },
+        { "windowMinutes": 1440, "percent": 3.93, "fell": 1, "rose": 9, "measured": 10, "members": 10 }
+      ]
+    }
+  ]
+}
+```
+
+**Fields**
+
+| Field | Meaning | Empty |
+|---|---|---|
+| `at` | the moment of the prices, ISO; they are read every 15 seconds | absent = no price read in the last 2 minutes: nothing is measured |
+| `markets[].market` | the word a rule names the set by | |
+| `markets[].name`, `members[]` | its name, and who is in it: `symbol`, `name` | |
+| `windows[].windowMinutes` | over how many minutes | |
+| `windows[].percent` | the average change, percent points: `-2.3` = down 2.3 %, more negative = a bigger fall | absent = not measured, never 0 |
+| `windows[].fell`, `rose` | how many members went down and up; one that did not move is in neither | absent = not measured |
+| `windows[].measured`, `members` | how many had a price at both ends of the window, of how many; fewer than half = the window is not measured | absent = not measured |
+
+Say the percent together with how many fell: "down 2.3 %, 5 of 5 fell" is the whole market, "down 2.3 %, 2 of 10 fell"
+is two companies. On weekday nights the indices follow futures. From Friday's close to Sunday evening the exchange lets a
+price move only so far from that close (S&P 500 about 4 %, NASDAQ-100 about 7 %): a bigger fall cannot show before the
+markets open.
+
+**Errors**
+
+| Code | When | Do |
+|---|---|---|
+| `insufficient_scope` | the connection lacks `market:read` | tell the person |
+| `request_failed` | the figure could not be read | try again in a minute |
 
 ## Many tokens at once
 
@@ -2412,7 +2498,7 @@ reached `since` and nothing new is left; a cursor = the page was full of new ite
 | `orderId` | the order or alert the event is about | absent on account-level events |
 | `createdAt`, `readAt` | ISO | `readAt` absent = unread |
 | `tokenTicker` | the token | absent = not known |
-| `payload` | the event's figures as the Terminal stored them, only those the event has: `chainId`, `triggerPrice`, `firedPriceUsd`, `amount` (strings), `token`, `triggerDirection`, `failReason`, `agentName`, `side` | |
+| `payload` | the event's figures as the Terminal stored them, only those the event has: `chainId`, `triggerPrice`, `firedPriceUsd`, `amount` (strings), `token`, `triggerDirection`, `failReason`, `stepFailReason` (with `execution_failed`: why the transaction failed, as in [Transaction status](#transaction-status-fillsstatus)), `agentName`, `side` | |
 | `order` | `{ kind, side, isLeg (a take-profit / stop-loss leg), immediate (a market trade) }` | absent on account-level events |
 | `cursor` | the next (older) page | `null` = no older page (with `since`: nothing new left) |
 
@@ -3289,7 +3375,7 @@ the three required values for them: ask. **Not for** watching a wallet (`track_w
 
 **What a copy costs.** Each trade of a copy (its buy, its stop loss or take profit, its sales) pays Qwerti 0.5 % of the
 trade on Solana and 0.35 % on BNB Chain, Base and Robinhood Chain; an ordinary Terminal trade pays 0.25 %. On those
-three chains the route's own fee comes on top (Relay's is up to about 0.15 %, by chain; LiFi's about 0.25 %), and when
+three chains the route's own fee comes on top (up to about 0.25 %, depending on the chain), and when
 the wallet has too little of the chain's coin for gas and Qwerti pays it, a gas charge too: about 0.03 USD on Base,
 0.10 USD on BNB Chain, 0.40 USD on Robinhood Chain per trade, never more than 2 % of the trade, so a small copy there
 costs more; such a copy also goes out several seconds later, and a trade under 2 USD on Base, 5 USD on BNB Chain or
@@ -3961,12 +4047,22 @@ connected agent's key of a person).
 
 Tell Qwerti once what to watch; Qwerti's server watches around the clock, with the agent offline, and writes each
 firing to the feed (`get_events`) and to the channels the rule names: the person's Qwerti Telegram bot, the account's
-webhook. Rules move no money. Seven kinds of event: `wallet_trade` (a trade of chosen wallets or of the person's whole
+webhook. Rules move no money unless `do` has `buy`, `sell` or `close_positions`; `set_exits` places the take profit and stop loss of a coin held already, `cancel_orders` cancels limit orders. Eleven kinds of event: `wallet_trade` (a trade of chosen wallets or of the person's whole
 Tracker), `alpha_cluster` (Alpha wallets piling into one token), `own_order` (the person's own orders, alerts and
 copies), `signal_trigger` (a signal on a token's chart), `candidate_zone_event` (a possible support on a token's
-chart), `dev_sold` (a token's developer sold some or all of it) and `token_migrated` (a coin migrated off its launchpad). A key sees and changes only the rules it set; the
+chart), `dev_sold` (a token's developer sold some or all of it), `token_migrated` (a coin migrated off its launchpad),
+`market_delta` (the market as a whole crossed a level), `price_move` (a coin's price moved by so many percent), `schedule` (the hour the person
+named came) and `own_buy` (the person bought a coin themselves). A key sees and changes only the rules it set; the
 person sees and changes every rule in the Terminal. Server 0.5.59 on, the two chart kinds 0.5.61 on, `dev_sold` 0.5.62
-on, `token_migrated` 0.5.79 on; not yet tried end to end on the test server.
+on, `token_migrated` 0.5.79 on, `market_delta` 0.5.83 on, `price_move` and `myCoins` 0.5.87 on, `schedule` 0.5.88 on, `own_buy` and `set_exits` 0.5.89 on; not yet tried end to end on the test server.
+
+**The coins the person holds.** `myCoins: true` in `when` of `signal_trigger`, `candidate_zone_event`, `dev_sold` and `price_move` stands for
+every coin the person holds, as it is at each event: a coin bought later joins by itself, one sold whole leaves. In a `token` filter the same is
+`"in": ["mine"]` (only coins they hold) or `"notIn": ["mine"]` (never those), alone in its list (named coins beside them: see `onlyIf` below). What is held is counted by trades made in the
+Terminal, by hand, by a rule or a copy: a coin that came by a transfer is not seen, one sent away by a transfer still counts. A new coin counts
+from up to a minute after its buy, and what happened to it before the buy is not heard. On a rule that buys, `"notIn": ["mine"]` standing by itself (not in
+an `anyOf`) also looks at the positions right before each buy, as `skipHeld` does, so a coin bought seconds ago is not bought again (`already_held`). Stablecoins and SOL, BNB, ETH are money here, not coins held. Free: no units, and a chart rule puts the coins under
+technical analysis without using places of the person's own list (`deliveryNotes` say which are there and which wait). `rule.myCoins` tells how many there are.
 
 A rule:
 
@@ -3981,8 +4077,11 @@ A rule:
 | `expiresAt` | when the rule ends by itself |
 
 `when` for `wallet_trade`: `wallets` (up to 50 addresses) or `source: "tracker"` (every wallet of the person's Tracker
-as it is at the moment of each trade), and `side` `buy` | `sell` (omit for both). A burn address is refused: it takes in
-tokens every minute and never trades.
+as it is at the moment of each trade), and `side` `buy` | `sell` (omit for both; required when the rule buys or sells). A burn address is refused: it takes in
+tokens every minute and never trades. A rule that trades (`buy`, `sell`, `close_positions`, `cancel_orders`, `set_exits`) does not hear the person's
+own Terminal wallets, or its own buy would fire it again: named in `wallets` they are refused, in the Tracker they are passed over (a
+wallet added to the Terminal later is known to the rule from its next change of `when` or `do`). A rule that only tells may listen to
+them.
 
 `when` for `alpha_cluster`, across every token: `window` (`5m`, `15m`, `1h`, `4h`, `24h`) and `minWallets`. It fires on
 the Alpha buy (the KOLs and Smart Money Qwerti tracks; a person with several wallets counts once) that brings the
@@ -3995,12 +4094,23 @@ next buyers of the same group do not fire it again, a group that fell below and 
 rule (a limit or stop filled, an order cancelled, a price alert reached, a sell held back). This key's rules do not hear
 what this key did and already got as its tool's answer: an order it placed or changed, its market buy or sell that did
 not go through. They do hear a fill, a cancel (this key's own too) and a waiting order of this key (a limit, take
-profit or stop loss) that failed when its price came.
+profit or stop loss) that failed when its price came. A rule with `close_positions`, `cancel_orders` or `set_exits` listens only to
+`alert_fired` and `order_filled` (any other event is refused by name), and of the fills only to those of an order that
+waited for its price: a stop loss, a take profit, a limit order. The fill of a market order, whoever placed it, never
+fires it: its own sales would fire it again.
+
+`when` for `own_buy` has no fields: every buy the person makes in the Terminal themselves, by hand or by a limit order they placed, of any coin. Narrow
+it in `onlyIf` (`tradeUsd`, `chainId`, `token`). "Whenever I buy, put a stop 15 % under my entry" is `{ "kind": "own_buy" }` with `set_exits` in `do`. Free.
+
+- It comes up to a minute after the buy filled. Say this to the person: for that minute the coin has no stop of this rule, and a coin that fell past
+  the stop within it gets none (`trigger_already_met`). A take profit and a stop loss put on the buy itself in the Terminal stand at once.
+- Not heard: buys of a rule, of a copy and of an agent (each carries exits of its own), coins that came by a transfer, a swap of one coin into another,
+  and a buy that reached Qwerti more than 10 minutes late.
 
 `when` for `signal_trigger`: `rules`, the signals of Qwerti's chart engine to fire on, seconds after the trades or the
 candle close that made them; `tokens` (up to 100 `chainId:address`), `allTokens: true` (every token the chart
 engine follows) or `myTaTokens: true` (the tokens the person put under technical analysis, `get_ta_tokens`, read
-live). A token the analysis does not follow fires nothing until it is put under it with `update_ta_tokens`; the rule's
+live) or `myCoins: true` (the coins the person holds). A token the analysis does not follow fires nothing until it is put under it with `update_ta_tokens`; the rule's
 `deliveryNotes` name such tokens; `timeframes` (`1m`, `5m`, `15m`, `1H`, `4H`) keeps only hits measured on those charts, omit for
 any (naming all five still leaves out a buying surge measured on no chart). Tell the person each signal by its words,
 not its id; the feed's `signal` says the same words:
@@ -4019,7 +4129,7 @@ not its id; the feed's `signal` says the same words:
 | `FAILED_BREAKOUT` | Breakout failed: a warning (`data.guard: true`), never a reason to buy |
 
 `when` for `candidate_zone_event`: `types`, the moments of a possible support the chart engine marks on a token's
-chart and follows close by close; `tokens` or `allTokens` as above. A token may have several possible supports at once,
+chart and follows close by close; `tokens`, `allTokens`, `myTaTokens` or `myCoins` as above. A token may have several possible supports at once,
 each with its own `touch` and `entry`: every firing names its zone by `zoneId`, its scale (`zoneScale`: `local`, `long`,
 `global`) and its band (`zoneLow`, `zoneHigh`, USD), so the person hears which zone it was.
 
@@ -4042,10 +4152,10 @@ window: 8 hours on 1m up to 60 days on 4H) may fire `touch`, `entry` or `at_risk
 price already sat in, though nothing new happened. On `allTokens`, `SUPPORT_ABSORPTION` fires more than 300 times an hour (21.12.2026) and the rule
 hits its limit within its first hour, `BREAKOUT_FLOW` in about 1 hour of 10; `touch` or `entry` alone go past 300 an hour in about 4
 hours of 10 unless `quietSec` is at least 3600 (a test rule on 21.12.2026: 300 in 48 minutes), and every zone type at
-once even then. Name tokens instead: before such a rule the agent offers the person to narrow it to their own tokens,
+once even then. Name tokens instead: before such a rule the agent offers the person to narrow it to the coins they hold (`myCoins`) or to named ones,
 and asks whether they want an hourly limit of their own (`maxFiringsPerHour`, `atLimit`); it never sets one unasked.
 
-`when` for `dev_sold`: `tokens` (up to 100 `chainId:address` ids) and `only` (`all`, or omit). Without `only` it fires on
+`when` for `dev_sold`: `tokens` (up to 100 `chainId:address` ids) or `myCoins: true` (every coin the person holds; no units), and `only` (`all`, or omit). Without `only` it fires on
 each sell of a token by its developer, seconds after the sell reaches Qwerti, with how much he sold and what he holds
 right after that sell, read on chain in the token's smallest units. With `only: "all"` it fires on the sell after which he
 holds next to nothing: at most 1 % of what he held just before it. If he later sells that remainder too, it comes as
@@ -4054,7 +4164,7 @@ no price known, the 1 % alone decides, and a dust sell may fire it).
 It also gets every sell whose holding could not be read on chain, with `soldAll` null and a line saying so. Two sells of
 his in one block of an EVM chain both show what he held at the end of that block. His wallets are the addresses the data
 sources name as the token's developer when the rule is set, shown in `when.devs` (a source down at that moment: the
-other's address alone); a token whose developer no data source names is refused. What he holds is summed over every
+other's address alone); a token whose developer no data source names is refused (on `myCoins` it is named in `rule.myCoins.noDeveloper` instead, and asked again in a day; a source down at that moment is asked again every minute). What he holds is summed over every
 address the sources have named as this token's developer for any rule. Not seen: tokens he moves to another wallet
 without selling, wallets of his the data sources do not name, and a sell made while Qwerti's trade feed was
 reconnecting. His sell of another token is not this event.
@@ -4074,11 +4184,74 @@ What the person must know before a rule buys such coins:
   in one trade, no stop loss sells in time, and data sources may go on showing the old price.
 - A coin Qwerti finds more than 2 minutes after its migration wakes no rule: nothing is sent and nothing is bought.
 
+`when` for `market_delta`: the market delta is the average price change of a set over a window, every member with the same
+weight, the figure `get_market_delta` shows. `market` names the set (`crypto`, `stocks`, `ai`) or one member by its symbol
+(`BTC`, `SP500`, `NVDA`: the members are in the [`get_market_delta`](#get_market_delta) card), `windowMinutes` the window, 5
+to 1440, `percent` the level in percent points with its sign, and `crosses` the way: `below` = the delta falls to the level or
+under it, `above` = rises to it or over it. `minMembers` asks that at least this many members went that way too: "-3 %, 5 of
+5 fell" is the market, "-3 %, 2 of 10 fell" is two companies. The prices are read every 15 seconds.
+
+- It fires once a crossing: not again while the delta stays past the level, again after it came back and crossed anew. A rule
+  set when the delta is already past its level waits for the next crossing, and `deliveryNotes` say so with the figure now.
+- A delta that shakes around the level crosses it again and again. Offer the person `quietSec`: this event names no token, so the
+  silence covers the whole rule.
+- Too few prices (fewer than half of the members at either end of the window) = the delta is not measured, and the rule does not
+  fire until it is.
+- The event names no token. A `buy` or `sell` of such a rule names its own coin in `token`: "crypto fell 3 % in an hour: buy 50
+  USD of SOL". Which coin is the person's choice: ask.
+- `stocks` and `ai` are perpetuals on Hyperliquid and trade around the clock. On weekday nights the indices follow futures. From
+  Friday's close to Sunday evening the exchange lets a price move only so far from that close (S&P 500 about 4 %, NASDAQ-100
+  about 7 %): "S&P 500 down 5 %" cannot fire on a weekend, whatever happens in the world.
+
+`when` for `price_move`: a coin's price moved by so many percent. `tokens` (up to 100 `chainId:address` ids) or `myCoins: true`, `window` (`5m`, `1h`,
+`4h`, `24h`: how far back the change is counted, from now), `percent` the level in percent points with its sign (`-15` = down 15 %), and
+`crosses` the way: `below` = the change falls to the level or under it, `above` = rises to it or over it. All asked of the person, none filled in.
+"Any coin of mine falls 15 % within an hour: sell half" is `{ "kind": "price_move", "myCoins": true, "window": "1h", "crosses": "below",
+"percent": -15 }` with a `sell` in `do`. The prices are read every 15 seconds, and the event carries the coin, its price and its market cap. Free.
+One odd trade seldom fires it: a crossing counts when the price is past the level against every start of the window seen in the last minute, and again
+6 seconds later. On a coin that hardly trades one odd trade can stay the last price for a minute, and then the rule fires; a move that held for less
+than 20 to 60 seconds can be missed.
+
+- It fires once a crossing for each coin: not again while the change stays past the level, again after it came back and crossed anew. The first figure of a
+  coin the rule had not heard before is only remembered. A coin already past the level when the rule is set waits for the next crossing;
+  `deliveryNotes` say how each coin stands now, so tell the person which are past it already. The same goes for a coin bought when it is already past the
+  level: the rule is silent through the rest of that fall, so tell the person such a buy needs a stop loss.
+- A price that shakes around the level crosses it again and again, and each time the rule buys or sells again. Offer the person `quietSec`: it keeps
+  the rule silent on that coin alone.
+- A coin younger than the window counts from its first price.
+- It hears the coins named and the coins held, not the whole market.
+
+`when` for `schedule`: the rule does all of its `do` once at each appointed time. Either `at` with `tz`, and `days` if not every
+day ("Mondays at 9 by Warsaw time" = `{ "kind": "schedule", "tz": "Europe/Warsaw", "at": ["09:00"], "days": ["mon"] }`), or
+`everyMinutes` alone ("every 4 hours" = 240). It runs within about a minute of the time.
+
+- The hours follow that city's clock the whole year. An hour the spring change skips runs as soon as the clock has moved, an hour
+  the autumn change repeats runs once, the first time.
+- `everyMinutes` counts from the minute the rule was set, resumed or given a new schedule, not from the round hour: for round
+  hours list them in `at`.
+- What came while the rule was paused is not made up. If Qwerti's server was down at the appointed time, the rule runs once when it is
+  back, for the last time it missed. More than 10 minutes late, a `buy` is skipped that time and the message says so
+  (`trade.reason` `late_event`), `sell` and `close_positions` do what their `whenLate` says, `set_exits` sets its exits, and a
+  message still goes.
+- `maxBuys`, `maxFiringsPerHour` and `quietSec` of such a rule count between its appointed times, and a day is the same hour yesterday by
+  that city's clock: "one buy a day" buys every day, the day of a clock change included.
+- "Buy ten times and stop", "for 100 USD in all": set `expiresAt` shortly after the last run wanted and before the next one.
+  `budgetUsd` is not a total: it bounds what the rule holds at once, and a sale frees it. A rule that ends before its next run is told of
+  in `deliveryNotes`.
+- When a day of its buys comes to this key's daily limit or above it, `deliveryNotes` name both sums: only the person can raise the limit.
+- A coin or hours changed in the very second the rule ran: nothing is traded that time (`trade.reason` `rule_changed`).
+- The event names no token: a `buy` or `sell` names its own coin in `token`. A native coin (SOL, BNB, ETH) is bought without exits,
+  and an agent cannot sell it later: the person does.
+- A `telegram` action with `report` sends the state of the person's coins, rules and orders, written by Qwerti's server with no agent
+  and no model. A `webhook` starts the person's own agent at that hour.
+
 Filters (`onlyIf`), one per field (one per field and window for the windowed ones); an event passes only if it passes
 all of them. The event's own figures: `tradeUsd` and `marketCapUsd` (the token's market cap at that trade) take `min`
 and/or `max` in USD (a trade with no USD size, a token with no known market cap never passes such a bound); `chainId`
 takes `in` (chain ids); `token` takes `in` (fire only on these `chainId:address` ids) or `notIn` (never on these), up to
-100.
+100, or `["mine"]` in either: the coins the person holds. The coins held and named coins are two `token` filters, the one field that may stand twice.
+Side by side both must hold: "none I hold and not CAKE" = `notIn: ["mine"]` and `notIn: [CAKE]`, "only these coins, but none I hold" = `in: [the coins]` and `notIn: ["mine"]`,
+"any coin I hold but CAKE" = `in: ["mine"]` and `notIn: [CAKE]`. In one `anyOf` either is enough, which is right for `in` alone: "a coin I hold, or CAKE".
 
 The coin at its migration, on `token_migrated` only. All free, all the person's own numbers; a filter left out cuts nothing.
 
@@ -4096,9 +4269,22 @@ The coin at its migration, on `token_migrated` only. All free, all the person's 
 | `bundlerHeldPercent` | `max`, percent points | wallets that bought together in one block |
 | `insiderHeldPercent` | `max`, percent points | wallets tied to its creator |
 
-`token_migrated` also takes `chainId` and `marketCapUsd` (at the migration, `min` and/or `max`), not `token` nor the
-token-state filters below. A figure nobody measured is never taken for 0: the rule passes the coin over in silence, spends
+`token_migrated` also takes `chainId`, `marketCapUsd` (at the migration, `min` and/or `max`), `time` and `market_delta`, not `token` nor
+the token-state filters below. A figure nobody measured is never taken for 0: the rule passes the coin over in silence, spends
 none of its hourly limit on it, and counts it in `rule.notMeasuredSkipped`.
+
+The hour and the day of the event, on every kind, free: `{ "field": "time", "tz": "Europe/Warsaw", "from": "09:00", "to": "23:00" }` = the
+rule works from nine in the morning to eleven in the evening. `tz` is required: a time zone's name (`America/New_York`, `UTC`), never an
+offset or an abbreviation (`EST`), and never a guess: ask by which city's time. `from` is the first minute the rule works, `to` the first it does not; a `from` later
+than `to` runs past midnight, and that night belongs to the day it began on. `days` (`mon`, `tue`, `wed`, `thu`, `fri`, `sat`, `sun`)
+alone or with the hours. Clock changes are followed. Outside the hours the rule is silent, not paused: its stops and take profits go on
+around the clock. A rule that sells or closes positions sells nothing outside its hours: ask whether it keeps hours too.
+
+The market at the moment of the event, on every kind, free: `{ "field": "market_delta", "market": "crypto", "windowMinutes": 60,
+"min": -2 }` = only while crypto has not fallen more than 2 % within the hour. `market` and `windowMinutes` as in `when` above,
+then at least one of `min`, `max` (percent points with their sign), `minFell`, `minRose` (at least this many members down, or up);
+one filter for each market and window. A delta not measured at that moment does not pass: the rule stays silent and
+`rule.notMeasuredSkipped` counts the event. Every number is the person's own.
 
 The token's state when the rule would fire, on every kind whose event names a token except `token_migrated`, each with `min` and/or `max`.
 Every number is the person's own: there is no default, ask.
@@ -4121,7 +4307,7 @@ judged on the state read then and fires with `late: true`. An event the token's 
 even if the state changes a minute later; an `own_order`, `signal_trigger` or `candidate_zone_event` whose token could
 not be read is tried again each minute, up to 10 minutes after it happened. A quiet window's `0` is a measured 0. A token younger than the window counts its whole life, except
 for `priceVsHighPercent` and `volumeSurge`: both are counted from the token's minute candles up to the last closed
-minute, and on a token younger than the window they are not measured, so the rule stays silent. The state is read a moment after
+minute, and a token younger than the window never passes, so the rule stays silent (`younger_than_window` in `heard`). The state is read a moment after
 the event, a figure up to a minute old, one read per token for every rule. An event a filter turns away counts toward
 neither `quietSec` nor `maxFiringsPerHour`; a rule with `atLimit: skip` already at its limit skips the event unchecked
 and counts it in `limitSkipped`. The protection's `minLiquidityUsd` and `minMarketCapUsd` read the same
@@ -4144,9 +4330,10 @@ with the agent's other tools:
 | a rule with only the two minimums: a buy refused as late, on a warning signal or for a chain not allowed; every sell | 0 |
 | a token Qwerti failed to read, a developer Qwerti failed to look up | 0, the unit comes back |
 | a `dev_sold` token already in the rule, or whose developer was found in the last 24 hours, and every firing of the rule | 0 |
+| the developers of the coins the person holds (`myCoins`), and every reading of a `price_move` rule | 0 |
 
 Protection's two minimums are checked for a rule that buys, and on a rule that does not trade for a wallet's buy
-(`protectionCheck`). A buy the rule's own budget, daily loss, open positions or losing sells refuse, and an event of such
+(`protectionCheck`). A buy the rule's own budget, daily loss, open positions, `oncePerToken`, `maxBuys` or losing sells refuse, and an event of such
 a rule at its hourly limit, uses no unit: the token is not checked. Token-state filters are checked, and paid, all the
 same: they decide whether the rule fires at all. The norm is 500 units a day on Beginner, 10,000
 on Advanced and 30,000 on Professional. When the units run out, a rule with token-state filters fires
@@ -4159,15 +4346,18 @@ with token-state filters on every signal or every zone can use 500 units in unde
 in about an hour and a half, so narrow it to chosen tokens or wallets; one with only the two minimums can use up to 300
 an hour.
 
-`own_order`, `signal_trigger` and `candidate_zone_event` filter by `chainId`, `token` and the token's state: `tradeUsd`
+`own_order`, `signal_trigger` and `candidate_zone_event` filter by `chainId`, `token`, `time`, `market_delta` and the token's state: `tradeUsd`
 and `marketCapUsd` are refused (`invalid_argument`), since such an event never has them; an `own_order` event with no
 token (a cancel of every order) never passes a `token` or token-state filter. `dev_sold` takes them all: `tradeUsd` and
-`marketCapUsd` are those of the developer's sell.
+`marketCapUsd` are those of the developer's sell. `price_move` takes them all but `tradeUsd`, which is refused: no trade is behind it. A `market_delta` event names no token and takes `time` and the `market_delta` filter alone,
+the latter of another window or another market: "crypto falls 3 % in an hour, but only while AI has not fallen". `schedule` takes the
+same two: "buy SOL on Mondays unless crypto is falling".
+`own_buy` takes them all but `marketCapUsd`: `tradeUsd` is what the person paid; the token's cap now is `tokenMarketCapUsd`.
 
 A rule that trades (`do` with `buy` or `sell`). The rule itself buys or sells when its event comes, at the market,
 through the same door as `buy_token` and `sell_token`, as this key: the key's max per trade and max per day, Stop
 agent, the key's pause, Trading mode and the 0.25 % fee apply as to any trade of the agent. It needs Auto trading on for
-this key. A rule takes one trade action; for both, set two rules. Nothing is filled in for the person: ask them for every
+this key. A rule takes one of `buy`, `sell`, `close_positions` and `set_exits`; for two of them, set two rules. Nothing is filled in for the person: ask them for every
 value below.
 
 | `do` | Field | Required | Meaning |
@@ -4182,8 +4372,20 @@ value below.
 | `buy` | `exitAfterMinutes` | no | sell what is left this many minutes after the buy filled, 1 to 43200 |
 | `sell` | `percent` | yes | the share to sell, above 0 and up to 100 |
 | `sell` | `scope` | yes | `key_lots` = only what this key's rules bought; `wallet` = the wallet's whole holding of the token, the person's own coins included. The person's choice: ask, never pick |
-| `sell` | `whenLate` | yes | a sell signal that reached Qwerti more than 2 minutes late: `sell` = sell anyway, `skip` = do not sell and say so. The person's choice: ask, never pick |
-| both | `preset` | no | 1 to 3, one of the person's trade presets |
+| `sell` | `whenLate` | yes | a sell signal that reached Qwerti more than 2 minutes late (`schedule`: 10): `sell` = sell anyway, `skip` = do not sell and say so. The person's choice: ask, never pick |
+| `close_positions` | `percent`, `scope`, `whenLate` | yes | as in `sell`, of **every** position instead of the event's token: `percent` of each coin; `key_lots` = every coin this key's rules bought, `wallet` = every coin of the person's Terminal wallet. The person's choice: ask, never pick |
+| `close_positions` | `chainIds` | no | only the coins of these chains |
+| `cancel_orders` | `whose` | yes | `this_agent` = the limit orders this key placed; `all_mine` = every limit order of the account, the person's own and other agents' included. The person's choice: ask, never pick |
+| `cancel_orders` | `side` | yes | `buy`, `sell` or `both`: which limit orders. The person's choice: ask, never pick |
+| `cancel_orders` | `withinPercent` | no | only the orders whose price is at most this many percent away from the coin's price at that moment, above 0; left out = all of them |
+| `set_exits` | `takeProfitPercent`, `stopLossPercent`, `takeProfits`, `stopLosses`, `trailingStop`, `breakEvenAtPercent`, `exitAfterMinutes` | at least one | the exits of a coin held already, as in `buy`; the shares are of the coins held |
+| `set_exits` | `percentFrom` | with a percent | the price the percents count from: `entry` = the average price the person paid for everything they hold of the coin, by trades in the Terminal; `now` = the coin's price as the rule fires. The person's choice: ask, never pick |
+| `set_exits` | `existing` | yes | for a coin with an exit of the same kind already: `keep` = it stays, `replace` = it is moved to the new level, or a new one takes its place. The person's choice: ask, never pick |
+| `set_exits` | `whose` | with `replace` | `this_agent` = only exits this key placed give way; `all_mine` = the person's own and other agents' too, their limit sells above the price included. The person's choice: ask, never pick |
+| `set_exits` | `onlyUp` | no | with `replace` and `takeProfitPercent` or `stopLossPercent`: `true` = an exit that stands above the new level stays there ("tighten", "never lower") |
+| `buy`, `sell`, `close_positions`, `set_exits` | `preset` | no | 1 to 3, one of the person's trade presets |
+| `buy`, `sell`, `set_exits` | `token` | with `market_delta`, `schedule` | `chainId:address`, the coin this rule acts on, since its event names none: the person's choice, ask. `set_exits` also takes `"mine"` = every coin the person holds. Refused on every other kind: there the rule acts on the event's own coin |
+| `telegram`, `bell` | `report` | no | what Qwerti's server writes under the message each time, with no model, 0 units: `positions` = every coin they hold with its price now, its change in 24 hours and the result since the purchase, the most risen first, the coins with no stop and those whose stops cover a part only, with the part; `rules` = what their rules did since the last report (the first time, in 24 hours), what is paused and why, what ended; `orders` = what waits for a price, the nearest first. One or more of the three; left out = the message alone, a reminder. What does not fit in one Telegram message is given as a number ("… and 7 more coins"); a price that could not be read says so and is in no total. A native coin the person holds is not listed |
 
 Several take profits and stop losses in one buy (`takeProfits`, `stopLosses`). "After the buy, four take profits in equal
 parts every 10 %, and the same with stops":
@@ -4227,9 +4429,9 @@ parts every 10 %, and the same with stops":
   sold. When the price falls through several stops at once, the parts sell one after another, each paying its own
   network fee.
 
-What never trades: an event that reached Qwerti more than 2 minutes late never buys (`late_event`); a warning signal
+What never trades: an event that reached Qwerti more than 2 minutes late (`schedule`: 10) never buys (`late_event`); a warning signal
 (`FAILED_BREAKOUT`, `data.guard: true`) never buys, and a buy rule that listens to it is refused; an `own_order` rule
-takes no trade action. Each event buys once: the same event sent twice places one order.
+takes no `buy` and no `sell`. Each event buys once: the same event sent twice places one order.
 
 What a sale sells. With `key_lots` the rule sells the coins this key's rules bought and still hold in the event's
 token, oldest buy first, whichever of the key's rules bought them. The share is taken of what they hold less what the
@@ -4243,10 +4445,77 @@ are cut to the coins left. Coins of the token sold from that wallet by anyone el
 a rule of another key) are taken off the rule's count within about a minute; no result is counted for them and their
 cost returns to the budget.
 
+Closing everything and cancelling limit orders (`close_positions`, `cancel_orders`). They act on what the person holds, not on
+the event's token, so **any** event may fire them, `own_order` too. "Crypto fell 3 % in an hour: sell everything you bought and
+cancel your limit buys":
+
+```json
+[{ "kind": "close_positions", "percent": 100, "scope": "key_lots", "whenLate": "sell" },
+ { "kind": "cancel_orders", "whose": "this_agent", "side": "buy" }]
+```
+
+- In a rule with both the orders go first, whatever their place in `do`: a limit buy cannot buy back what is being sold.
+- `cancel_orders` never cancels a stop loss, nor a take profit that stands with one: the exits of a buy, every step of a rule's
+  ladder, a pair, a trailing stop and any sell that waits for a fall stay. A take profit set alone on a position is the same thing as a
+  limit sell, "sell above" in the Terminal, and goes with them when `side` is `sell` or `both`: tell the person. It has no
+  `whenLate`: it cancels on a late event too.
+- With `withinPercent`, an order whose coin has no readable price is left standing and named (`price_not_measured`).
+- Every coin is an order of its own, about four at a time, sold into its chain's stablecoin. One that is refused or fails holds none of the
+  others. One whose order failed with nothing sold, or whose price could not be read (`token_not_found`), is tried again within a minute
+  or two, 3 tries in all: a coin that no price source knows stays in the wallet. One whose outcome is not known is never sent again. One that got no answer, or met a trouble of a minute (`balance_unavailable`, `trading_paused`), is asked
+  again each minute, with `whenLate: skip` for 10 minutes after the event, with `sell` for up to a day, and is never sold twice.
+- The chains' own coins (SOL, BNB, ETH) and three stablecoins, USDC, USDT and USDG, are never sold; any other stablecoin counts as a
+  coin and is sold. With `wallet` two more kinds stay: WSOL, WBNB and WETH, and coins our data source marks as spam or scam (`flagged`
+  says how many). With `key_lots` a marked coin, WBNB or WETH that this key's rules bought is sold like any other. A coin worth less
+  than any exchange route takes (about $0.10) stays and is counted in `tooSmall`. The list of coins is fixed when the event fires:
+  another coin bought after it stays. With `wallet` the share is taken of what the wallet holds of the coin when its order is sent, so more
+  of the same coin bought between two tries is sold with it.
+- A coin sold whole loses its take profits and stop losses, as after any such sale; of one sold in part, they are cut to the coins left.
+- A stop loss, a take profit or a limit of this key wakes its own rule on `own_order`: that is how "my stop filled: close everything" works. In a
+  crash each of them does: with five stops filled, "sell half of everything" fires five times and sells about 97 %. For once a crash, set
+  `maxFiringsPerHour: 1` with `atLimit: "skip"` (once in any hour, the rule stays on; with `pause` it stops until resumed). `quietSec` does not
+  help here: it is counted by coin. Ask the person which they mean.
+- `cancel_orders` stands beside any other action, once in a rule. A backtest counts neither of the two and says so.
+
+Stops and take profits of a coin held already (`set_exits`). The rule buys and sells nothing as it fires: it places the sell orders, or moves them, on a coin
+the person holds, however they bought it. "Volume jumped on a coin of mine: move my take profit to +30 % from now, leave the stop alone":
+
+```json
+{ "when": { "kind": "signal_trigger", "rules": ["FLOW_SURGE"], "myCoins": true },
+  "do": [{ "kind": "set_exits", "takeProfitPercent": 30, "percentFrom": "now", "existing": "replace", "whose": "all_mine" }] }
+```
+
+- It acts on all the person holds of the event's coin. A coin they do not hold is left alone (`no_position`), never bought; one bought only after the event
+  too (`bought_after_event`): that signal was not about it. An hour of `schedule` is no signal: what the person holds as the rule runs gets the exits.
+- Every sell of the coin that waits for its price is an exit of it: above the price a take profit, a lone limit sell too; below it a stop loss. A rule that sets
+  only a take profit leaves the stop where it stands.
+- With `replace` an exit that may give way is moved to the new level as it stands: the same order over the same coins, a trailing stop still trailing, alive at least
+  as long as a new one. Where that cannot be (a list of take profits or stops, a new trailing stop, an old order bigger than what is left after a sale by hand, exits
+  set one by one), new ones are placed first, linked to the level the rule does not set, and the old ones cancelled after. If a new one is refused, those already
+  placed are taken back and the old ones stay.
+- No coin ends with less under a stop, or under a take profit, than it had: where orders the rule may not touch would make it so, nothing is touched
+  (`parts_beside_exit`).
+- "Tighten my stop" with `percentFrom: "now"` may put it lower than it stood, after a fall. `onlyUp: true` leaves an exit that stands above the new level where it is.
+- 🚨 With `whose: "this_agent"` a stop the person or another agent placed is never touched: where it covers the whole coin, the rule sets nothing of that
+  kind (`exits_stand`). Copy Trading's own exits are never touched at all.
+- With `keep`, and beside exits that stay, the new ones go over the coins no exit covers yet: after a second buy, over the coins of that buy. Beside a lone stop or
+  take profit that stays over half of the coin or more, the other kind is set over the same coins too, in one part; over a smaller one it is not, and `notSet` says on
+  what share. A ladder there is refused (`parts_beside_exit`), since the sale of one part would cancel the rest.
+- A kind whose level the price has passed already is not set (`notSet`, `trigger_already_met`), the other kind is, and nothing is sold. A coin that came only by a
+  transfer has no entry: exits counted from `entry`, and `breakEvenAtPercent`, are not set on it (`entry_not_measured`), those from `now` are.
+- What could not be set is told to the person in Telegram when it is linked, up to 10 coins; otherwise only `get_events` shows it. Tell them.
+- They are orders like those of `set_take_profit_stop_loss`: `list_orders` shows them, they count toward the account's 200, and they live 7 days, 30 with a smart
+  exit, then end with nothing sold. Tell the person: after that the coin has no stop until the rule fires again. For stops that do not run out, a rule
+  on `schedule` with `token: "mine"` renews them, say every Sunday.
+- On a coin another rule bought, an exit moved as it stands is still that rule's. What a newly placed one sells counts like a sale by hand: it frees that rule's budget, and its result (`dailyLoss`, `pauseAfterLosingSells`,
+  `results`) stays not measured.
+- A price, a balance or an answer that did not come is asked for again each minute, for 10 minutes. A backtest does not count `set_exits` and says so.
+
 A trade is not sent if its rule was paused or deleted between the firing and the order (by the person, by the key, by
 Stop agent, by its own losing sales): `trade.reason` is then the rule's `stateReason`. A pause at the hourly limit
 (`storm`) still sends the trades of the firings inside the limit, until the key or the person pause the rule themselves
-(`state: "paused"`), which stops them too. Rule trades switched off at Qwerti after the event fired and before the order
+(`state: "paused"`), which stops them too. `close_positions` that has begun goes on when the answer about one coin pauses its rule
+(Trading mode off on one chain): the other coins are still sold. Rule trades switched off at Qwerti after the event fired and before the order
 was sent: nothing is traded, `trade.reason` is `rule_trades_off`, and nothing is sent later.
 
 What stops a rule. Auto trading switched off for the key, or Trading mode off for that chain's wallet: the rule pauses
@@ -4273,16 +4542,21 @@ protection, its trade and its end, never loosen them; only the person loosens th
 | `minMarketCapUsd` | no buy of a token with a smaller market cap; unknown = no buy; the same unit | lowering or removing it |
 | `chainIds` | buys only on these chains | adding a chain or removing the field |
 | `maxOpenPositions` | positions the rule holds at once | raising or removing it |
-| `budgetUsd` | the rule's money: free = `budgetUsd` + the result of its closed sales − what is in its open positions | raising or removing it |
+| `budgetUsd` | the most of the rule's money at work at once: free = `budgetUsd` + the result of its closed sales − what is in its open positions. A sale frees it again, so it is not a total the rule may spend. One smaller than one buy (`amountUsd`) is refused when the rule is set | raising or removing it |
+| `skipHeld` | `true` = no buy of a token the person already holds: an open position by the Terminal's record of their trades (by hand and by copies too), or a buy of any of their rules not sold yet, one being sent included. A rule without it does not wait for the others: on the same event both may buy, so set it on each. Beside a minimum above, a signal on a coin bought by hand or by a copy still takes its unit. A coin that came by transfer is not seen, one sent away still counts as held. The record could not be read in time = no buy (`held_not_measured`) | removing it |
+| `oncePerToken` | `true` = this rule buys a token once, sold since or not. A buy that did not happen does not count. The memory is this one rule's | removing it |
+| `maxBuys` | `{ perHour, perDay }`, one or both: the most buys of this rule in any 60 minutes, in any 24 hours. A buy over it is refused and never sent later; the rule goes on. `maxFiringsPerHour` is another thing: it counts firings and holds the messages back too | raising or removing either |
 | `dailyLoss` | `{ usd }` or `{ percentOfBudget }` (needs `budgetUsd`, above 0 and up to 100): no more buys once the rule's closed sales of the last 24 hours lost this much; a position that is down but unsold does not count, and buying resumes by itself as the losing sales leave the 24 hours | raising, removing, or switching between `usd` and `percentOfBudget` |
 | `pauseAfterLosingSells` | after this many losing sales in a row the rule pauses itself (`losing_sells`); needs `losingSellsResume`. The take profits and stop losses of one buy count as one sale with their summed result so far | raising or removing it |
 | `losingSellsResume` | how that pause ends, the person's choice with no default: `{ mode: "by_person" }` = the rule waits until the person resumes it (today through the Terminal's API, `POST /terminal/event-rules/{id}/resume`: there is no rules screen yet, tell them so); `{ mode: "after_hours", hours }` = it rests that many whole hours, 1 to 168, and goes on by itself (`rule.resumesAt`). The count of losing sales starts anew at the resume. The key never lifts this pause | turning `by_person` into `after_hours`, or fewer hours |
-| `maxEntryLossPercent` | no buy when our price is more than this many percent above the price at the event, 0 to 10,000. Our price is checked just before the order is sent, and once more 1 second later if it was above; the price actually paid can still be worse by up to the slippage of the preset. An event with no price (`candidate_zone_event`) is then not bought | raising or removing it |
-| the trade in `do` | what the rule buys or sells | a bigger `amountUsd`, a stop loss removed or set wider (with a list: any share of the position left with a farther stop or none), a `trailingStop`, `breakEvenAtPercent` or `exitAfterMinutes` removed or raised, an `activateAtPercent` added or raised, `buy` and `sell` swapped, `scope` turned from `key_lots` to `wallet`, `whenLate` turned from `skip` to `sell` |
+| `maxEntryLossPercent` | no buy when our price is more than this many percent above the price at the event, 0 to 10,000. Our price is checked just before the order is sent, and once more 1 second later if it was above; the price actually paid can still be worse by up to the slippage of the preset. An event with no price (`candidate_zone_event`) is then not bought; refused with `market_delta`, whose event has no price of the coin | raising or removing it |
+| the trade in `do` | what the rule buys or sells | a bigger `amountUsd`, a stop loss removed or set wider (with a list: any share of the position left with a farther stop or none), a `trailingStop`, `breakEvenAtPercent` or `exitAfterMinutes` removed or raised, an `activateAtPercent` added or raised, `buy`, `sell` and `close_positions` swapped, `scope` turned from `key_lots` to `wallet`, `whenLate` turned from `skip` to `sell`, a chain added to `chainIds` of `close_positions` or the field removed |
+| `cancel_orders` in `do` | which limit orders the rule cancels | `whose` turned from `this_agent` to `all_mine`, `side` changed to anything but the same, a bigger `withinPercent` or none |
+| `set_exits` in `do` | the exits the rule sets | a stop loss removed or set wider, a smart exit removed or raised (as in `buy`), `existing` turned from `keep` to `replace`, `whose` from `this_agent` to `all_mine`, `onlyUp` removed, another `percentFrom`, another `token` |
 | `expiresAt` (the rule's own end) | when the rule ends | moving it later or removing it (`null`); setting an end on a rule without one, or an earlier end, is tightening |
 
 Timing: an event fires within seconds of reaching Qwerti. One that reached Qwerti more than 2 minutes after it happened
-still fires, with `late: true`: the price has likely moved. A rule that fires 300 times within an hour is paused
+(`schedule`: 10) still fires, with `late: true`: the price has likely moved. A rule that fires 300 times within an hour is paused
 (`stateReason: "storm"`) until resumed. The person may give a rule a lower hourly limit of their own
 (`maxFiringsPerHour`, 1 to 300) and choose what happens at it, or at 300 (`atLimit`): `pause`, or `skip`: the rule is
 never paused, the events over the limit within the last hour are skipped, never sent later and counted once each
@@ -4293,14 +4567,61 @@ when the person presses Stop agent, every key's rule is paused (`account_stopped
 When the account owner pauses the key, none of its rules fires (their state does not change) until they resume it;
 `list_event_rules` shows `keyPausedAt`.
 
+### `get_rule_blocks`
+
+**Use it when** the person says an idea in their own words and it has to become a rule ("buy when 5 Alpha are in a coin",
+"get me out if the market crashes"), before the first rule of a kind the agent has not built in this conversation, when a
+filter, an exit or a limit is not clear, and when a field of `get_events` needs explaining. **Not for** the rules already set
+(`list_event_rules`) or for what a coin is (`get_token_info`).
+
+**Permission** `wallet:read`. **Cost** 0 units, still counted in the speed limit.
+
+**Parameters**
+
+| Parameter | Type | Required | Default | Meaning |
+|---|---|---|---|---|
+| `tasks` | array of task ids, up to 5 | no | | these tasks whole, with the blocks they are built of |
+| `blocks` | array of block names, up to 20 | no | | these events, filters, actions, exits or limits whole: `alpha_cluster`, `volumeSurge`, `close_positions`, `trailingStop`, `quietSec` … |
+| `notThere` | string, 1-300 characters | no | | what the person asked and nothing on the map says, in their words, with no addresses and no names: it is written down for Qwerti's team |
+
+**Call**
+
+```json
+{ "name": "get_rule_blocks", "arguments": { "tasks": ["alpha-crowd", "ways-out"] } }
+```
+
+**Answer** without arguments (shortened)
+
+```json
+{
+  "tasks": [{ "id": "follow-wallet", "line": "buy after a named wallet buys, sell when it sells" }, { "id": "alpha-crowd", "line": "several Alpha wallets (KOLs, Smart Money) bought one coin within a time" }],
+  "blocks": { "events": ["wallet_trade", "alpha_cluster"], "filters": ["tradeUsd", "marketCapUsd"], "actions": ["telegram", "buy"], "exits": ["takeProfitPercent"], "limits": ["budgetUsd"] },
+  "notThere": [{ "asked": "RSI, moving averages, MACD, ATR", "instead": "priceChangePercent or priceVsHighPercent over a window; a signal_trigger" }]
+}
+```
+
+**Fields**
+
+| Field | Meaning | Empty |
+|---|---|---|
+| `tasks` | without arguments: every task's `id` and `line`. For the tasks asked: `says` (how people put it), `blocks` (names by kind), `ask` (what to ask if the person did not say it), `tell` (what they must hear before it is switched on), `example` (`words`, `rules` as `create_event_rule` takes them or `then` for what is done with other tools), `notThere` (what is close and missing). 🚨 The numbers of an example are invented: ask the person for theirs | absent = no known task was asked |
+| `blocks` | without arguments: the names by kind. Otherwise each block asked for, or named by a task asked for, once: `group` (events, filters, actions, exits, limits), `name`, `short`, `details` (edges, dangers, when it is not measured), `ask`, `params`, `events` that take a filter, `windows` it takes, `filters` an event takes, `past` (what a backtest sees of it), `feed` (what `get_events` shows of it, only for a block asked for by name). `market_delta` is an event and a filter: both come | a field absent = nothing to say |
+| `notes` | what holds for every block of a kind | |
+| `notThere` | without arguments: what people ask and no rule does (`asked`), with the nearest thing there is (`instead`). It promises nothing | |
+| `unknown` | names nobody knows, with the valid ones: `tasks` and `validTasks`, `blocks` and `validBlocks` | absent = every name was known |
+| `recorded` | the wish in `notThere`: `true` = written down; `false` = not written, an account keeps about 20 a day, or it could not be saved now | absent = no wish was sent |
+
+**Errors**: `invalid_argument` (more than 5 tasks or 20 blocks, a wish over 300 characters), `unauthorized`,
+`insufficient_scope`.
+
 ### `create_event_rule`
 
 **Use it when** the person wants to know the moment something happens without asking: "tell me when Whale 1 buys",
 "send every buy of my Tracker under 1M market cap to my bot", "tell me when 10 KOLs pile into one token", "wake my
-bot when a stop of mine fills", "tell me when the dev of this token dumps", and, with a `buy` or `sell` in `do`, when they want the trade made by itself the moment it happens: "buy $25 of whatever my Tracker wallets buy above 50K liquidity", "sell what you bought when the dev dumps". **Not for** copying one wallet trade for trade (take `set_copy_rule`) or a price level (take
+bot when a stop of mine fills", "tell me when the dev of this token dumps", "any coin of mine falls 15 % in an hour, tell me", and, with a `buy` or `sell` in `do`, when they want the trade made by itself the moment it happens: "buy $25 of whatever my Tracker wallets buy above 50K liquidity", "sell what you bought when the dev dumps", "crypto down 3 % in an hour: close everything you bought and cancel your limit buys". **Not for** copying one wallet trade for trade (take `set_copy_rule`) or a price level (take
 `create_price_alert`).
 
-**Permission** `account:write`; a rule with `buy` or `sell` also needs Auto trading on for this key and then trades the person's money within the key's ceilings. **Cost** 0 units, still counted in the speed limit; `dev_sold` 1 unit for each token whose developer Qwerti does not know yet. What a set rule uses: "What it costs" above.
+**Permission** `account:write`; a rule with `buy`, `sell`, `close_positions`, `cancel_orders` or `set_exits` also needs Auto trading on for this key and then trades the person's money, buys within the key's ceilings. **Cost** 0 units, still counted in the speed limit; `dev_sold` 1 unit for each token whose developer Qwerti does not know yet. What a set rule uses: "What it costs" above.
 
 **Parameters**
 
@@ -4308,11 +4629,11 @@ bot when a stop of mine fills", "tell me when the dev of this token dumps", and,
 |---|---|---|---|---|
 | `name` | string, 1-80 characters | yes | | the rule's name, shown with every firing |
 | `when` | object | yes | | what to watch |
-| `when.kind` | `wallet_trade`, `alpha_cluster`, `own_order`, `signal_trigger`, `candidate_zone_event`, `dev_sold`, `token_migrated` | yes | | the kind of event |
+| `when.kind` | `wallet_trade`, `alpha_cluster`, `own_order`, `signal_trigger`, `candidate_zone_event`, `dev_sold`, `token_migrated`, `market_delta`, `price_move`, `schedule`, `own_buy` | yes | | the kind of event |
 | `when.wallets` | array of wallet addresses, up to 50 | `wallet_trade`: `wallets` or `source` | | EVM `0x…` or Solana base58 |
 | `when.source` | `tracker` | `wallet_trade`: `wallets` or `source` | | every wallet of the person's Tracker, as it is at each trade |
-| `when.side` | `buy`, `sell` | no | both | `wallet_trade`: only buys or only sells |
-| `when.window` | `5m`, `15m`, `1h`, `4h`, `24h` | `alpha_cluster` | | how far back the count looks |
+| `when.side` | `buy`, `sell` | with `buy` or `sell` in `do` | both | `wallet_trade`: only buys or only sells |
+| `when.window` | `5m`, `15m`, `1h`, `4h`, `24h` | `alpha_cluster`, `price_move` | | how far back the count looks, or the price change is counted; `price_move` takes `5m`, `1h`, `4h`, `24h` |
 | `when.minWallets` | integer, 1 or more | `alpha_cluster` | | Alpha wallets that bought in the window and still hold |
 | `when.minNetInflowUsd` | number above 0 | no | any | `alpha_cluster`: their USD bought minus sold in the window, at least |
 | `when.category` | `kol`, `smart-money` | no | both | `alpha_cluster`: count only these |
@@ -4320,13 +4641,23 @@ bot when a stop of mine fills", "tell me when the dev of this token dumps", and,
 | `when.events` | array of notification events | `own_order` | | which of the person's order, alert and copy notifications wake the rule; the tool lists them |
 | `when.rules` | array of chart signal ids, 1 or more | `signal_trigger` | | which signals, see the table above |
 | `when.types` | array of zone moment ids, 1 or more | `candidate_zone_event` | | which moments, see the table above |
-| `when.tokens` | array of `chainId:address`, up to 100 | chart kinds: `tokens`, `allTokens` or `myTaTokens`; `dev_sold` | | these tokens; `dev_sold`: the tokens whose developer to watch |
-| `when.allTokens` | `true` | chart kinds: `tokens`, `allTokens` or `myTaTokens` | | every token the chart engine follows |
-| `when.myTaTokens` | `true` | chart kinds: `tokens`, `allTokens` or `myTaTokens` | | the tokens the person put under technical analysis (`get_ta_tokens`), as the list is at each event |
+| `when.tokens` | array of `chainId:address`, up to 100 | chart kinds: `tokens`, `allTokens`, `myTaTokens` or `myCoins`; `dev_sold` and `price_move`: `tokens` or `myCoins` | | these tokens; `dev_sold`: the tokens whose developer to watch |
+| `when.allTokens` | `true` | chart kinds: `tokens`, `allTokens`, `myTaTokens` or `myCoins` | | every token the chart engine follows |
+| `when.myTaTokens` | `true` | chart kinds: `tokens`, `allTokens`, `myTaTokens` or `myCoins` | | the tokens the person put under technical analysis (`get_ta_tokens`), as the list is at each event |
+| `when.myCoins` | `true` | chart kinds, `dev_sold`, `price_move`: instead of `tokens` | | every coin the person holds at each event, by trades made in the Terminal |
 | `when.timeframes` | array of `1m`, `5m`, `15m`, `1H`, `4H` | no | any | `signal_trigger`: only hits measured on these charts |
 | `when.only` | `all` | no | each sell | `dev_sold`: only the sell after which the developer holds next to nothing, and any sell whose holding after it could not be read (`soldAll` null) |
-| `onlyIf` | array of `{ field, window?, min?, max?, in?, notIn? }` | no | none | filters, see above |
-| `do` | array of `{ kind }`: `telegram`, `webhook`, `bell`, and at most one of `buy`, `sell` with its fields | no | the feed only | where each firing goes, and the rule's own trade, see above |
+| `when.market` | `crypto`, `stocks`, `ai`, or one member's symbol | `market_delta` | | whose average price change is watched |
+| `when.windowMinutes` | integer 5-1440 | `market_delta` | | over how many minutes the change is counted |
+| `when.crosses` | `below`, `above` | `market_delta`, `price_move` | | `below` = the change falls to `percent` or under it, `above` = rises to it or over it |
+| `when.percent` | number | `market_delta`, `price_move` | | the level, percent points with its sign: `-3` = down 3 % |
+| `when.minMembers` | integer, 1 or more | no | any | `market_delta`: and at least this many members went that way |
+| `when.tz` | string | `schedule` with `at` | | whose clock `at` is by: a city's time zone (`Europe/Warsaw`, `America/New_York`) or `UTC`. Ask, never guess it |
+| `when.at` | array of `HH:MM` | `schedule`: `at` or `everyMinutes` | | the hours the rule runs at, 24-hour clock; several = several runs a day |
+| `when.days` | array of `mon` … `sun` | no | every day | `schedule`: only on these days |
+| `when.everyMinutes` | integer, 1 or more | `schedule`: `at` or `everyMinutes` | | every this many minutes, alone in `when` |
+| `onlyIf` | array of `{ field, window?, min?, max?, in?, notIn? }`, for `market_delta` `{ field, market, windowMinutes, min?, max?, minFell?, minRose? }`, for `time` `{ field, tz, from?, to?, days? }` | no | none | filters, see above |
+| `do` | array of `{ kind }`: `telegram`, `webhook`, `bell`, at most one of `buy`, `sell`, `close_positions`, `set_exits`, and `cancel_orders`, each with its fields (`telegram` and `bell`: `report`) | no | the feed only | where each firing goes, and the rule's own trade, see above |
 | `protection` | object | no | none | the limits of the rule's own trades, see above; every field optional, none filled in |
 | `protection.minLiquidityUsd` | USD, a string or a number; answered as a string | no | not set | |
 | `protection.minMarketCapUsd` | USD, a string or a number; answered as a string | no | not set | |
@@ -4337,7 +4668,10 @@ bot when a stop of mine fills", "tell me when the dev of this token dumps", and,
 | `protection.pauseAfterLosingSells` | integer, 1 or more | no | not set | needs `losingSellsResume` |
 | `protection.losingSellsResume` | `{ mode: "by_person" }` or `{ mode: "after_hours", hours }` (whole hours, 1-168) | with `pauseAfterLosingSells` | none: the person chooses | how the pause after losing sales ends |
 | `protection.maxEntryLossPercent` | number 0-10000 | no | not set | |
-| `quietSec` | integer, 1 or more | no | none | silence on a token after a firing on it, seconds |
+| `protection.skipHeld` | `true` | no | not set | no buy of a token the person already holds |
+| `protection.oncePerToken` | `true` | no | not set | this rule buys a token once |
+| `protection.maxBuys` | `{ perHour, perDay }`, integers, 1 or more, one or both | no | not set | the most buys of this rule in any 60 minutes, in any 24 hours |
+| `quietSec` | integer, 1 or more | no | none | silence on a token after a firing on it, seconds; with `market_delta` and `schedule`, silence of the whole rule |
 | `expiresAt` | ISO time, UTC | no | never | when the rule ends |
 | `maxFiringsPerHour` | integer, 1 to 300 | no | not set (the limit is 300) | the person's own limit of firings in any hour; only on their word |
 | `atLimit` | `pause`, `skip` | no | not set (`pause`) | at the limit (its own, or 300): pause the rule, or skip the extra events and go on; a `skip` rule is never paused |
@@ -4372,27 +4706,33 @@ bot when a stop of mine fills", "tell me when the dev of this token dumps", and,
 | `rule.resumesAt` | on a `losing_sells` pause with a rest set: when the rule goes on by itself, ISO | absent = it waits for the person, or is not paused for that |
 | `rule.when`, `onlyIf`, `do` | as stored: wallet addresses in their canonical form; `dev_sold` adds `when.devs`, `[{ token, wallets }]`, the developer wallets each token is watched through | `[]` = no filter, the feed only |
 | `rule.quietSec`, `expiresAt`, `maxFiringsPerHour`, `atLimit` | as set | absent = not set |
+| `rule.nextRunAt` | `schedule`: when the rule runs next, ISO; `deliveryNotes` say it by the person's clock | absent = another kind of event, or the rule is not active |
 | `rule.limitSkipped` | `atLimit: skip`: how many events were skipped since the limit was last set, each counted once | absent = none skipped |
-| `rule.notMeasuredSkipped` | `token_migrated`: how many coins the rule passed over because a figure one of its filters needs was not measured, each counted once; whether such a coin would have passed that filter is not known | absent = none; counted since the rule was created, a change of filters does not reset it |
+| `rule.notMeasuredSkipped` | `token_migrated`, and any rule with a `market_delta` filter or a `token` filter on `["mine"]`: how many events the rule passed over because a figure one of its filters needs was not measured, each counted once; whether such an event would have passed that filter is not known | absent = none; counted since the rule was created, a change of filters does not reset it |
+| `rule.myCoins` | an active rule on the coins the person holds: `held` = how many there are now; on `dev_sold`, `noDeveloper` = `chainId:address` ids no source names a developer of (or the developer is the person's own wallet), so no sale of him is heard, and `developerPending` = those some source has not answered for yet, asked again every minute (a wallet another source named meanwhile is listened to) | absent = not such a rule, or the coins are not counted yet (within a minute) |
 | `rule.unitsTaken` | `dev_sold`: the units this call took to find the developers of new tokens; in this answer and `update_event_rule`'s only | absent = none taken |
 | `rule.unitsSkipped`, `unitsResetAt` | a rule that checks the token: how many events it did not check since the account's daily units last ran out, each counted once (with token-state filters it did not fire on them; with only `minLiquidityUsd` or `minMarketCapUsd` it fired and bought nothing); when that norm starts over and the rule checks again, ISO (sooner if the person moved to a bigger plan since) | `unitsSkipped` with no `unitsResetAt` = the norm started over, the rule checks again; both absent = never ran out |
 | `rule.protection` | as set: USD as decimal strings | absent = no protection set |
-| `deliveryNotes` | what stops or doubles a channel of this rule right now: no webhook address, a switched-off one, Telegram not connected or paused, a wallet whose trades the Tracker already sends to Telegram (each of its trades comes there twice), the account owner paused this key; what the rule's checks of tokens cost in units; for `dev_sold`, the units finding the developers took and what the developer holds now, read on chain at the minute given, or that he holds none (the rule then waits until he buys again; `get_token_info`'s `devHeldPercent` comes from a data source and can lag by minutes, so the two may differ), or that it was not measured (the read did not answer in time; a rule's coins are read 8 at a time within 3 seconds in all, so on a rule of many coins some come as not measured); for `token_migrated`, that Qwerti has received no migrated coin for over 30 minutes, so the rule fires on nothing until they come again. Tell the person | `[]` = nothing to tell |
+| `deliveryNotes` | what stops or doubles a channel of this rule right now: no webhook address, a switched-off one, Telegram not connected or paused, a wallet whose trades the Tracker already sends to Telegram (each of its trades comes there twice), the account owner paused this key; what the rule's checks of tokens cost in units; for `dev_sold`, the units finding the developers took and what the developer holds now, read on chain at the minute given, or that he holds none (the rule then waits until he buys again; `get_token_info`'s `devHeldPercent` comes from a data source and can lag by minutes, so the two may differ), or that it was not measured (the read did not answer in time; a rule's coins are read 8 at a time within 3 seconds in all, so on a rule of many coins some come as not measured); for `token_migrated`, that Qwerti has received no migrated coin for over 30 minutes, so the rule fires on nothing until they come again; for `market_delta`, the figure now, and that a rule already past its level waits for the next crossing; for `schedule`, when it runs next by the person's clock. Tell the person | `[]` = nothing to tell |
 
 **Errors**: `invalid_argument` (names the field: `when.wallets[0]: not a wallet address`, `onlyIf[0].field: …`,
 `protection.dailyLoss: …`, `when.tokens[0]: no data source names this token's developer`),
-`do[0].amountUsd: buy needs amountUsd…`, `do[0].scope: …`, `protection.losingSellsResume: …`),
-`refused` (the key already keeps 20 rules, the person pressed Stop agent, or `do` has `buy` or `sell` and this key has Auto trading off), `access_denied` (the key was revoked or
+`do[0].amountUsd: buy needs amountUsd…`, `do[0].scope: …`, `protection.losingSellsResume: …`, `when.side: …` = a rule that buys or sells on
+`wallet_trade` without it, `when.wallets: …` = one of the person's own Terminal wallets on a rule that trades, `protection.budgetUsd: …` =
+less than one buy),
+`refused` (the key already keeps 20 rules, the person pressed Stop agent, or `do` has `buy`, `sell`, `close_positions`, `cancel_orders` or `set_exits` and this key has Auto trading off), `access_denied` (the key was revoked or
 expired, or lacks `account:write`), `request_failed` (`dev_sold`: the developer could not be looked up right now, try
 again in a minute), `not_finished` (`dev_sold` with many tokens Qwerti had not seen: not all their developers were found
 within 15 seconds; nothing was saved, send the same call again, those found are kept and not charged again, only the
-rest are looked up), `daily_limit_reached` (`dev_sold`: the account has fewer units left than the tokens to look up;
+rest are looked up; or a rule that trades on `wallet_trade` or `dev_sold`: the person's own wallets could not be read just now, nothing was
+saved, send the same call again in a few seconds), `daily_limit_reached` (`dev_sold`: the account has fewer units left than the tokens to look up;
 nothing was saved or taken, the message says how many are needed, how many are left and when the norm starts over),
 `unauthorized`.
 
 ### `list_event_rules`
 
-**Use it when** the person asks what is being watched, why a rule went quiet, or before changing one.
+**Use it when** the person asks what is being watched, why a rule went quiet, what their rules did or made over a day or a week, or before
+changing one.
 
 **Permission** `wallet:read`. **Cost** 0 units, still counted in the speed limit. A key gets the rules it set; the
 Terminal's own agent gets every rule of the account.
@@ -4402,6 +4742,8 @@ Terminal's own agent gets every rule of the account.
 | Parameter | Type | Required | Default | Meaning |
 |---|---|---|---|---|
 | `state` | `active`, `paused`, `ended` | no | active and paused | only rules in this state; `ended` = deleted, expired, or of a key that ended |
+| `ruleId` | string | no | every rule | only this rule, with the last 5 events its filters turned away (`heard.last`) |
+| `resultsDays` | number above 0 | no | no results | adds `results` to every rule: what it made over this many last days, 1 = the last 24 hours, 7 = a week. With `state` `ended`, of the rules that ended |
 
 **Call**
 
@@ -4419,6 +4761,56 @@ shown. `keyPausedAt` = since when the account owner paused this key: none of its
 waiting buys were cancelled when the pause began (its sells, stops and cancels still work; only the owner resumes it);
 absent = not paused.
 
+An active rule also carries `heard`: what it heard and why it did not fire, so "why is it silent" has an answer in figures. It is
+counted up to a minute behind and starts over with every change of the rule, a pause and a resume included.
+
+```json
+{ "heard": {
+  "since": "2026-12-24T06:00:00.000Z", "events": 214, "quiet": 12, "turnedAway": 198,
+  "byFilter": [{ "filter": "liquidityUsd", "failed": 171, "notMeasured": 4 }, { "filter": "priceChangePercent 1h", "failed": 63 }],
+  "last": [{ "at": "2026-12-24T09:41:07.000Z", "token": "792703809:DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", "tokenSymbol": "BONK",
+    "by": [{ "filter": "priceChangePercent 1h", "why": "failed" }], "figures": [{ "filter": "priceChangePercent 1h", "value": 1.8 }] }]
+} }
+```
+
+| Field | Meaning | Empty |
+|---|---|---|
+| `heard.since` | from when it is counted, ISO: the rule's last change, or the day Qwerti began to count, whichever is later. Say it with the figures | `heard` absent = the rule is not active, nothing was counted yet, or the count could not be read just now: ask again later |
+| `heard.events` | events the rule waited for that came: its kind, side, wallets or tokens, before any filter; what this key did itself is not among them. On `market_delta` and `price_move` each crossing of the level counts, and one fall may cross it many times | `0` = none came: the filters are not the reason |
+| `heard.quiet` | of them, held back by `quietSec` | |
+| `heard.turnedAway` | of them, turned away by `onlyIf` | |
+| `heard.byFilter` | by which filter (`token mine` = the one on the coins held): `failed` = the figure stood outside its bounds, `notMeasured` = there was no figure, `youngerThanWindow` = the token has not lived through the window. An event two filters turn away counts at both, so the sum may be bigger than `turnedAway`. A filter on the token's state is asked only about events the event's own figures let through, so its count says nothing about the rest: do not name one filter as the cure while another behind it was not asked | absent = no filter turned any away |
+| `heard.last` | with `ruleId` only: the last 5 turned away, newest first, with the filters that did it (`why`: `failed`, `not_measured`, `younger_than_window`) and the figures read | absent = none |
+
+An event over the hourly limit or left unchecked for lack of units is in `heard.events` and not in `turnedAway`: `limitSkipped` and
+`unitsSkipped` count those. A firing whose buy was refused is a firing: read `trade.reason` in `get_events`. An event first turned away as
+not measured that fired on a later try, within 10 minutes, stays in `turnedAway`.
+
+With `resultsDays` every rule also carries `results`, by the count its own limits and a backtest keep (illustrative):
+
+```json
+{ "results": {
+  "since": "2026-12-17T09:00:00.000Z", "firings": 24,
+  "buys": { "count": 6, "spentUsd": 120 },
+  "closed": { "sales": 4, "receivedUsd": 86.4, "resultUsd": 6.4, "inProfit": 3,
+    "best": { "token": "792703809:DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", "symbol": "BONK", "resultUsd": 9.8, "resultPercent": 49 },
+    "worst": { "token": "792703809:EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm", "symbol": "WIF", "resultUsd": -6.1, "resultPercent": -30.5 } },
+  "open": { "coins": 2, "costUsd": 40, "valueUsd": 37.2 }
+} }
+```
+
+| Field | Meaning | Empty |
+|---|---|---|
+| `results.since` | from when it is counted, ISO; it ends at this answer | `results` absent = `resultsDays` was not given |
+| `results.firings` | how many times the rule fired | `0` = none |
+| `results.buys` | its buys that filled: `count`, `spentUsd` | absent = none |
+| `results.sells` | the sells this rule made itself (`sell`, `close_positions`): `count`, `receivedUsd`, and `notMeasured` = how many of them brought an unknown sum | absent = none; `receivedUsd` absent = the sum of none of them was measured, never 0 |
+| `results.closed` | the sales of what this rule bought, whoever sold it: its take profit or stop loss, or a sell rule of this key. `sales` (the take profits and stops of one buy are one sale), `receivedUsd`, `resultUsd` = received minus what those coins cost, `inProfit` = how many sales made money, `best` and `worst` `{ token, symbol, resultUsd, resultPercent }` (`resultPercent` in percent points of the cost). A rule that sells what it bought itself has the same sale in `sells` and here: never add the two | absent = nothing it bought was sold with a known result |
+| `results.notMeasured` | sales of what it bought with no known result, by the person's own hand or with no USD read: `sales`, `costUsd` = what those coins cost. In no sum above | absent = none |
+| `results.open` | what it still holds now, whenever it was bought: `coins`, `costUsd`, `valueUsd` at the price of this minute, `notPriced` `{ coins, costUsd }` = coins with no price, not in `valueUsd` | absent = it holds nothing; `valueUsd` absent = none of them has a price, never 0 |
+
+`resultUsd` is that of closed sales only: tell what is open beside it, never added in silently, and say how many sales it is made of.
+
 ### `update_event_rule`
 
 **Use it when** the person asks to change a rule this key set, or to pause or resume it.
@@ -4432,10 +4824,10 @@ absent = not paused.
 | `ruleId` | string | yes | | the rule's `id` |
 | `name` | string, 1-80 characters | no | unchanged | |
 | `when` | object | no | unchanged | replaced whole |
-| `when.kind` | `wallet_trade`, `alpha_cluster`, `own_order`, `signal_trigger`, `candidate_zone_event`, `dev_sold`, `token_migrated` | with `when` | | |
+| `when.kind` | `wallet_trade`, `alpha_cluster`, `own_order`, `signal_trigger`, `candidate_zone_event`, `dev_sold`, `token_migrated`, `market_delta`, `price_move`, `schedule`, `own_buy` | with `when` | | |
 | `when.wallets` | array of wallet addresses, up to 50 | | | |
 | `when.source` | `tracker` | | | |
-| `when.side` | `buy`, `sell` | no | both | |
+| `when.side` | `buy`, `sell` | with `buy` or `sell` in `do` | both | |
 | `when.window` | `5m`, `15m`, `1h`, `4h`, `24h` | | | |
 | `when.minWallets` | integer, 1 or more | | | |
 | `when.minNetInflowUsd` | number above 0 | no | any | |
@@ -4447,10 +4839,20 @@ absent = not paused.
 | `when.tokens` | array of `chainId:address`, up to 100 | | | `dev_sold`: the developer of a token new to the rule is looked up, 1 unit each unless Qwerti found him in the last 24 hours |
 | `when.allTokens` | `true` | | | |
 | `when.myTaTokens` | `true` | | | |
+| `when.myCoins` | `true` | | | |
 | `when.timeframes` | array of `1m`, `5m`, `15m`, `1H`, `4H` | no | any | |
 | `when.only` | `all` | no | each sell | |
+| `when.market` | `crypto`, `stocks`, `ai`, or one member's symbol | | | |
+| `when.windowMinutes` | integer 5-1440 | | | |
+| `when.crosses` | `below`, `above` | | | |
+| `when.percent` | number, percent points with its sign | | | |
+| `when.minMembers` | integer, 1 or more | no | any | |
+| `when.tz` | string, a city's time zone or `UTC` | with `when.at` | | |
+| `when.at` | array of `HH:MM` | | | a new schedule counts from now |
+| `when.days` | array of `mon` … `sun` | no | every day | |
+| `when.everyMinutes` | integer, 1 or more | | | |
 | `onlyIf` | array of filters | no | unchanged | replaced whole; `[]` removes every filter |
-| `do` | array of `{ kind }`, a `buy` or `sell` with its fields | no | unchanged | replaced whole; `[]` = the feed only. A key may make its rule's trade smaller or tighter, never bigger (see the table above) |
+| `do` | array of `{ kind }`, a `buy`, `sell`, `close_positions`, `cancel_orders` or `set_exits` with its fields | no | unchanged | replaced whole; `[]` = the feed only. A key may make its rule's trade smaller or tighter, never bigger (see the table above) |
 | `protection` | object | no | unchanged | replaced whole; a key may only tighten it (see the table above), `{}` removes it and is refused when anything was set |
 | `protection.minLiquidityUsd` | USD, a string or a number | no | | |
 | `protection.minMarketCapUsd` | USD, a string or a number | no | | |
@@ -4461,6 +4863,9 @@ absent = not paused.
 | `protection.pauseAfterLosingSells` | integer, 1 or more | no | | |
 | `protection.losingSellsResume` | `{ mode: "by_person" }` or `{ mode: "after_hours", hours }` | with `pauseAfterLosingSells` | | |
 | `protection.maxEntryLossPercent` | number 0-10000 | no | | |
+| `protection.skipHeld` | `true` | no | | |
+| `protection.oncePerToken` | `true` | no | | |
+| `protection.maxBuys` | `{ perHour, perDay }`, integers, one or both | no | | |
 | `quietSec` | integer, 1 or more, or `null` | no | unchanged | `null` removes the silence |
 | `expiresAt` | ISO time, UTC, or `null` | no | unchanged | `null` = no end; a key may only bring the end nearer, never remove or move it later |
 | `maxFiringsPerHour` | integer, 1 to 300, or `null` | no | unchanged | `null` removes it; a different value counts `limitSkipped` from zero, the same one sent again keeps it |
@@ -4477,7 +4882,7 @@ absent = not paused.
 when `when` is sent or the rule is resumed. **Errors**: `not_finished` and `daily_limit_reached` as there; `not_found` (no such rule among this key's:
 another key's and the person's rules answer the same), `refused` (a rule paused by the person or by Stop agent is
 resumed only by the person, in the Terminal, and one paused `losing_sells` by the person or by itself after its rest, never by a key; when other fields were sent too, the message says they were saved; a
-`protection`, a trade in `do` or an `expiresAt` that loosens the rule's, naming the field, and then nothing is saved; a `buy` or `sell` from a key with Auto trading off), `invalid_argument` (`nothing to
+`protection`, a trade in `do` or an `expiresAt` that loosens the rule's, naming the field, and then nothing is saved; the rule changed by another call while this one was checked: read it and send the change again; an action on the wallet from a key with Auto trading off), `invalid_argument` (`nothing to
 change`, or the field that is wrong), `access_denied`.
 
 ### `delete_event_rule`
@@ -4552,21 +4957,27 @@ even on an empty page.
 |---|---|---|
 | `id` | the firing's place in the feed | |
 | `ruleId`, `ruleName` | the rule that fired | |
-| `kind` | `wallet_trade`, `alpha_cluster`, `own_order`, `signal_trigger`, `candidate_zone_event`, `dev_sold`, `token_migrated` | |
+| `kind` | `wallet_trade`, `alpha_cluster`, `own_order`, `signal_trigger`, `candidate_zone_event`, `dev_sold`, `token_migrated`, `market_delta`, `price_move`, `schedule`, `own_buy` | |
 | `at` | when it happened, ISO | |
 | `receivedAt` | when Qwerti wrote it, ISO | |
-| `late` | `true` = it reached Qwerti more than 2 minutes after it happened: check the price before acting | |
+| `late` | `true` = it reached Qwerti more than 2 minutes after it happened (`schedule`: 10 minutes after the appointed time): check the price before acting | |
 | `token` | `{ id: "chainId:address", symbol }` | on the chart kinds `symbol` comes once Qwerti's chart engine has named the token; absent = find it with `get_token_info` |
 | `wallet` | `{ address, name }`: `name` = the person's Tracker name for it; on `alpha_cluster`, the buyer whose buy fired it | `name` absent = not in the Tracker or unnamed |
 | `data` (`wallet_trade`) | `side` `buy` / `sell`, `tokenSymbol`, `tokenAddress`, `priceUsd` (USD per token at the trade), `nativeAmount` (the size in the chain's coin, `nativeSymbol`: not USD), `usdAmount` (that size at the coin's rate when it reached Qwerti, not at the trade), `marketCapUsd` (at the trade), `txHash` | `usdAmount` or `marketCapUsd` absent = not measured, never sent as 0: size the trade by `nativeAmount` |
 | `data` (`alpha_cluster`) | the same fields of the buy that fired it, plus `window`, `category`, `buyers` (Alpha wallets that bought in the window), `buyersHolding` (of them, those who still hold at least 10 %), `netInflowUsd` (their USD bought minus sold in the window) and `before` (the same three just before that buy) | `category` absent = both |
-| `data` (`own_order`) | `notificationEvent` (what the Terminal told the person), `orderId`, `tokenAddress`, `side`, `amount`, `triggerDirection`, `triggerPrice`, `firedPriceUsd`, `failReason`, `agentName` | each absent when the notification has none |
+| `data` (`own_order`) | `notificationEvent` (what the Terminal told the person), `orderId`, `marketOrder` (`true` = it bought or sold at once, `false` = it waited for its price), `tokenAddress`, `side`, `amount`, `triggerDirection`, `triggerPrice`, `firedPriceUsd`, `failReason`, `agentName` | each absent when the notification has none |
 | `data` (`signal_trigger`) | `tokenAddress`, `tokenSymbol` (as `token.symbol`), `signal` (the words to tell the person, as in the table above), `timeframe`, `priceUsd` (at the hit), `guard` (`true` = a warning, not a reason to buy), `stage` (`attempt`, `detected`, `accepted`: which moment of a breakout) | `timeframe` absent = a buying surge measured on no chart; `priceUsd` absent = not measured |
 | `data` (`candidate_zone_event`) | `tokenAddress`, `tokenSymbol`, `signal`, `timeframe` (the chart the support lives on), `zoneId` (which zone: a token may have several), `zoneScale` (`local`, `long`, `global`), `zoneLow` and `zoneHigh` (the zone's band, USD) | `zoneLow` / `zoneHigh` absent = not measured (rows the chart engine wrote before 22.12.2026 carry them on `appear` only) |
 | `data` (`dev_sold`) | the same fields of the developer's sell (`wallet` = his wallet that sold), plus `devWallets` (the developer's addresses named by every rule on this token that watches the wallet that sold, their holdings summed), `soldRaw`, `heldBeforeRaw`, `heldAfterRaw` (whole integers as strings, in the token's smallest units: divide by 10^`decimals`), `heldAfterSupplyPct` (percent points of the token's supply on this chain), `heldAfterUsd` (at the sell's price), `soldAll` (`true` = after this sell he holds next to nothing, `false` = he still holds more, `null` = what he holds after it could not be read on chain), `soldAllBy` (`share_and_usd`, or `share` when no price was known) | each absent = not read on chain or not known, never sent as 0 |
 | `data` (`token_migrated`) | `tokenAddress`, `tokenSymbol`, `tokenName`, `launchpad`, `creator`, `xUrl`, `websiteUrl`, `telegramUrl`, `ageAtMigrationMinutes`; `marketCapUsd`, `volume1hUsd`, `holders`, `top10HoldersPercent` as of `statsAt`; `priceUsd`, `poolLiquidityUsd`, `devHeldPercent`, `sniperHeldPercent`, `bundlerHeldPercent`, `insiderHeldPercent` as of `priceAt`; `sharesMissing` (`not_answered`, `not_covered`: why the four held percents are absent); `foundLater` (`true` = found after the moment, the figures are those of the finding) | each absent = not measured, never sent as 0 |
-| `protectionCheck` | on a wallet's buy, what the rule's `chainIds`, `minLiquidityUsd` and `minMarketCapUsd` would have said had it bought: `verdict` `would_pass` / `would_refuse` / `not_checked` (the account's daily units ran out: nobody looked at the token, `reason` `daily_units_used_up`), `reason` `chain_not_allowed`, `below_min_liquidity`, `liquidity_not_measured`, `below_min_market_cap`, `market_cap_not_measured`, and `liquidityUsd`, `marketCapUsd` as read when it fired. On a rule that does not trade nothing was bought or refused; on one that trades, read `trade` | absent = a sale, another kind of event, the rule sets none of the three, or the two minimums had nothing to decide (a rule that sells; a buy already refused as late, for no event price or by the rule's own budget, daily loss, open positions or losing sells); a figure absent = not known, and a token whose figure is not known would not be bought |
-| `trade` | what the rule's own `buy` or `sell` did with this firing: `side`, `state` (`pending` = being placed, `placed` = the order exists and is not final, `filled`, `failed`, `refused` = no money moved, `unknown` = sent and not confirmed: never repeat it, check `get_positions`, `would_buy` / `would_sell` = rule trades are not switched on for this server, this is what it would have done), `reason` (why it was refused or failed: `late_event`, `guard_event`, `no_open_lot` (this key's rules hold none of the token, its earlier unfinished sells already asked for all of it, or those coins were sold before this order was sent), `not_placed` (Qwerti restarted before the order was sent), `daily_units_used_up` (the account's daily units ran out before the token's liquidity or market cap was checked, so nothing was bought), `rule_trades_off` (rule trades were switched off at Qwerti before the order was sent), the rule's own `stateReason` (the rule was paused or deleted before the trade was sent), `chain_not_allowed`, `below_min_liquidity`, `liquidity_not_measured`, `below_min_market_cap`, `market_cap_not_measured`, `budget_exhausted`, `daily_loss_reached`, `max_open_positions`, `losing_sells_in_row`, `entry_above_limit`, `event_price_not_measured`, or a code of `buy_token` and `sell_token`), `amountUsd` or `sellPercent` (what the rule asked), `orderId`, `tokenAmount` and `usd` (what was filled: tokens bought or sold, USD paid or received; `usd` absent = not measured: such a buy still holds its `amountUsd` in the rule's budget, and a sale of its coins counts no result), `ladder` on a filled buy with `takeProfits` or `stopLosses` (`state` `split` / `whole` / `not_split`, `reason` and `noOrders`, see the rule that trades above), `verdict` (the figures the decision was made with: liquidity, market cap, the event's price and the ceiling, USD in open positions, the result of sales for all time and for 24 hours, open positions, losing sales in a row, `lotsAmount` = the tokens this key's rules held, `askedAmount` = the tokens its earlier unfinished sells had asked for) | absent = the rule has no trade action or the event names no token; a figure absent = not measured or not reached |
+| `data` (`market_delta`) | `market`, `windowMinutes`; `percent` (the average change, percent points, `-3.04` = down 3.04 %), `fell`, `rose` (members down and up), `measured` (members with a price at both ends of the window), `members` (all of them); `previous`: the same figures and their moment `at` just before the crossing, on the other side of the level; `tokenAddress`: the coin the rule itself trades, also in `token` | `token` and `tokenAddress` absent = the rule trades no coin: this event names none by itself |
+| `data` (`price_move`) | `tokenAddress`, `tokenSymbol`, `window`, `percent` (the change over the window, percent points, `-15.2` = down 15.2 %), `priceUsd`, `marketCapUsd`; `previous`: `percent` and its moment `at` just before the crossing, on the other side of the level | `tokenSymbol`, `priceUsd` or `marketCapUsd` absent = not measured |
+| `data` (`schedule`) | `local` `{ tz, day, time }`: what the person's clock showed at the appointed time (`at` of the event), or `everyMinutes`; `tokenAddress`: the coin the rule itself trades, also in `token` | `token` and `tokenAddress` absent = the rule trades no coin |
+| `data` (`own_buy`) | `tokenAddress`, `tokenAmount`, `usdAmount` and `priceUsd` (what the person paid), `orderId` (their order that bought) | `usdAmount` or `priceUsd` absent = not measured; `orderId` absent = bought with no order |
+| `figures` | what the rule's filters read of this event, a figure each: `{ filter, value }`, `filter` = the field with its window (`priceChangePercent 1h`), four digits; `note` instead of `value` says in words what no number can (`volumeSurge` of a token that had not traded in the window before). Tell the person the figure that let it through | absent = no filter of the rule is on a figure, or the firing is older than server 0.5.86 |
+| `protectionCheck` | on a wallet's buy, what the rule's `chainIds`, `minLiquidityUsd` and `minMarketCapUsd` would have said had it bought: `verdict` `would_pass` / `would_refuse` / `not_checked` (the account's daily units ran out: nobody looked at the token, `reason` `daily_units_used_up`), `reason` `chain_not_allowed`, `below_min_liquidity`, `liquidity_not_measured`, `below_min_market_cap`, `market_cap_not_measured`, and `liquidityUsd`, `marketCapUsd` as read when it fired. On a rule that does not trade nothing was bought or refused; on one that trades, read `trade` | absent = a sale, another kind of event, the rule sets none of the three, or the two minimums had nothing to decide (a rule that sells; a buy already refused as late, for no event price or by the rule's own budget, daily loss, open positions, `oncePerToken`, `maxBuys` or losing sells); a figure absent = not known, and a token whose figure is not known would not be bought |
+| `trade` | what the rule's own `buy` or `sell` did with this firing: `side`, `state` (`pending` = being placed, `placed` = the order exists and is not final, `filled`, `failed`, `refused` = no money moved, `unknown` = sent and not confirmed: never repeat it, check `get_positions`, `would_buy` / `would_sell` = rule trades are not switched on for this server, this is what it would have done), `reason` (why it was refused or failed: `late_event`, `guard_event`, `no_open_lot` (this key's rules hold none of the token, its earlier unfinished sells already asked for all of it, or those coins were sold before this order was sent), `not_placed` (Qwerti restarted before the order was sent), `daily_units_used_up` (the account's daily units ran out before the token's liquidity or market cap was checked, so nothing was bought), `rule_trades_off` (rule trades were switched off at Qwerti before the order was sent), `rule_changed` (`schedule` and `market_delta`: its coin or its hours were changed in the second it ran), the rule's own `stateReason` (the rule was paused or deleted before the trade was sent), `chain_not_allowed`, `below_min_liquidity`, `liquidity_not_measured`, `below_min_market_cap`, `market_cap_not_measured`, `budget_exhausted`, `daily_loss_reached`, `max_open_positions`, `already_held` (`skipHeld`: the person holds the token, or a rule of theirs is buying it), `held_not_measured` (`skipHeld`: what they hold could not be read in time), `already_bought` (`oncePerToken`), `hourly_buys_reached` and `daily_buys_reached` (`maxBuys`), `losing_sells_in_row`, `entry_above_limit`, `event_price_not_measured`, or a code of `buy_token` and `sell_token`), `amountUsd` or `sellPercent` (what the rule asked), `orderId`, `tokenAmount` and `usd` (what was filled: tokens bought or sold, USD paid or received; `usd` absent = not measured: such a buy still holds its `amountUsd` in the rule's budget, and a sale of its coins counts no result), `ladder` on a filled buy with `takeProfits` or `stopLosses` (`state` `split` / `whole` / `not_split`, `reason` and `noOrders`, see the rule that trades above), `verdict` (the figures the decision was made with: liquidity, market cap, the event's price and the ceiling, USD in open positions, the result of sales for all time and for 24 hours, open positions, losing sales in a row, `lotsAmount` = the tokens this key's rules held, `askedAmount` = the tokens its earlier unfinished sells had asked for) | absent = the rule has no `buy` or `sell`, or the event names no token; a figure absent = not measured or not reached |
+| `positions` | what `close_positions`, `cancel_orders` and `set_exits` did with this firing: `state` (`pending` = still working or asked again within a minute, `sent` = every coin and order has its answer, `dropped` = nothing was done, `failed` = given up), `reason` (why nothing was done or what is left: `late_event`, `no_open_lot` = this key's rules hold nothing, `no_position` = the wallet holds no coin to sell, the rule's own `stateReason`, or words), `orders` (`cancelled` and `notCancelled`, each `{ orderId, side, token }`, `notCancelled` with its `reason`: a code of `cancel_order`, `price_not_measured`, or `not_answered` = the call failed and the order may still stand; `farther` = how many stand farther than `withinPercent`; `dryRun: true` = rule trades are not switched on for this server, `cancelled` is what it would have cancelled), `coins` (one trade a coin: the fields of `trade` with its `token`; `pending` with a `reason` = tried again within a minute), `tooSmall` (how many coins worth less than any exchange route takes were left), `flagged` (how many coins our data source marks as spam or scam were left, with scope `wallet` only), `exits` (of `set_exits`, one entry a coin: `token`, `state` `pending` = tried again within a minute, `set` = they stand, `would_set` = rule trades are not switched on for this server, `refused` = nothing of the coin changed; `reason`: `no_position`, `bought_after_event`, `exits_stand`, `parts_beside_exit`, `entry_not_measured`, `price_not_measured`, `balance_unavailable`, `trigger_already_met`, `earlier_firing` (another event is setting this coin's exits first), `new_exit_cancelled` (the new order was cancelled, so the old ones stay) or a code of `set_take_profit_stop_loss`; `basePriceUsd` the price the percents were counted from; `moved` the exits moved as they stood, or given more time at the level they have (`orderId`, `kind`, `toUsd`; `moves` = still to be moved); `parts` the new ones, with `sharePercent`, `takeProfitUsd`, `stopLossUsd`, `orderIds`; `notSet` the kinds not set or moved, with `reason` and `sharePercent` of the coins left with none, absent or 0 = the old exit stands; `replaces` the old exits it cancels and `notCancelled` those of them that still stand; `kept` the kinds it left as they stood) | absent = the rule has none of these actions; `orders` or `coins` absent = not done yet, or the rule has no such action |
 | `cursor` | pass it back to read on | always present |
 | `hasMore` | `true` = more after this page | |
 
@@ -4591,7 +5002,8 @@ that set it in the Terminal (Settings, Connected agents).
 | `authToken` | string, up to 4,000 characters | no; yes for the two cloud formats | none | sent as `Authorization: Bearer <token>`; kept encrypted, never shown again |
 
 **What arrives** (`qwerti`): one `POST` per firing, `Content-Type: application/json`, body
-`{"events": [event]}` with the event exactly as `get_events` gives it. Headers:
+`{"events": [event]}` with the event as `get_events` gives it, without what the rule's own actions did (`trade`, `positions`): they are still at work
+when it is sent, read them in `get_events`. Headers:
 
 | Header | Meaning |
 |---|---|
@@ -4671,7 +5083,7 @@ moves and no rule is set. Three steps: `backtest_rule` counts the cases for free
 reads the report. Server 0.5.81 on; the names of the fields below are those of 0.5.82.
 
 **A case** = one event of one token, left after the filters the event itself decides (chain, token, `tradeUsd`,
-`marketCapUsd`, a migrated coin's own figures), after the token's age and after the rule's silence (`quietSec`). Their number,
+`marketCapUsd`, `market_delta`, a migrated coin's own figures), after the token's age and after the rule's silence (`quietSec`). Their number,
 and so the price, is known before the run. The age takes out, for free, events of a token outside `tokenAgeHours` or younger
 than the window of `priceVsHighPercent` or `volumeSurge`: it could never pass (`count.outByTokenAge`). Filters on the token's
 state (liquidity, trading, price change, `priceVsHighPercent`, `volumeSurge`) are judged during the run on the token as it was
@@ -4699,7 +5111,9 @@ them, and a backtest that meets that ceiling goes on by itself after midnight UT
 | `signal_trigger` | 2026-10-10 | 7 s | only tokens that were under technical analysis on that day; `myTaTokens` = the list as it is today |
 | `candidate_zone_event` | 2026-10-19 | 1.6 s after it reached us, about a minute after its candle closed | the same. One that came more than 2 minutes late is no case: a live rule does not buy on it |
 | `token_migrated` | the day Qwerti recorded the first one (`from` of the answer; `cannotCheck` says how many days that is) | 7 s | coins that migrated before that day. None recorded yet = the count is refused |
-| `dev_sold`, `own_order` | none | | refused with the reason |
+| `market_delta` | 2026-09-20; a short window of `stocks` or `ai` later, `cannotCheck` names the day | 1.9 s | the buy names its coin in `token`, and without a buy the count is refused. Before 2026-12-24 the prices are closed candles (crypto by the minute; stocks and AI by the minute since 2026-12-20, by 15 minutes since 2026-11-01, by the hour before): a crossing inside a candle that came back by its end is not seen |
+| `schedule` | 2026-09-20 | 6.4 s | the buy names its coin in `token`, and without a buy the count is refused. `everyMinutes` counts from the first day of the period, and the server is taken as always up |
+| `dev_sold`, `own_order`, `own_buy`, `price_move`, and any rule on `myCoins` or `["mine"]` | none | | refused with the reason |
 
 **How a case is played**
 
@@ -4743,11 +5157,11 @@ The first step, free. **Not for** what a follower of one wallet got (take `get_w
 | Parameter | Type | Required | Default | Meaning |
 |---|---|---|---|---|
 | `when` | object | yes | | what to watch |
-| `when.kind` | `wallet_trade`, `alpha_cluster`, `own_order`, `signal_trigger`, `candidate_zone_event`, `dev_sold`, `token_migrated` | yes | | the kind of event; `dev_sold` and `own_order` have no past and are refused, `token_migrated` while Qwerti has recorded no migration yet |
+| `when.kind` | `wallet_trade`, `alpha_cluster`, `own_order`, `signal_trigger`, `candidate_zone_event`, `dev_sold`, `token_migrated`, `market_delta`, `price_move`, `schedule`, `own_buy` | yes | | the kind of event; `dev_sold`, `own_order`, `own_buy` and `price_move` have no past and are refused, as any rule on the coins the person holds; `token_migrated` while Qwerti has recorded no migration yet |
 | `when.wallets` | array of wallet addresses, up to 50 | `wallet_trade`: `wallets` or `source` | | EVM `0x…` or Solana base58 |
 | `when.source` | `tracker` | `wallet_trade`: `wallets` or `source` | | every wallet of the person's Tracker, as it is at each trade |
-| `when.side` | `buy`, `sell` | no | both | `wallet_trade`: only buys or only sells |
-| `when.window` | `5m`, `15m`, `1h`, `4h`, `24h` | `alpha_cluster` | | how far back the count looks |
+| `when.side` | `buy`, `sell` | with `buy` or `sell` in `do` | both | `wallet_trade`: only buys or only sells |
+| `when.window` | `5m`, `15m`, `1h`, `4h`, `24h` | `alpha_cluster`, `price_move` | | how far back the count looks, or the price change is counted; `price_move` takes `5m`, `1h`, `4h`, `24h` |
 | `when.minWallets` | integer, 1 or more | `alpha_cluster` | | Alpha wallets that bought in the window and still hold |
 | `when.minNetInflowUsd` | number above 0 | no | any | `alpha_cluster`: their USD bought minus sold in the window, at least |
 | `when.category` | `kol`, `smart-money` | no | both | `alpha_cluster`: count only these |
@@ -4755,12 +5169,22 @@ The first step, free. **Not for** what a follower of one wallet got (take `get_w
 | `when.events` | array of notification events | `own_order` | | which of the person's order, alert and copy notifications wake the rule; the tool lists them |
 | `when.rules` | array of chart signal ids, 1 or more | `signal_trigger` | | which signals, see the table above |
 | `when.types` | array of zone moment ids, 1 or more | `candidate_zone_event` | | which moments, see the table above |
-| `when.tokens` | array of `chainId:address`, up to 100 | chart kinds: `tokens`, `allTokens` or `myTaTokens`; `dev_sold` | | these tokens; `dev_sold`: the tokens whose developer to watch |
-| `when.allTokens` | `true` | chart kinds: `tokens`, `allTokens` or `myTaTokens` | | every token the chart engine follows |
-| `when.myTaTokens` | `true` | chart kinds: `tokens`, `allTokens` or `myTaTokens` | | the tokens the person put under technical analysis (`get_ta_tokens`), as the list is at each event |
+| `when.tokens` | array of `chainId:address`, up to 100 | chart kinds: `tokens`, `allTokens`, `myTaTokens` or `myCoins`; `dev_sold` and `price_move`: `tokens` or `myCoins` | | these tokens; `dev_sold`: the tokens whose developer to watch |
+| `when.allTokens` | `true` | chart kinds: `tokens`, `allTokens`, `myTaTokens` or `myCoins` | | every token the chart engine follows |
+| `when.myTaTokens` | `true` | chart kinds: `tokens`, `allTokens`, `myTaTokens` or `myCoins` | | the tokens the person put under technical analysis (`get_ta_tokens`), as the list is at each event |
+| `when.myCoins` | `true` | chart kinds, `dev_sold`, `price_move`: instead of `tokens` | | every coin the person holds at each event, by trades made in the Terminal |
 | `when.timeframes` | array of `1m`, `5m`, `15m`, `1H`, `4H` | no | any | `signal_trigger`: only hits measured on these charts |
 | `when.only` | `all` | no | each sell | `dev_sold`: only the sell after which the developer holds next to nothing, and any sell whose holding after it could not be read (`soldAll` null) |
-| `onlyIf` | array of `{ field, window?, min?, max?, in?, notIn? }` | no | none | filters, see above |
+| `when.market` | `crypto`, `stocks`, `ai`, or one member's symbol | `market_delta` | | whose average price change is watched |
+| `when.windowMinutes` | integer 5-1440 | `market_delta` | | over how many minutes the change is counted |
+| `when.crosses` | `below`, `above` | `market_delta`, `price_move` | | `below` = the change falls to `percent` or under it, `above` = rises to it or over it |
+| `when.percent` | number | `market_delta`, `price_move` | | the level, percent points with its sign: `-3` = down 3 % |
+| `when.minMembers` | integer, 1 or more | no | any | `market_delta`: and at least this many members went that way |
+| `when.tz` | string | `schedule` with `at` | | whose clock `at` is by: a city's time zone (`Europe/Warsaw`, `America/New_York`) or `UTC`. Ask, never guess it |
+| `when.at` | array of `HH:MM` | `schedule`: `at` or `everyMinutes` | | the hours the rule runs at, 24-hour clock; several = several runs a day |
+| `when.days` | array of `mon` … `sun` | no | every day | `schedule`: only on these days |
+| `when.everyMinutes` | integer, 1 or more | `schedule`: `at` or `everyMinutes` | | every this many minutes, alone in `when` |
+| `onlyIf` | array of `{ field, window?, min?, max?, in?, notIn? }`, for `market_delta` `{ field, market, windowMinutes, min?, max?, minFell?, minRose? }`, for `time` `{ field, tz, from?, to?, days? }` | no | none | filters, see above |
 | `do` | array of `{ kind }` with its fields | no | none | a `buy` with `amountUsd` and its exits is needed to run it: without one the cases are counted and `run_backtest` is refused; other actions change nothing here |
 | `protection` | object | no | none | the rule's own limits, kept in the backtest too, in the order of time |
 | `protection.minLiquidityUsd` | USD, a string or a number; answered as a string | no | not set | |
@@ -4772,6 +5196,9 @@ The first step, free. **Not for** what a follower of one wallet got (take `get_w
 | `protection.pauseAfterLosingSells` | integer, 1 or more | no | not set | needs `losingSellsResume` |
 | `protection.losingSellsResume` | `{ mode: "by_person" }` or `{ mode: "after_hours", hours }` (whole hours, 1-168) | with `pauseAfterLosingSells` | none: the person chooses | how the pause after losing sales ends |
 | `protection.maxEntryLossPercent` | number 0-10000 | no | not set | |
+| `protection.skipHeld` | `true` | no | not set | no buy of a token the person already holds |
+| `protection.oncePerToken` | `true` | no | not set | this rule buys a token once |
+| `protection.maxBuys` | `{ perHour, perDay }`, integers, 1 or more, one or both | no | not set | the most buys of this rule in any 60 minutes, in any 24 hours |
 | `quietSec` | integer, 1 or more | no | none | silence on a token after a firing on it, seconds; it changes the number of cases, and so the price |
 | `maxFiringsPerHour` | integer, 1 to 300 | no | not set (the limit is 300) | the person's own limit of firings in any hour; only on their word |
 | `atLimit` | `pause`, `skip` | no | not set (`pause`) | at the hourly limit; a paused rule goes on at once here and the report counts the pauses |
@@ -4940,7 +5367,7 @@ are still being counted), `not_found` (no such backtest of this account), `inval
 | `worstLosingRun` | losing buys in a row, by the time they closed, and what they lost together | |
 | `byMonth` | the result of each month (UTC): does it hold | |
 | `endings` | how positions closed: stop loss, take profit, trailing stop, stop at the entry price, by time, still open at the end | |
-| `variants[].leftOutByRuleLimits` | buys the rule's own limits did not make (budget, positions, daily loss, losing sales in a row, firings an hour) | `[]` = none |
+| `variants[].leftOutByRuleLimits` | buys the rule's own limits did not make (budget, positions, daily loss, a token held or bought before, buys an hour and a day, losing sales in a row, firings an hour). `skipHeld` is counted on this rule's own buys alone: what the wallet and the person's other rules held then is not kept, and `cannotCheck` says so | `[]` = none |
 | `pauses` | times the rule would have stopped until the person set it going again; the backtest goes on at once | |
 | `report.notes` | what the numbers stand on and what could not be checked, with counts | |
 | `report.salesReadOn` | sales of the rule's own exits by the candles they were read on: `1S` a second, `1` a minute, `60` an hour | |
@@ -5022,6 +5449,49 @@ Limits are per account, shared by every agent the person connected; see [Limits,
 
 ## Changelog
 
+- 2026-12-24: `get_notifications` (server 0.5.90): `payload.stepFailReason` on a failed order and on a sell that did not go through
+  says why the transaction failed; `sell_retrying` and `sell_attempts_exhausted` now carry `failReason` too.
+- 2026-12-24: stops and take profits a rule sets by itself on a coin held already (server 0.5.89). `create_event_rule` and `update_event_rule`: a new action
+  `set_exits` in `do` (the exits of a buy, `percentFrom` `entry` or `now`, `existing` `keep` or `replace`, `whose`, `onlyUp`, and `token` with `market_delta` and `schedule`,
+  `"mine"` included), and a new kind `own_buy`: a buy the person made themselves, up to a minute after it filled. `get_events` carries `positions.exits`, one entry a
+  coin. Free. `backtest_rule` refuses `own_buy` and says it does not count `set_exits`.
+- 2026-12-24: rules by the clock, a report and results (server 0.5.88): a new kind of event `schedule`: `at` with `tz` and `days`, or
+  `everyMinutes`; its `buy` and `sell` name their coin in `token`, it takes the filters `time` and `market_delta`, it is late after 10
+  minutes instead of 2, and `rule.nextRunAt` says when it runs next. `telegram` and `bell` in `do` take `report` (`positions`, `rules`,
+  `orders`), on any kind of event. `list_event_rules` takes `resultsDays` and then carries `results`: what each rule bought, sold, made on
+  closed sales and still holds. All free. New `trade.reason` `rule_changed`. A rule that fired and did
+  not buy or sell tells the person why in Telegram: its own limits in the firing's message, a refusal of the trade itself (no money, the
+  key's limit, Trading mode off) in one more message, for `close_positions` with the coins left. A rule set before is unchanged.
+- 2026-12-24: the coins the person holds, and a coin's price move (server 0.5.87). `create_event_rule`, `update_event_rule` and
+  `backtest_rule`: a new kind `price_move` (`when.tokens` or `when.myCoins`, `when.window`, `when.crosses`, `when.percent`); `when.myCoins: true` on the
+  chart kinds, `dev_sold` and `price_move` = every coin the person holds at each event; `["mine"]` in a `token` filter, `in` or
+  `notIn`. `rule.myCoins` tells how many coins that is and, on `dev_sold`, whose developer nobody names. `deliveryNotes` of a `price_move` rule say how each
+  coin stands now. `get_events` carries `window`, `percent` and `previous` of the move. All free. `backtest_rule` refuses `price_move` and rules on
+  the coins held: there is no past of them yet.
+- 2026-12-24: why a rule is silent (server 0.5.86): `list_event_rules` carries `heard` for an active rule: how many events it waited
+  for came, how many `quietSec` held back and which filter turned the rest away; with the new parameter `ruleId`, the last 5 of them with
+  their figures. `get_events` carries `figures`, what the rule's filters read of the event. A new filter `time` for every kind: hours and
+  days by the clock of a time zone. Three new fields of `protection`: `skipHeld`, `oncePerToken`, `maxBuys` (`perHour`, `perDay`), with
+  the reasons `already_held`, `held_not_measured`, `already_bought`, `hourly_buys_reached`, `daily_buys_reached` in `trade`; a backtest
+  plays them. A rule that trades does not hear the person's own Terminal wallets, needs `when.side` on `wallet_trade`, and is refused with
+  a `budgetUsd` smaller than one buy. A rule set before keeps working as it is; one without `when.side` is asked for it at the next change
+  of its `when` or `do`.
+- 2026-12-24: the map of rules (server 0.5.85): `get_rule_blocks`, from a person's words to the events, filters, actions,
+  exits and limits that say them, with what to ask, what to tell, an example, and what is not there; free. `create_event_rule`,
+  `update_event_rule`, `get_events` and `backtest_rule` say in their own descriptions only what every call needs; the edges of each
+  block, the past it has and what `get_events` shows of it are in `get_rule_blocks`. No parameter and no answer of theirs changed.
+  `get_backtest` says that `get_token_candles` reads another data source.
+- 2026-12-24: close positions and cancel limit orders by a rule (server 0.5.84): two more actions in `do` of
+  `create_event_rule` and `update_event_rule`, for any event: `close_positions` (`percent`, `scope`, `whenLate`, and if wanted
+  `chainIds`, `preset`) and `cancel_orders` (`whose`, `side`, and if wanted `withinPercent`), never a stop loss or a take profit;
+  `get_events` carries `positions`, with the answer for each coin and order. `backtest_rule` says it does not count them.
+- 2026-12-24: the market delta (server 0.5.83): `get_market_delta`, the average price change of crypto, the stock indices and
+  the AI companies over a window, with how many of them fell and rose, free; a new kind `market_delta` for `create_event_rule`,
+  `update_event_rule` and `backtest_rule` (`when.market`, `when.windowMinutes`, `when.crosses`, `when.percent`,
+  `when.minMembers`), and a filter of the same name for every kind; `token` in `do` `buy` and `sell`, the coin a rule trades when
+  its event names none. `rule.notMeasuredSkipped` counts the events of any rule with that filter.
+- 2026-12-24: stock tokens: a buy, a limit buy or a copy of a stock token that its issuer closes to the person's country is
+  refused with the new code `country_restricted`; sells, price alerts and other tokens are unchanged.
 - 2026-12-23: backtests (server 0.5.82): a count or a run that our restart or a busy database cut off goes on by itself;
   `counting` says how many days are counted; `cannotCheck` = what the past cannot show, `variants[].leftOutByRuleLimits` = the
   buys the rule's own limits did not make; a period that ends before it starts, one in the future and one with no past are

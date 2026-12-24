@@ -13,7 +13,8 @@ Tool names below are the server's own; your client may add a prefix with the ser
 
 - "How did you do today?", "weekly report", "what did the agent make this week?", "show me the losers".
 
-For the whole portfolio, not just the agent's trades, use `morning-brief`.
+For the whole portfolio, not just the agent's trades, use `morning-brief`. For what each automatic rule made, "how did my rules do",
+one free call answers: `list_event_rules` with `resultsDays` (1 = the last 24 hours, 7 = a week).
 
 ## What you need from the person
 

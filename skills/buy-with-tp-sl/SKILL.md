@@ -69,7 +69,7 @@ Say what happened in one plain sentence and what the person can do. Do not repea
 | `order_limit_reached` | The account has the maximum number of open orders. The person cancels some first. |
 | `no_position` | There is nothing to sell or protect for that token. |
 | `price_moved` | The price moved against the trade before it could sign. Get a fresh quote and ask before trying again; do not raise slippage on your own. |
-| `token_high_risk` | The Terminal blocks buying tokens it rates high risk. Do not try to get around it. |
+| `token_high_risk` | The Terminal refused the buy: a check right before it said the token may be impossible to sell or is otherwise unsafe. The Safety report may not show it. Do not try to get around it. |
 | `not_started` | The market buy could not start within 5 minutes (another order of the wallet held the coin, or trading was paused); nothing was bought. Ask before trying again. |
 | `no_route` | No route can execute this buy right now (liquidity, a minimum amount, or a network fee above the output); nothing was bought. Say so; a larger amount may work, ask first. |
 | `execution_failed` | The transaction could not be completed; `failText` says why. Nothing more was bought; do not buy again on your own. |

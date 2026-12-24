@@ -57,7 +57,7 @@ Not for studying a wallet first (use `wallet-review`), and not for a one-off buy
 - The server does this by itself, day and night, with the computer off and no agent running. Every copy is a trade of
   this key: it counts against the key's max per trade and max per day and shows up in the person's notifications.
 - A copy is not checked against a Safety score: the person trusts the wallet's picks. The Terminal still cancels a buy
-  of a token its own check rates high risk.
+  of a token that a check right before the buy says may be impossible to sell or is otherwise unsafe.
 - Not copied: a buy that reached the server more than 2 minutes after the wallet made it or that the server could not
   place in time (it begins a copy no later than 58 seconds after the wallet's trades reach it), and a trade whose size in
   USD is not known. A token the wallet buys and sells in the same second: when its sell reaches the server first, the
@@ -81,13 +81,12 @@ Not for studying a wallet first (use `wallet-review`), and not for a one-off buy
 - **What Qwerti takes on a copy, said plainly.** Every trade Copy Trading makes pays Qwerti 0.5 % of the trade on
   Solana and 0.35 % on BNB Chain, Base and Robinhood Chain: the copy's buy, its stop loss and take profit, its sales
   after the wallet's and `close_copy`. So a copy bought and sold pays 1 % of its size on Solana. On the other three
-  chains two things come on top of the 0.35 %: the route's own fee (Relay's is up to about 0.15 %, depending on the
-  chain; LiFi's about 0.25 % when it carries the trade), and, when the wallet has too little of the chain's coin to
-  pay its own gas and Qwerti pays it, a charge for that gas: about 0.03 USD on Base, 0.10 USD on BNB Chain and
-  0.40 USD on Robinhood Chain per trade, never more than 2 % of the trade. So with the chain's coin in the wallet a
-  copy bought and sold through Relay costs up to about 1 % there too, and without it a small copy costs more (a
-  20 USD copy on BNB Chain: about 1 % per trade, 2 % bought and sold; the chain's coin in the wallet avoids it, see
-  above). An ordinary Terminal trade (by hand, a limit order, an agent's `buy_token` or
+  chains two things come on top of the 0.35 %: the route's own fee, up to about 0.25 %, depending on the chain, and,
+  when the wallet has too little of the chain's coin to pay its own gas and Qwerti pays it, a charge for that gas:
+  about 0.03 USD on Base, 0.10 USD on BNB Chain and 0.40 USD on Robinhood Chain per trade, never more than 2 % of the
+  trade. So with the chain's coin in the wallet a copy bought and sold costs up to about 1.2 % there, and without it a
+  small copy costs more (a 20 USD copy on BNB Chain: about 1 % per trade, 2 % bought and sold; the chain's coin in the
+  wallet avoids it, see above). An ordinary Terminal trade (by hand, a limit order, an agent's `buy_token` or
   `sell_token`) pays 0.25 %. The fee is inside the trade, so `spentUsd` and `receivedUsd` already count it.
 - The person's own Terminal wallets cannot be copied, nor a burn or null address (`0x…dEaD`, `0x000…0`): it takes
   in tokens every minute and trades nothing.

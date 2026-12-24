@@ -3,6 +3,92 @@
 What changed for people who connect their own AI agent (Claude Code, Cursor, Codex, the Claude and ChatGPT apps, a custom
 bot) to Qwerti Terminal over MCP. Newest first. Each line is written in the same change that ships it.
 
+## 2026-12-24
+
+- **The Terminal says why an order did not go through.** A limit order, a stop, a copy or a sale that failed on the chain now names
+  its reason ("the price moved past the slippage tolerance") in the bell, in Telegram, in the list of orders and in Copy Trading's
+  Activity, where it used to say only that the transaction could not be completed. Your agent reads the same reason in
+  `get_notifications` (`stepFailReason`). Nothing to update. Server 0.5.90.
+- **Stops and take profits that set themselves on what you hold.** "Whenever I buy by hand, put a stop 15 % under my entry and a take profit at +50 %":
+  a rule now hears your own buys in the Terminal and sets the exits up to a minute later, for every coin, so you set it once. "Volume jumped on a
+  coin of mine: move my take profit to +30 % from now, leave the stop alone", "crypto fell 3 % in an hour: put a 10 % stop under everything I
+  hold": a rule can also move the exits a coin has already. You choose whether they count from what you paid or from the price now, whether exits that
+  stand already stay or move, whether your own may be touched at all, and whether a stop may ever go down. No coin ends with less under a stop than it had, and
+  when one could not be set (the price is under it already), Telegram tells you which coin. For the first
+  minute after a buy the coin has no stop of the rule, and the exits end after 7 days (30 with a trailing stop): your agent tells you both. Server
+  0.5.89, plugin 0.4.70.
+- **A price rule no longer fires on a single odd trade.**
+- **Your rules can now run by the clock.** "Every Monday at 9 in the morning buy 20 USD of SOL", "on Friday at 22:00 close
+  everything", "every 4 hours wake my agent": name the hours, the days and the city whose clock they are by, and Qwerti does it at
+  that time the whole year, clock changes included, with your agent offline. If our server was down at the hour, the rule runs once when
+  it is back; more than 10 minutes late it does not buy, and the message tells you so.
+- **A report every morning, in Telegram, with no agent and no units.** Name the hour and what to write: your coins (what rose, what fell,
+  the result since you bought, which have no stop or a stop on a part only), what your rules did since the last report, and the orders nearest to their price.
+  Qwerti's server writes it by itself. A price it could not read says so and is never counted as zero.
+- **A rule that fired and did not trade tells you why in Telegram.** "Nothing was bought: the rule already held as many coins as it
+  may", "Nothing was sold: Trading mode is off for the wallet. The rule is paused", "2 coins were not sold: WIF (the price moved too
+  fast), ...": no money, a limit of your agent, a pause, each in plain words, so you need not ask your agent.
+- **"How did my rules do this week?" now has an answer in dollars.** For every rule and any number of days: how often it fired, what it
+  bought and spent, what its closed sales made, the best and the worst, and what it still holds at the price of this minute. Free. Coins
+  you sold by hand are counted apart, never added up. Server 0.5.88, plugin 0.4.69.
+- **Your rules now watch the coins you hold, without a list.** "Any coin of mine falls 15 % within an hour: tell me", "sell half of it", "the
+  developer of a coin of mine sells: get me out", "its chart broke: warn me". The rule follows your trades by itself: a coin you buy in the Terminal is watched
+  within a minute, one you sell whole leaves. It works the other way round too: "buy what 5 KOLs buy, but never a coin I already hold", or "only the coins I
+  hold". A coin sent to your wallet from outside is not seen. Free, and the coins do not take places on your own technical-analysis list.
+- **A rule can fire on a coin's price move.** Up or down by the percent you name, over 5 minutes, 1, 4 or 24 hours, on the coins you hold or on up to 100
+  you name, with the price looked at every 15 seconds. It fires once each time the level is crossed, and as the rule is set your agent tells you how
+  each coin stands now, so a coin already past the level is no surprise. It cannot be tested on the past yet. Server 0.5.87, plugin 0.4.68.
+- **More coins that can be bought but never sold are caught before your money goes in.** On BNB Chain, Base and Robinhood Chain
+  every buy Qwerti makes for you (your agent's, a rule's, a copy's, a limit order's) now gets a second check for such coins
+  (honeypots). The buy is cancelled before anything is spent, with the reason `token_high_risk`, and your trades stay as fast as they
+  were. Your agent tells you why, also when the coin's Safety shows nothing. No check catches all of them, so still look at Safety
+  before a large buy. Your sells are never stopped by it. Nothing to update.
+- **Ask your agent why a rule is silent, and it answers with figures.** "It heard 214 buys since this morning; the liquidity filter
+  turned 171 away, the last one had $38K against your $50K." For every active rule your agent now sees how many events came, how many the
+  silence after a firing held back, which filter stopped the rest, and the last five of them with their numbers. When a rule does
+  fire, the figures that let it through are in the feed too.
+- **Your rules can keep hours.** "Only from 9 in the morning to 11 in the evening, Warsaw time, not on weekends": the rule listens
+  then and is silent the rest of the time. Stop losses and take profits of what it bought work around the clock.
+- **Your rules can stop buying the same coin twice, and buying too often.** "Not if I already hold it", "each coin once", "at most 3 buys
+  an hour and 10 a day": three new limits, all yours to set, none set for you. Your agent may tighten them, only you loosen them. A
+  backtest counts them in.
+- **A rule that trades no longer hears your own wallets.** Before, a rule on all your tracked wallets with your own Terminal wallet
+  among them could take its own buy for a signal. Your agent also has to say which side of a wallet's trades it acts on, buys or sells, and
+  cannot save a budget smaller than one buy. A rule you set before today does not get this by itself: it goes on hearing your own
+  wallets until its `when` or `do` is changed, and that change asks for the side. To switch it on now, ask your agent to save the
+  rule's `do` again. Server 0.5.86, plugin 0.4.67.
+- **Say it in your own words: your agent now knows what a rule can do.** "Buy 20 USD when 5 Alpha are in a coin", "if the market
+  crashes get me out", "he sells, I sell": your agent finds the parts of a rule that do exactly that, asks in one message for
+  the numbers you left out, says the rule back with the money and the way out, offers to count on the past how often it
+  happened, and switches it on after your yes. What a rule cannot do (RSI, a clock, the holders of any coin) you hear
+  before anything is built, with the nearest thing it can; a wish nothing comes near is written down for us. Every number stays yours. New
+  skill `auto-trade` and new tool `get_rule_blocks`, free. The rule and backtest tools also describe themselves much shorter,
+  so your agent spends less of every conversation on reading them. Server 0.5.85, plugin 0.4.66.
+- **Your rules can now get you out of everything at once.** Tell your agent "if crypto falls 3 % within an hour, sell everything
+  you bought and cancel your limit buys", and Qwerti does it by itself, around the clock, also with your agent offline. It works for any
+  event a rule can watch, not only the market: a whale's sell, a developer's dump, a stop of yours that filled. You say whose coins (only
+  what this agent's rules bought, or the whole wallet), what share of each, and whether to sell on a signal that came late; and which
+  limit orders to cancel: this agent's or all of yours, buys, sells or both, and if you want only those close to the price. Orders are
+  cancelled before the sales, so nothing buys back what is being sold. Your stop losses stay, and so do the take profits paired with them; a take profit set alone
+  is a limit sell and goes with the limit sells. A coin that
+  could not be sold holds none of the others, and your agent tells you which one and why. SOL, BNB, ETH, USDC, USDT and USDG are never
+  sold; coins marked as spam or scam stay only when you name the whole wallet. Needs Auto trading on for the key.
+  Server 0.5.84, plugin 0.4.65.
+- **Your rules can now watch the whole market.** Tell your agent "if crypto falls 3 % within an hour, buy 50 USD of SOL" or
+  "buy what Whale 1 buys, but only while the market is not falling". Qwerti counts the market delta: the average price change of
+  crypto (BTC, SOL, ETH, HYPE, BNB), of the stock market (S&P 500 and NASDAQ-100) or of 10 AI companies (Anthropic, Nvidia, AMD,
+  Broadcom, TSMC, Cerebras, Micron, CoreWeave, Nebius, Palantir) over any window from 5 minutes to 24 hours, from prices read
+  every 15 seconds. Beside it stands how many of them fell, so two falling companies do not pass for a falling market. A rule can
+  fire when the delta crosses your level, once a crossing, and buy or sell the coin you name; any other rule can take it as a
+  condition. It costs no units, and both can be backtested. `get_market_delta` tells the figure now. Mind the hours: stocks and AI
+  trade around the clock, but over a weekend the exchange holds the S&P 500 within about 4 % of Friday's close and the NASDAQ-100
+  within about 7 %. Server 0.5.83, plugin 0.4.64.
+- **Some stock tokens can't be bought from some countries.** The companies that issue tokenized stocks (xStocks, Ondo,
+  PreStocks, Robinhood) close them to people in certain countries, the United States among them. If you last signed in from
+  such a country, your agent's buy, limit buy or copy of such a token is refused with a clear reason
+  (`country_restricted`) and nothing is spent. Selling one you already hold works, and no other token is affected.
+  Nothing to update.
+
 ## 2026-12-23
 
 - **Your agent now hears when a trade rolled back because of slippage.** On Base, BNB Chain and Robinhood Chain a trade
