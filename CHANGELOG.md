@@ -3,8 +3,74 @@
 What changed for people who connect their own AI agent (Claude Code, Cursor, Codex, the Claude and ChatGPT apps, a custom
 bot) to Qwerti Terminal over MCP. Newest first. Each line is written in the same change that ships it.
 
+## 2026-12-25
+
+- **Backtests on Beginner: one a calendar month, up to 1,000 cases.** Counting how often your rule would have fired stays free on every plan, as often as you like, and so does
+  trying other filters and exits on the same event and period that day: it is still the same backtest. On paid plans nothing changed: 3 units a case. Server 0.5.101,
+  plugin 0.4.82.
+- **Your own signals now start a rule by themselves.** "Message me the second RSI on 15 minutes is under 30 on triple volume, on any coin I hold", "buy $20 of any coin on
+  Qwerti's lists where the squeeze lets go upwards, if at least 3 Alpha wallets hold it", "sell when the price closes under its trailing line". The chart of every coin the rule
+  names is followed live: the message or the trade comes usually within 10 seconds of the moment, or within a minute of the candle's close, whichever your signal needs, and your agent
+  says which. One odd trade does not set it off. It costs nothing, and a coin needs no technical analysis for it. Your agent also names the coins that are too young
+  for your signal, so silence is never a riddle. Loud signals on 1 minute over every coin can fire hundreds of times an hour: narrow them. Skill `own-triggers`, server 0.5.100, plugin 0.4.81.
+- **"My coin fell 5 % in 5 minutes: sell" now catches a sharp fall within seconds.** A rule on a price move used to look at your coins every 15 seconds. Now it
+  hears them trade: a sharp move usually fires within 8 seconds of its trade, a slow slide within a minute, as before. It still looks twice, 6 seconds apart, so
+  that one odd trade seldom sells your coin. A short dip of several trades counts even if the price came straight back; "stay quiet for a while after a sale" keeps
+  a price trembling at your level from selling twice. Your rules stay as they are, and it costs no units. Server 0.5.99, plugin 0.4.80.
+- **Test a rule of two or three moments on the past before you switch it on.** "After 5 KOLs pile in, wait for 40 % down, then buy 15 % up from the low": a
+  backtest now walks every coin from the crowd to the buy, second by second where it matters, and sells it by your stop and take profit. Your agent
+  sees where the plan loses its coins: how many waited, how many fell far enough, how many came back, and how many never did. A coin that was let go is
+  counted as neither a win nor a loss, no money was in it. Counting the cases first is free, and the price of a run stays as it was. And a rule that waits for a price within your trading hours no longer
+  misses a coin that got there early: if it is still 40 % down when your hours begin, the rule acts then. Server 0.5.98, plugin 0.4.79.
+- **Your own signals: one dip is one case.** RSI that trembled at 35 for ten candles was counted almost candle by candle. Now it is one
+  case from the first touch until a candle closes above, and your agent names apart how many of them stood when the candle closed: exactly the ones you count on the chart
+  yourself; the rest are touches inside a candle. A coin too young for your signal is no longer called "it never happened". And SOL's own chart can be read by your agent
+  again: it came back empty. Server 0.5.97, plugin 0.4.78.
+- **Your own signals: say any moment on a chart, and Qwerti watches it.** "Tell me when RSI on 15 minutes is under 30 and the volume is three times the usual", "a
+  squeeze that lets go upwards", "a bullish engulfing after the money left", "five Alpha bought it, but only if it is not overheated", "top up once a week, only while
+  SOL is over its 50-day average". 200 indicators, averages and candle patterns, with volume and earlier candles, go into one trigger, on candles from a minute to a day. Before
+  you save it, your agent shows on your coins how often it came, the last five moments with their prices, and how close it is right now. Saved under your name, seen
+  by nobody else, it becomes a condition of any rule: a message to Telegram or a trade. Ask your agent what any indicator reads, too. Paid MCP plans: 10 triggers at once on
+  Advanced, 50 on Professional. A backtest does not read it yet. Skill `own-triggers`, server 0.5.96, plugin 0.4.77.
+- **Buy the dip after the crowd, not the crowd.** "5 KOLs piled in: wait until it is 40 % down from there, and buy once it is 15 % up from its low", "10 to 30 minutes
+  after the crowd, when the buyers are back: up 20 % from the low on $20K in 5 minutes". A rule now follows the coin's own trades while it waits and acts when the
+  price or the volume you named is there, usually within a minute, on a coin that trades rarely later. Name both sides of it: how far down, how far back up, and by
+  when. New is the figure "from the low since then". If a coin does not fire though the price is there, your agent can say what holds it back. Waiting is free, and
+  so are the two figures "down from there" and "up from the low"; with volume or liquidity in the step a coin takes 1 to 3 units as a rule,
+  more where the price keeps crossing your number while the liquidity is not there. Server 0.5.95, plugin 0.4.76.
+- **A rule can now wait for the second moment instead of buying the crowd.** "5 KOLs piled in: do not buy yet. Look in an hour, and if at least 3 of them
+  still hold and it is no lower than then, buy $20", "first 4 Alpha get in, then it breaks the level: buy the breakout", "two of my wallets took the
+  same coin within an hour", "I bought it and in 30 minutes it has not risen 5 %: sell". You name what comes first, what has to come next on the same coin
+  and within what time, up to two steps; the rule buys or sells only at the last one, at the price of that moment. A coin whose moment did not come is
+  let go and costs you nothing. Telegram tells the whole story, what came first and what came then, and your agent can say which coins the rule is
+  waiting for now and why the others were let go. Waiting is free.
+- **"Only if at least 3 Alpha wallets are still in it."** Any rule about a coin can now check how many of the KOLs and Smart Money that bought it in the last 5
+  minutes to 24 hours still hold it: beside a breakout, a wallet's buy or your own. Free. Server 0.5.94, plugin 0.4.75.
+- **Name any window in a rule: 17 minutes, 40 minutes, 5 hours.** "Three Alpha wallets bought a coin and over $200K traded in it in the last 17 minutes: buy
+  $20 of it", "only if it rose 5 % in 2 minutes", "only near the high of the last 90 minutes": volume, trades, buys, sells, price change, the distance from the
+  high and a volume surge take any number of minutes, up to a day. Before, you picked from 5 minutes, 1, 4, 12 and 24 hours. A backtest counts your window the
+  same way, so you see what it would have done before you switch the rule on. A check still costs 1 unit. Server 0.5.93, plugin 0.4.74.
+- **A volume surge now shows on young coins too.** "3 times the usual volume of the hour" never passed on a coin younger than an hour. Now a coin from 10
+  minutes old is held to its own life: its last 5 minutes against its usual 5 minutes so far.
+- **Crumbs of a sold coin are no position.** When at most 1 % of what was bought is left, and that rest cost under $0.50, the coin no longer gets, or
+  keeps, a rule's stop and take profit. Nor does it take a place in the rule: "one coin at a time" now buys the next one. Before, such a rule bought
+  nothing more until you sold the crumbs yourself.
+- **Your agent tells you more when it sets or deletes a rule.** That a stop you placed yourself is not touched; that "cancel all my orders" takes your single
+  sells above the price too; and that a sale the deleted rule had not finished goes no further.
+- **Your agent's spending limits take exactly the number you type.** Press Max per trade or Max per day and type: the new number replaces the old
+  one. Before, if you pressed in the middle of 100 and typed 5, the limit became $5,100. And `1,5` is now refused instead of becoming $15;
+  `1,000` is still $1,000. If you typed a limit lately, look at it once in Settings, Connected agents. Nothing to update.
+
 ## 2026-12-24
 
+- **One stop loss now guards the whole coin, whatever you sell on the way.** Bought 100, put a stop on all of it, sold half at a profit: the
+  stop sells the 50 that are left when its level comes. Before, it found fewer coins than it was placed for, sold nothing and left you without
+  a stop. The same for a take profit, a limit sell and a trailing stop, set by you, your agent or a rule; the order then shows how much it sold.
+- **A rule sets take profits in steps beside the stop you placed yourself.** It used to refuse. And your stop for 100 coins counts for the 50 you
+  still hold: a rule told to keep your exits puts no second stop over them.
+- **Sold the whole coin? Its old stop loss and take profit go by themselves.** They used to stay and could sell the same coin when you bought it
+  again. Now a sale of everything in the Terminal, by hand or by your agent, takes them off, and the bell tells you. Limit buys and price alerts
+  stay. Server 0.5.91, plugin 0.4.72.
 - **The Terminal says why an order did not go through.** A limit order, a stop, a copy or a sale that failed on the chain now names
   its reason ("the price moved past the slippage tolerance") in the bell, in Telegram, in the list of orders and in Copy Trading's
   Activity, where it used to say only that the transaction could not be completed. Your agent reads the same reason in
@@ -715,8 +781,7 @@ bot) to Qwerti Terminal over MCP. Newest first. Each line is written in the same
   off and the copy closes (`sold_by_hand`) with nothing sold. Sold part: the copy keeps what is left, and within an
   hour its stop loss and take profit are cut to it at the same levels. Each sale counts once, also when two rules hold
   copies of one token. A sale outside the Terminal (another wallet app) is not seen. Before, a copy sold by hand kept
-  its stop loss on the whole amount, and that stop could later sell coins you bought yourself (the stop on BUFFETT in
-  tester run 6).
+  its stop loss on the whole amount, and that stop could later sell coins you bought yourself.
 - **Stop agent pauses your copy rules at once.** Every active copy rule is paused the moment you press Stop agent
   (before, each paused at its wallet's next trade); lifting Stop agent resumes none of them.
 - **A copy's buy lives 30 seconds.** A copy whose buy has not filled 30 seconds after it was placed is given up

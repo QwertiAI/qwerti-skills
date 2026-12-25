@@ -29,8 +29,12 @@ a level drawn on a chart, and not for a forecast.
    (a `buy` with `amountUsd` and the exits), `quietSec`, and `protection` if they set limits. What every event, filter
    and exit means, its unit and whether the past can show it: [references/blocks.md](references/blocks.md). The file is long:
    search it for the names you need, never read it whole. The tool `get_rule_blocks` gives the same, one block at a time.
-   - Something has no filter ("RSI under 30", "good holders")? The last section of that file lists what is not there and the
+   - An indicator or a candle pattern ("RSI under 30") is a trigger of the person's own (`own-triggers`). A rule with one, started by it or with it as a filter, cannot be tested on the past yet: say so.
+     How often the moment itself came on up to 10 coins, `save_own_trigger` shows with `check: true`.
+   - Something has no filter ("good holders", "a stop under the support")? The last section of that file lists what is not there and the
      nearest thing there is. Say so now, name it, and let them choose. Never put it in silently.
+   - A rule with `then` (first this, then that) is tested whole: "5 Alpha wallets in, then 40 % down, then 15 % up from the low" goes from
+     the crowd to the buy. A case is a coin that begins to wait, and `count.cases` is the most the person pays for (`casesAtMost`).
    - Ask only for what is missing and changes the answer: the number behind "a few wallets", the size of a buy, the
      exits. No exit named = held to the end of the period; ask whether that is what they mean.
    - A rule on tokens almost always needs `quietSec`: without it five more buyers of the same token are five more buys.
@@ -40,8 +44,8 @@ a level drawn on a chart, and not for a forecast.
    long period takes a few minutes) and ask `get_backtest` a minute later.
 3. **Say what it takes and wait for a yes**: how many cases, over which dates, what it costs in units (or how many free
    backtests are left this month), about how many minutes, and `cannotCheck`: what the past cannot show for this rule.
-   - On the free plan the same event over the same period again on the same day (UTC) is still the same one of the month's 3:
-     another stop, filter or limit does not spend a second one.
+   - The free plan has one backtest a month. The same event over the same period again on the same day (UTC) is still that one:
+     another stop, filter or limit can be tried that day.
    - `count.tooFewCases` (under 30 cases): say that no conclusion can come out of it. Offer a longer period or a looser filter instead.
    - `outByTokenAge` = events of tokens too old or too young for the rule, taken out for free. A breakout or a volume jump
      over an hour needs a token older than an hour: say how many events went, since a rule on new coins may lose most.
@@ -74,6 +78,9 @@ a level drawn on a chart, and not for a forecast.
   liquidity, 3 % from 50,000, 4 % from 25,000, 5 % from 10,000, 10 % below), and a live order does not go through then. Many of
   these: the sum is too big for such tokens, offer to test a smaller one. **`leftOutByRuleLimits`** of each way out: the buys their own
   limits (budget, open positions, daily loss) did not make.
+- **`steps`** (a rule with `then`): on how many of the coins that waited each step came true, and why the others were let go. Say it in one
+  line beside the result: "of 120 coins 48 fell by 40 %, 19 of those came back 15 % from the low". A step hardly any coin comes to is the
+  one to loosen; a coin let go is no loss and no win, no money was in it.
 - **`notes`**: what could not be measured. Name the ones that could change the answer.
 - **`variantsToday` above 1**: they tried this event several times today. The best of ten tries is partly luck: say it,
   and suggest checking the winner on a period it was not picked on.
@@ -126,8 +133,8 @@ Then: "It happened 1,504 times on 1 and 2 December. Most of the tokens were less
 judged, and a live rule would stay silent too. 99 cases are left; running them takes 297 units and about a minute. The
 breakout and volume filters are checked during the run, so fewer of them end in a buy. Shall I run it, and compare a trailing stop of 20 % once it is up 50 %?"
 
-On the free plan the price is said another way: "Running them takes one of your 3 free backtests this month and about a minute.
-Trying another stop on the same event and dates today does not take a second one."
+On the free plan the price is said another way: "Running them takes your free backtest of this month and about a minute.
+Today you can still try another stop on the same event and dates."
 
 After the yes and `run_backtest` with `"moreExits": [{ "stopLossPercent": 30, "trailingStop": { "dropPercent": 20, "activateAtPercent": 50 } }]`:
 

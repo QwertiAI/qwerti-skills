@@ -1,4 +1,4 @@
-<!-- Written by `npm run gen:rule-blocks` from backend/modules/trading-terminal/events/blocks: do not edit by hand -->
+<!-- Written by `npm run gen:rule-blocks`: do not edit by hand -->
 
 # From a person's words to the blocks of a rule
 
@@ -26,7 +26,7 @@ They say: "Buy $50 of whatever this wallet buys"; "When he sells, I sell"; "Foll
   - His top-ups of the same coin fire the rule again: quietSec keeps it silent on that coin for a time.
   - The buy comes seconds after his, usually at another price: get_wallet_copyability shows what a follower of this wallet got.
   - If you add them: filters on the coin's state (liquidity, volume, price change, age …) cost 1 unit of the daily norm for each event checked.
-- Near it, and not there (the last section says what to offer): `lost-on`, `wallet-habits`, `exit-like-the-wallet`, `transfers`, `two-events`
+- Near it, and not there (the last section says what to offer): `lost-on`, `wallet-habits`, `exit-like-the-wallet`, `transfers`
 
 Example. The numbers are invented: ask the person for theirs, never use these. "Buy $50 after this wallet when it puts in over $1,000 and the coin is under a 100K market cap, no more than 10 % above its price. He sells, I sell. Stop 30 %."
 
@@ -94,10 +94,10 @@ They say: "Buy $20 when 5 Alpha are in the same coin"; "3 KOLs in 5 minutes on a
   - Whether the same coin may be bought again: never (oncePerToken), or after how long (quietSec).
 - Tell them first:
   - It fires when the count is reached, so the first of them already have a better price: maxEntryLossPercent holds the entry near the price of the buy that fired it.
-  - A coin younger than the filter's window has no breakout and no volume surge to measure: the rule stays silent on it.
+  - A coin younger than the filter's window has no breakout to measure, one younger than 10 minutes no volume surge: the rule stays silent on it.
   - Filters on the coin's state (liquidity, volume, price change, age …) cost 1 unit of the daily norm for each event checked.
   - It can be counted on the past first, free (task test-first).
-- Near it, and not there (the last section says what to offer): `lost-on`, `alpha-average-price`, `alpha-selling`, `crowd-filter`, `own-list-crowd`, `holders-any-coin`
+- Near it, and not there (the last section says what to offer): `lost-on`, `alpha-average-price`, `alpha-selling`, `own-list-crowd`, `holders-any-coin`
 
 Example. The numbers are invented: ask the person for theirs, never use these. "Buy $20 when 5 Alpha wallets buy a coin within 15 minutes, under a 200K market cap, and only if it breaks its hourly high or the volume triples. Stop 30 %, take 50 %, one time a day per coin."
 
@@ -116,22 +116,23 @@ Example. The numbers are invented: ask the person for theirs, never use these. "
 They say: "Buy the breakout"; "Get in when it goes over its high of the day on volume"; "It is pressing under resistance, buy a bit early".
 
 - Events: `signal_trigger`
-- Filters: `priceVsHighPercent`, `volumeSurge`, `tokenMarketCapUsd`, `liquidityUsd`
+- Filters: `priceVsHighPercent`, `volumeSurge`, `alphaHolding`, `tokenMarketCapUsd`, `liquidityUsd`
 - Actions: `buy`, `telegram`
 - Limits: `quietSec`, `maxEntryLossPercent`
 - Ask:
   - Which coins: named ones, the coins they hold, their own list under technical analysis, or every coin on Qwerti's lists (loud).
-  - A level drawn on the chart (signal_trigger), or the high of the last 1, 4 or 24 hours (priceVsHighPercent beside another event).
+  - A level drawn on the chart (signal_trigger), or the high of the last hour, 90 minutes, day (priceVsHighPercent beside another event).
   - On which chart, 5 minutes or 4 hours.
   - How much to buy each time, and what bounds the rule in all (task strategy-limits).
   - How to get out: a stop, a take profit, a trailing stop, a time (task ways-out). No stop named = ask, and say that nothing sells on a fall without one.
 - Tell them first:
   - One breakout fires up to three times (an attempt, a candle closed above, held above), and one stage cannot be picked: quietSec keeps it to one buy.
   - A breakout may fail: FAILED_BREAKOUT can sell it (task chart-broke-sell).
+  - "And 2 Alpha are in it too" is the filter alphaHolding; "first they came in, then it broke out" is task alpha-then-breakout.
   - A coin that is not under Qwerti's technical analysis is silent until it is put there (update_ta_tokens).
   - Filters on the coin's state (liquidity, volume, price change, age …) cost 1 unit of the daily norm for each event checked.
   - It can be counted on the past first, free (task test-first).
-- Near it, and not there (the last section says what to offer): `chart-history`, `level-exits`, `indicators`, `two-events`, `crowd-filter`
+- Near it, and not there (the last section says what to offer): `chart-history`, `level-exits`
 
 Example. The numbers are invented: ask the person for theirs, never use these. "BONK breaks out on the hourly chart with double the usual volume: buy $50, stop 10 %, then trail 15 % under the high."
 
@@ -163,7 +164,7 @@ They say: "Buy the bounce off support"; "When it touches the zone and does not b
   - The stop is a percent of the price paid, not "under the zone": read the zone with get_token_zones and tell them which percent it means today.
   - A coin that is not under Qwerti's technical analysis is silent until it is put there (update_ta_tokens).
   - If you add them: filters on the coin's state (liquidity, volume, price change, age …) cost 1 unit of the daily norm for each event checked.
-- Near it, and not there (the last section says what to offer): `level-exits`, `chart-history`, `indicators`, `crowd-filter`
+- Near it, and not there (the last section says what to offer): `level-exits`, `chart-history`
 
 Example. The numbers are invented: ask the person for theirs, never use these. "When BONK's support holds on the 1H or 4H chart, buy $40, stop 8 %, sell half at +15 % and the rest at +30 %."
 
@@ -178,7 +179,7 @@ Example. The numbers are invented: ask the person for theirs, never use these. "
 
 ## `wakes-up`: a quiet coin wakes up: its volume jumps
 
-They say: "An old coin came alive, volume 5 times the usual"; "It sat in a tight range and moved on volume"; "Tell me when volume explodes in my coins".
+They say: "An old coin came alive, volume 5 times the usual"; "It sat in a tight range and moved on volume"; "Tell me when volume explodes in my coins"; "Over $200K in the last 17 minutes: tell me".
 
 - Events: `signal_trigger`
 - Filters: `volumeSurge`, `volumeUsd`, `priceChangePercent`, `tokenAgeHours`
@@ -186,7 +187,7 @@ They say: "An old coin came alive, volume 5 times the usual"; "It sat in a tight
 - Limits: `quietSec`
 - Ask:
   - Which coins: named ones, the coins they hold, their own list under technical analysis, or every coin on Qwerti's lists (loud).
-  - How many times the usual volume, over which window.
+  - How many times the usual volume, or how much in USD, over how many minutes or hours: any number of minutes will do.
   - Up only, or either way: volume alone does not tell (priceChangePercent does).
   - How much to buy each time, and what bounds the rule in all (task strategy-limits).
   - How to get out: a stop, a take profit, a trailing stop, a time (task ways-out). No stop named = ask, and say that nothing sells on a fall without one.
@@ -196,13 +197,13 @@ They say: "An old coin came alive, volume 5 times the usual"; "It sat in a tight
   - Filters on the coin's state (liquidity, volume, price change, age …) cost 1 unit of the daily norm for each event checked.
 - Near it, and not there (the last section says what to offer): `trade-flow`, `after-buy-checks`
 
-Example. The numbers are invented: ask the person for theirs, never use these. "Any of the coins on my technical analysis list wakes from a tight range with 3 times the usual volume and rises: buy $25, stop 12 %, sell what is left in two days."
+Example. The numbers are invented: ask the person for theirs, never use these. "Any of the coins on my technical analysis list wakes from a tight range with 3 times the usual volume, over $50K traded in the last 17 minutes, and rises: buy $25, stop 12 %, sell what is left in two days."
 
 ```json
 {
   "name": "My coins wake up",
   "when": {"kind":"signal_trigger","rules":["SQUEEZE_WAKEUP","FLOW_SURGE"],"myTaTokens":true},
-  "onlyIf": [{"field":"volumeSurge","window":"24h","min":3},{"field":"priceChangePercent","window":"1h","min":0}],
+  "onlyIf": [{"field":"volumeSurge","window":"24h","min":3},{"field":"volumeUsd","windowMinutes":17,"min":50000},{"field":"priceChangePercent","window":"1h","min":0}],
   "do": [{"kind":"buy","amountUsd":"25","stopLossPercent":12,"exitAfterMinutes":2880}],
   "quietSec": 86400
 }
@@ -225,7 +226,7 @@ They say: "It crashed and someone is buying it up: catch the bounce"; "It did 3x
   - The signals are CAPITULATION_REVERSAL (buyers step in after a sell-off) and PULLBACK_RESUMPTION (buyers back after a pullback). A fall may go on after either: the stop is theirs to name.
   - A coin that is not under Qwerti's technical analysis is silent until it is put there (update_ta_tokens).
   - Filters on the coin's state (liquidity, volume, price change, age …) cost 1 unit of the daily norm for each event checked.
-- Near it, and not there (the last section says what to offer): `chart-history`, `indicators`, `two-events`
+- Near it, and not there (the last section says what to offer): `chart-history`
 
 Example. The numbers are invented: ask the person for theirs, never use these. "On coins from my list with over $30K of liquidity: after a sell-off, 20 % or more under the day's high, buy $30 when buyers step in. Stop 30 %, take 50 %, out in a day."
 
@@ -254,7 +255,7 @@ They say: "The breakout failed, get me out"; "Support broke, sell"; "If it falls
   - A coin they buy is watched from up to a minute after the buy, a coin sold whole is let go; one that came by a transfer is not seen.
   - It sells at the market of that moment, beside the stop loss, not in place of it.
   - The coins they hold go under technical analysis by themselves; deliveryNotes say which are not read yet. A named coin is silent until it is put there (update_ta_tokens).
-- Near it, and not there (the last section says what to offer): `level-exits`, `two-events`, `after-buy-checks`
+- Near it, and not there (the last section says what to offer): `level-exits`, `after-buy-checks`
 
 Example. The numbers are invented: ask the person for theirs, never use these. "If a breakout fails on any coin I hold, sell all of it."
 
@@ -263,6 +264,248 @@ Example. The numbers are invented: ask the person for theirs, never use these. "
   "name": "Breakout failed on my coin",
   "when": {"kind":"signal_trigger","rules":["FAILED_BREAKOUT"],"myCoins":true},
   "do": [{"kind":"sell","percent":100,"scope":"wallet","whenLate":"sell"}]
+}
+```
+
+## `look-again-later`: a crowd bought: do not buy now, look again after a time
+
+They say: "5 KOLs piled in: wait an hour, and if most still hold and it is not lower, buy"; "Do not chase the first pump, check it in 30 minutes".
+
+- Events: `alpha_cluster`, `wallet_trade`
+- Filters: `alphaHolding`, `sinceStepPercent`, `priceChangePercent`
+- Steps: `then`
+- Actions: `buy`, `telegram`
+- Limits: `quietSec`, `oncePerToken`
+- Ask:
+  - After how many minutes to look.
+  - How many of them must still hold: "most of 5" is 3.
+  - How much lower the price may be by then, or not lower at all.
+  - Whether one look is meant, or to wait until the price or the volume gets there (task crowd-then-dip).
+  - How much to buy each time, and what bounds the rule in all (task strategy-limits).
+  - How to get out: a stop, a take profit, a trailing stop, a time (task ways-out). No stop named = ask, and say that nothing sells on a fall without one.
+- Tell them first:
+  - It looks once, at that minute: a coin that does not pass then is let go, even if it would pass five minutes later.
+  - "Not lower than their buy" is the price of the buy that brought them to the number, not the average they all paid.
+  - The filter counts every Alpha wallet that bought from its window before the first event until the look and still holds, KOLs and Smart Money together: those who came in after the five count too.
+  - If you add them: filters on the coin's state (liquidity, volume, price change, age …) cost 1 unit of the daily norm for each event checked.
+  - The first moment alone says nothing to them; list_event_rules shows which coins wait and why others were let go.
+  - It can be counted on the past first, free (task test-first), but not with alphaHolding: who still held on a past day is not kept.
+- Near it, and not there (the last section says what to offer): `alpha-average-price`, `holders-any-coin`
+
+Example. The numbers are invented: ask the person for theirs, never use these. "5 KOLs in one coin within an hour: do not buy. Look an hour later: if 3 or more still hold and the price is not under what it was, buy $30, stop 25 %, take 60 %."
+
+```json
+{
+  "name": "KOLs in, checked an hour later",
+  "when": {"kind":"alpha_cluster","window":"1h","minWallets":5,"category":"kol"},
+  "then": [{"withinMinutes":60,"notBeforeMinutes":60,"onlyIf":[{"field":"alphaHolding","window":"1h","min":3},{"field":"sinceStepPercent","min":0}]}],
+  "do": [{"kind":"buy","amountUsd":"30","stopLossPercent":25,"takeProfitPercent":60}],
+  "quietSec": 86400
+}
+```
+
+## `crowd-then-dip`: a crowd bought: wait for the fall, buy once it has come back from its low
+
+They say: "After the crowd it dumps: wait for minus 40 %, and take it only when it is 15 % up from there"; "Do not buy with them, buy the pullback"; "Let it fall first, then catch the turn".
+
+- Events: `alpha_cluster`, `wallet_trade`, `signal_trigger`
+- Filters: `sinceStepPercent`, `fromLowPercent`, `tokenMarketCapUsd`, `liquidityUsd`
+- Steps: `then`
+- Actions: `buy`, `telegram`
+- Limits: `quietSec`, `oncePerToken`
+- Ask:
+  - How far it has to fall, and from what: from the price at the crowd's buy (sinceStepPercent).
+  - How far back up from the low says it has turned (fromLowPercent).
+  - How long to wait for the fall, and how long after it for the way back: two times.
+  - How low is too low: a market cap or liquidity under which they do not want it any more.
+  - How much to buy each time, and what bounds the rule in all (task strategy-limits).
+  - How to get out: a stop, a take profit, a trailing stop, a time (task ways-out). No stop named = ask, and say that nothing sells on a fall without one.
+- Tell them first:
+  - It usually acts within a minute of the moment, on a coin that trades rarely later; the coin that does not get there in time is let go, a rise missed included.
+  - The low goes on falling while it waits: a coin 40 % down that falls to 80 % down and comes back 15 % from there is bought at 77 % under the crowd's price.
+  - One rise from the low is no turn yet: the coin may fall again, and the stop is theirs to name.
+  - These two filters cost no units; one on liquidity or market cap beside them costs 1 each time the coin is asked about.
+  - The first moment alone says nothing to them; list_event_rules shows which coins wait and why others were let go.
+  - It can be counted on the past first, free (task test-first).
+- Near it, and not there (the last section says what to offer): `alpha-average-price`, `holders-any-coin`
+
+Example. The numbers are invented: ask the person for theirs, never use these. "5 KOLs in one coin within an hour: do not buy. If within 6 hours it falls 40 % from there, and within 3 hours after that comes back 15 % from its low, buy $30, stop 25 %, take 60 %."
+
+```json
+{
+  "name": "KOLs in, then the dip and the turn",
+  "when": {"kind":"alpha_cluster","window":"1h","minWallets":5,"category":"kol"},
+  "then": [{"withinMinutes":360,"onlyIf":[{"field":"sinceStepPercent","max":-40}]},{"withinMinutes":180,"onlyIf":[{"field":"fromLowPercent","min":15}]}],
+  "do": [{"kind":"buy","amountUsd":"30","stopLossPercent":25,"takeProfitPercent":60}],
+  "quietSec": 86400
+}
+```
+
+## `buyers-back`: wait some minutes, buy if it fell and people buy it again
+
+They say: "Wait 10 to 30 minutes: if buyers come back after the first dump, get in"; "It migrated: let the snipers out, buy when the volume returns"; "Not in the first minutes; if it still trades after them, take it".
+
+- Events: `token_migrated`, `alpha_cluster`, `wallet_trade`
+- Filters: `fromLowPercent`, `sinceStepPercent`, `volumeUsd`, `volumeSurge`, `trades`, `buys`, `sells`
+- Steps: `then`
+- Actions: `buy`, `telegram`
+- Limits: `maxOpenPositions`, `budgetUsd`, `quietSec`
+- Ask:
+  - From which minute it may buy, and until which (notBeforeMinutes, withinMinutes).
+  - What says the buyers are back: USD traded in the last minutes, how far it is over its low, or both.
+  - Whether it had to fall first, and how far (sinceStepPercent max).
+  - How much to buy each time, and what bounds the rule in all (task strategy-limits).
+  - How to get out: a stop, a take profit, a trailing stop, a time (task ways-out). No stop named = ask, and say that nothing sells on a fall without one.
+- Tell them first:
+  - It usually acts within a minute of the moment, on a coin that trades rarely later; the coin that does not get there in time is let go, a rise missed included.
+  - It buys at the first moment within those minutes when all of it holds, at the first of them too: it does not wait for a better one.
+  - Volume and trades say that it is traded, not that buyers win: the price over its low says that.
+  - On BNB Chain buys and trades may be heard late or not at all: volumeUsd over 5 minutes, or sells, is heard there.
+  - If you add them: filters on the coin's state (liquidity, volume, price change, age …) cost 1 unit of the daily norm for each event checked.
+  - The first moment alone says nothing to them; list_event_rules shows which coins wait and why others were let go.
+  - It can be counted on the past first, free (task test-first).
+- Near it, and not there (the last section says what to offer): `trade-flow`, `after-migration`
+
+Example. The numbers are invented: ask the person for theirs, never use these. "A coin with over 1,000 holders migrates: from the 10th to the 30th minute after it buy $15 once it is 20 % over its low since the migration with over $20K traded in the last 5 minutes. Stop 30 %, take 80 %, no more than 3 such coins at once."
+
+```json
+{
+  "name": "Migrated, buyers came back",
+  "when": {"kind":"token_migrated"},
+  "onlyIf": [{"field":"holders","min":1000}],
+  "then": [{"withinMinutes":30,"notBeforeMinutes":10,"onlyIf":[{"field":"fromLowPercent","min":20},{"field":"volumeUsd","window":"5m","min":20000}]}],
+  "do": [{"kind":"buy","amountUsd":"15","stopLossPercent":30,"takeProfitPercent":80}],
+  "protection": {"maxOpenPositions":3}
+}
+```
+
+## `alpha-then-breakout`: first Alpha bought the coin, then it breaks a level
+
+They say: "4 Alpha get in first, then it breaks the level: buy the breakout"; "They are in and the chart confirms"; "Alpha bought and it broke out, either order".
+
+- Events: `alpha_cluster`, `signal_trigger`
+- Filters: `tokenMarketCapUsd`, `liquidityUsd`
+- Steps: `then`
+- Actions: `buy`, `telegram`
+- Limits: `quietSec`, `skipHeld`
+- Ask:
+  - How many wallets, within what time.
+  - How long after them the breakout still counts.
+  - Only in this order, or in any: any is two rules.
+  - How much to buy each time, and what bounds the rule in all (task strategy-limits).
+  - How to get out: a stop, a take profit, a trailing stop, a time (task ways-out). No stop named = ask, and say that nothing sells on a fall without one.
+- Tell them first:
+  - The chart step comes only on a coin under Qwerti's technical analysis; the rule puts none there, so on any other coin it lets the coin go in silence. To have the coins found first, their agent adds them with update_ta_tokens.
+  - The buy comes at the breakout, dearer than what they paid.
+  - "In any order" is a second rule: BREAKOUT_FLOW as its event, alpha_cluster as its step; skipHeld on both, or both may buy.
+  - The first moment alone says nothing to them; list_event_rules shows which coins wait and why others were let go.
+  - It can be counted on the past first, free (task test-first).
+- Near it, and not there (the last section says what to offer): `chart-history`, `level-exits`
+
+Example. The numbers are invented: ask the person for theirs, never use these. "4 Alpha buy a coin within an hour, and within 6 hours after that it breaks out: buy $40 at the breakout, stop 12 %, then trail 20 % under the high."
+
+```json
+{
+  "name": "4 Alpha, then the breakout",
+  "when": {"kind":"alpha_cluster","window":"1h","minWallets":4},
+  "then": [{"withinMinutes":360,"when":{"kind":"signal_trigger","rules":["BREAKOUT_FLOW"]}}],
+  "do": [{"kind":"buy","amountUsd":"40","stopLossPercent":12,"trailingStop":{"dropPercent":20}}],
+  "protection": {"skipHeld":true},
+  "quietSec": 86400
+}
+```
+
+## `two-wallets-one-coin`: two or three wallets they follow bought one coin, or one of them came back for more
+
+They say: "Two of my wallets took the same coin within an hour"; "One buys, another one follows: tell me"; "He bought twice in 10 minutes".
+
+- Events: `wallet_trade`
+- Filters: `tradeUsd`, `marketCapUsd`
+- Steps: `then`
+- Actions: `telegram`, `buy`
+- Limits: `quietSec`, `maxEntryLossPercent`
+- Ask:
+  - Which wallets: their whole Tracker, or named ones.
+  - Two of them or three, within what time.
+  - Different wallets (other), or the same one again (same).
+  - Only to be told, or to buy: then how much and how to get out.
+- Tell them first:
+  - Two wallets = one step, three = two steps: with other each must be a new one.
+  - The time counts from the first buy to the second, and from the second to the third.
+  - If they are all on Qwerti's Alpha list, alpha_cluster counts any number of them (task alpha-crowd).
+  - The first moment alone says nothing to them; list_event_rules shows which coins wait and why others were let go.
+  - It can be counted on the past first, free (task test-first).
+- Near it, and not there (the last section says what to offer): `own-list-crowd`, `wallet-habits`
+
+Example. The numbers are invented: ask the person for theirs, never use these. "When two different wallets of my Tracker buy the same coin within an hour, each for over $500, tell me."
+
+```json
+{
+  "name": "Two of mine in one coin",
+  "when": {"kind":"wallet_trade","source":"tracker","side":"buy"},
+  "onlyIf": [{"field":"tradeUsd","min":500}],
+  "then": [{"withinMinutes":60,"when":{"kind":"wallet_trade","source":"tracker","side":"buy","wallet":"other"},"onlyIf":[{"field":"tradeUsd","min":500}]}],
+  "do": [{"kind":"telegram"}]
+}
+```
+
+## `bought-not-moved`: they bought by hand and it does not move: sell
+
+They say: "If it is not up 5 % in 30 minutes, sell"; "No move in an hour, get me out"; "Dead money: close it".
+
+- Events: `own_buy`
+- Filters: `sinceStepPercent`, `tradeUsd`
+- Steps: `then`
+- Actions: `sell`, `telegram`
+- Ask:
+  - After how many minutes, and what rise is enough to stay.
+  - What share to sell: the rule sells of all they hold of that coin (scope wallet), older buys included.
+- Tell them first:
+  - It looks once, at that minute: a coin that jumped and came back by then is sold too, one that rose stays with no exit of this rule.
+  - It is not a stop loss: a fall within those minutes is not sold. Exits on the buy itself stand beside it (task bought-by-hand).
+  - The count runs from their last buy of that coin: buying more of it begins the minutes anew.
+  - It hears what they buy by hand and by their own limit orders. What a rule buys: exitAfterMinutes on that buy sells after a time at any price.
+- Near it, and not there (the last section says what to offer): `after-buy-checks`
+
+Example. The numbers are invented: ask the person for theirs, never use these. "I buy a coin, and if 30 minutes later it is not at least 5 % above my price, sell all of it and tell me."
+
+```json
+{
+  "name": "No move in 30 minutes: out",
+  "when": {"kind":"own_buy"},
+  "then": [{"withinMinutes":30,"notBeforeMinutes":30,"onlyIf":[{"field":"sinceStepPercent","max":5}]}],
+  "do": [{"kind":"sell","percent":100,"scope":"wallet","whenLate":"sell"},{"kind":"telegram"}]
+}
+```
+
+## `broke-and-stayed`: support broke and the price did not come back in time: sell
+
+They say: "It broke support and did not return in 30 minutes: get me out"; "Give it half an hour to reclaim, then sell"; "Do not sell on a wick under the zone".
+
+- Events: `candidate_zone_event`, `signal_trigger`
+- Filters: `sinceStepPercent`
+- Steps: `then`
+- Actions: `sell`, `telegram`
+- Ask:
+  - Every coin they hold, or named ones.
+  - How long it may take to come back.
+  - What share, and only what this key's rules bought or the wallet's whole holding.
+  - What to do with a signal that came late.
+- Tell them first:
+  - It looks once, at that minute, and compares with the price at the break: "came back" means higher than that, not "back above the zone".
+  - Until then nothing is sold however deep it falls: a stop loss covers those minutes.
+  - A coin they buy is watched from up to a minute after the buy, a coin sold whole is let go; one that came by a transfer is not seen.
+  - The coins they hold go under technical analysis by themselves; deliveryNotes say which are not read yet.
+- Near it, and not there (the last section says what to offer): `level-exits`
+
+Example. The numbers are invented: ask the person for theirs, never use these. "Support breaks on a coin I hold, and 30 minutes later the price is no higher than at the break: sell all of it and tell me."
+
+```json
+{
+  "name": "Support lost for 30 minutes",
+  "when": {"kind":"candidate_zone_event","types":["broken"],"myCoins":true},
+  "then": [{"withinMinutes":30,"notBeforeMinutes":30,"onlyIf":[{"field":"sinceStepPercent","max":0}]}],
+  "do": [{"kind":"sell","percent":100,"scope":"wallet","whenLate":"sell"},{"kind":"telegram"}]
 }
 ```
 
@@ -314,7 +557,7 @@ They say: "The dev starts selling: dump my position"; "Tell me if the dev of thi
   - A transfer to another wallet is not a sale and is not heard. deliveryNotes say what he holds now: nothing = the rule waits until he buys again.
   - It hears his sale and then sells: on a thin pool the price has already fallen by then.
   - Every sale of his fires it, and each firing sells that share of what is left: three sales make "half" sell 50 %, then 25 %, then 12.5 %. To sell once, set quietSec.
-- Near it, and not there (the last section says what to offer): `transfers`, `liquidity-pulled`, `developer-history`, `two-events`
+- Near it, and not there (the last section says what to offer): `transfers`, `liquidity-pulled`, `developer-history`
 
 Example. The numbers are invented: ask the person for theirs, never use these. "If the developer of BONK sells any of it, sell half of what I hold and message me."
 
@@ -344,8 +587,8 @@ They say: "Any of my coins drops 15 % in an hour: sell half"; "Tell me if anythi
   - A coin already past the level does not fire at once: it has to come back and cross again. deliveryNotes name such coins with their figures; to act on them now is a trade now.
   - The same holds for a coin they buy while it is already past the level: bought at -20 % with a rule on -15 %, the rule is silent through the rest of that fall. Such a buy needs a stop loss.
   - A coin they buy is watched from up to a minute after the buy, a coin sold whole is let go; one that came by a transfer is not seen.
-  - Each new crossing fires it again, and each firing sells that share of what is left: two sales of half leave a quarter. To sell once, set quietSec.
-  - Prices are read every 15 seconds and the sale goes at the market: in a fast fall it is lower than the level.
+  - Each new crossing fires it again, and a price right at the level may cross it twice within a couple of minutes. Each firing sells that share of what is left: two sales of half leave a quarter. To sell once, set quietSec.
+  - The price is looked at as the coin trades, every 15 seconds at the latest, and the sale goes at the market: in a fast fall it is lower than the level.
 - Near it, and not there (the last section says what to offer): `any-coin-moved`, `price-move-past`
 
 Example. The numbers are invented: ask the person for theirs, never use these. "Any coin I hold falls 15 % within an hour: sell half of it and message me, once a day a coin."
@@ -369,7 +612,7 @@ They say: "While SOL is falling, buy nothing"; "Only trade when the market is gr
 - Tell them first:
   - It is a filter added to a rule that buys, free, on any event. When the market is not measured, the rule stays silent.
   - It stops new buys only: what is bought keeps its exits (to sell on a crash, task market-crash-close).
-- Near it, and not there (the last section says what to offer): `market-breadth`, `indicators`, `rules-over-rules`
+- Near it, and not there (the last section says what to offer): `market-breadth`, `rules-over-rules`
 
 Example. The numbers are invented: ask the person for theirs, never use these. "My Alpha rule should buy only while SOL is not down more than 2 % over 4 hours."
 
@@ -455,7 +698,7 @@ They say: "Stop 30, take 50"; "On 2x take my money out and let the rest ride"; "
   - A stop sells at the market once touched, never at the level itself: on a thin or emptied pool far below it.
   - The trailing stop reads the price about once a minute: on a coin that lives for minutes it sells lower than its percent under the top.
   - run_backtest compares up to 5 ways out of the same buys at no extra price.
-- Near it, and not there (the last section says what to offer): `not-moved-in-time`, `exit-by-market-cap`, `level-exits`, `indicators`, `after-buy-checks`, `exit-like-the-wallet`
+- Near it, and not there (the last section says what to offer): `exit-by-market-cap`, `level-exits`, `after-buy-checks`, `exit-like-the-wallet`
 
 Example. The numbers are invented: ask the person for theirs, never use these. "Buy $50 on the event, stop 25 %; at +100 % sell half, and let the rest follow the price 30 % under its high."
 
@@ -495,6 +738,51 @@ Example. The numbers are invented: ask the person for theirs, never use these. "
   "when": {"kind":"alpha_cluster","window":"15m","minWallets":3},
   "do": [{"kind":"buy","amountUsd":"20","stopLossPercent":30,"takeProfitPercent":60}],
   "protection": {"budgetUsd":"300","maxOpenPositions":5,"maxBuys":{"perDay":10},"oncePerToken":true,"dailyLoss":{"usd":"60"},"pauseAfterLosingSells":3,"losingSellsResume":{"mode":"after_hours","hours":4}},
+  "quietSec": 86400
+}
+```
+
+## `own-chart-moment`: a moment on the chart in the person's own words: RSI, averages, volume, candle patterns
+
+They say: "Tell me when RSI on 15 minutes is under 30 and the volume is three times the usual"; "Five Alpha bought it, but only if RSI is not over 70 yet"; "Top up once a week, only while SOL is over its 50-day average"; "Show me when a coin that slept wakes up".
+
+- Events: `own_trigger`, `alpha_cluster`
+- Filters: `ownTrigger`
+- Actions: `telegram`, `buy`
+- Limits: `quietSec`
+- Ask:
+  - What they want to see on the chart, in their words, and on which candles: 5 minutes, 15 minutes, an hour.
+  - On which coins: named ones, all they hold, their own list under technical analysis, or every token on Qwerti's lists.
+  - Whether it is enough that it came true for a moment inside the candle, or it must still be true at the close.
+- Tell them first:
+  - First the trigger, then the rule: save_own_trigger with check true shows when it already happened on their coins and what it reads now; saved, it starts a rule by itself (when own_trigger) and is a condition of any other (onlyIf ownTrigger).
+  - As the event it is read live and costs nothing: usually within 10 seconds while the candle forms, or within a minute of its close; deliveryNotes say which, and why. As a condition each check costs 1 unit.
+  - One visit is one event: it fires again only after a candle has closed with the line false. A price that trembles at a mark does that often: quietSec keeps the rule silent for a time.
+  - Over every token on Qwerti's lists a line on 1m may come true hundreds of times an hour: narrow it with filters, or take 5m.
+  - deliveryNotes name the coins it is silent on, with the reason: a young coin has too few candles for the line. rsi(14) needs 56 of them, 14 hours of trading on 15m: beside an Alpha buy or a migration offer 1m or 5m, or the rule is silent on many of those coins.
+  - It says that the moment came, never that it pays: a combination is theirs to judge, on its past or by hand.
+  - A rule with an own trigger cannot be tested on the past yet.
+- Near it, and not there (the last section says what to offer): `chart-history`, `any-coin-moved`, `level-exits`
+
+Example. The numbers are invented: ask the person for theirs, never use these. "Tell me in Telegram when SOL on 15 minutes is oversold on three times the usual volume. And when three Alpha buy a coin within an hour, tell me only if its RSI is not over 70 yet."
+
+The two triggers were saved before: "Oversold on volume" = rsi(14) < 30 and volume > 3 * sma(volume, 20)[1] on 15m, "Not overheated" = rsi(14) < 70 on 1m, for a coin Alpha has just bought is often too young for longer candles.
+
+```json
+{
+  "name": "SOL oversold on volume",
+  "when": {"kind":"own_trigger","trigger":"Oversold on volume","tokens":["792703809:11111111111111111111111111111111"]},
+  "do": [{"kind":"telegram"}],
+  "quietSec": 3600
+}
+```
+
+```json
+{
+  "name": "3 Alpha, not overheated",
+  "when": {"kind":"alpha_cluster","window":"1h","minWallets":3},
+  "onlyIf": [{"field":"ownTrigger","trigger":"Not overheated"}],
+  "do": [{"kind":"telegram"}],
   "quietSec": 86400
 }
 ```
@@ -653,7 +941,7 @@ They say: "When it fires, check the coin and decide yourself"; "Wake up and look
 - Tell them first:
   - The skill event-wake sets it up: a small script starts their agent on each firing. Whatever no filter can say (holders, safety, news) is checked there.
   - The buy comes later than a rule's own: a run takes tens of seconds or more.
-- Near it, and not there (the last section says what to offer): `holders-any-coin`, `safety`, `two-events`
+- Near it, and not there (the last section says what to offer): `holders-any-coin`, `safety`
 
 Example. The numbers are invented: ask the person for theirs, never use these. "When 5 Alpha are in a coin within 15 minutes, wake up, check its holders and safety, and tell me whether to buy."
 
@@ -707,7 +995,7 @@ They say: "Whenever I buy, put a 20 % stop on it"; "I ape in and forget the stop
   - Every buy, or only from some size.
   - How to get out: a stop, a take profit, a trailing stop, a time (task ways-out). No stop named = ask, and say that nothing sells on a fall without one.
   - What the percent counts from: the average price they paid (entry), or the price at that moment (now).
-  - A second buy of the same coin: one pair over all of it, from the new average (replace, this_agent), or exits of its own for what was added (keep). After they sold the whole coin and bought it again, exits this key placed then give way with keep too; ones attached to that old buy itself still count as standing.
+  - A second buy of the same coin: one pair over all of it, from the new average (replace, this_agent), or exits of its own for what was added (keep). A coin sold whole in the Terminal loses its old exits by itself. Sold in another app, sent away or bought again within seconds, it may keep them: those this key placed give way with keep too, those attached to the old buy itself still count as standing.
 - Tell them first:
   - The stop stands up to a minute after the buy filled, not at once: exits put on the buy itself in the Terminal stand from the first second.
   - It hears what they buy by hand and by their own limit orders; what a rule or a copy bought has exits of its own.
@@ -744,7 +1032,7 @@ They say: "If volume surges on my coin overnight, lift the take profit"; "The de
   - From the price now (percentFrom now) each firing counts anew, up or down: after a fall "10 % under the price" puts a stop lower than it stood, and a lower signal the take profit. onlyUp leaves an exit that stands higher where it is; quietSec holds the rule back for a coin.
   - Exits set by a rule live 7 days (30 with a trailing stop, break-even or a time exit), then end with nothing sold. A rule by the clock (schedule, token "mine") renews them on everything held, say every Sunday.
   - A coin that is not under Qwerti's technical analysis is silent until it is put there (update_ta_tokens).
-- Near it, and not there (the last section says what to offer): `level-exits`, `two-events`
+- Near it, and not there (the last section says what to offer): `level-exits`
 
 Example. The numbers are invented: ask the person for theirs, never use these. "Between 23:00 and 8:00, if buying surges on a coin I hold, move my take profit to 30 % above the price then and leave the stop. If its developer sells, tighten my stop to 10 % under the price, never lower than it stands."
 
@@ -831,7 +1119,7 @@ They say: "Would this have made money?"; "How often does it happen?"; "Which sto
   - Which other ways out to compare: up to 4 beside the rule's own.
 - Tell them first:
   - Counting is free; the run costs units, and backtest_rule names the price first (skill backtest).
-  - What each event and filter has of a past is written in its block. dev_sold, own_order, own_buy, price_move and rules on the coins they hold have none.
+  - What each event and filter has of a past is written in its block. dev_sold, own_order, own_buy, own_trigger, price_move and rules on the coins they hold have none.
   - The past is not a forecast: tell the result with its number of buys.
 - Near it, and not there (the last section says what to offer): `price-move-past`, `dry-run`, `turned-away`
 
@@ -899,26 +1187,22 @@ list_event_rules, then update_event_rule with state paused for each active one; 
 
 No block does these. Tell the person before you build anything, let them choose, and never put the nearest one in silently.
 
-- `any-coin-moved`: "moved N % in M minutes" on any coin of the market. Instead: price_move hears the coins they hold and up to 100 named ones; FLOW_SURGE with priceChangePercent hears every coin under technical analysis.
+- `any-coin-moved`: "moved N % in M minutes" on any coin of the market. Instead: price_move hears the coins they hold and up to 100 named ones; FLOW_SURGE with priceChangePercent hears every coin under technical analysis; an own trigger such as change(close, 4) > 10 stands beside any event.
 - `price-move-past`: a price_move rule tested on the past, or any rule on the coins they hold. Instead: the rule works from the moment it is set: set it with telegram first; get_token_candles shows how one coin moved.
 - `lost-on`: not the coin they lost on. Instead: oncePerToken keeps the rule off every coin it bought, won or lost; notIn keeps named coins out.
-- `two-events`: two events together or in order; wait N minutes, look again. Instead: one event a rule: the second condition in onlyIf if a filter says it, else webhook to your agent, which checks and waits.
-- `crowd-filter`: "and 2 Alpha bought it too" beside another event. Instead: turn it round: alpha_cluster as the event, priceVsHighPercent or volumeSurge as the filter.
-- `own-list-crowd`: several of their own wallets in one coin, or one wallet buying again and again. Instead: alpha_cluster counts Qwerti's Alpha list; wallet_trade fires on each trade of theirs.
+- `own-list-crowd`: four or more of their own wallets in one coin. Instead: up to 3 of them, one after another: task two-wallets-one-coin; alpha_cluster counts any number, of Qwerti's Alpha list.
 - `alpha-selling`: Alpha wallets start to sell. Instead: wallet_trade with side sell on named wallets; get_token_alpha_trades when asked.
 - `alpha-average-price`: the price against what Alpha paid on average. Instead: maxEntryLossPercent (against the price at the event); get_alpha_buys gives their average buy price of the last 15 minutes to 24 hours when asked.
 - `wallet-habits`: a wallet's habits: bigger than its usual, its first buy of a coin, how long it holds. Instead: tradeUsd with their number; a copy rule copies the first buy only; get_wallet_trading_profile before the rule.
-- `not-moved-in-time`: sell if it has not risen N % in M minutes. Instead: exitAfterMinutes sells then at any price; a stop or a trailing stop beside it.
 - `size-from-risk`: a size from the risk: from the stop, a share of the budget, how jumpy the coin is. Instead: one fixed amountUsd: count it with them (risk ÷ stop share).
 - `account-loss-limit`: one loss limit over all rules, copies and hand trades. Instead: dailyLoss and budgetUsd of each rule; the key's max per day.
-- `indicators`: RSI, moving averages, MACD, ATR. Instead: priceChangePercent or priceVsHighPercent over a window; a signal_trigger.
 - `level-exits`: a stop under a support, a take profit at a resistance, room to it, a stop on a candle's close. Instead: exits are percents of a price, the one paid or the one now: read get_token_zones, say which percent it means now; it will not follow the zone.
-- `chart-history`: an all-time or 20-day high, a sloping line, a range, the second touch, one breakout stage only. Instead: priceVsHighPercent over at most 24h; the chart signals as they are; read-chart before a buy of yours.
+- `chart-history`: an all-time high, a level or a sloping line inside their own trigger, the second touch, one breakout stage only. Instead: the high of up to 500 candles in an own trigger, such as close > highest(high, 20)[1] on 1D; the chart signals as they are; read-chart before a buy of yours.
 - `holders-any-coin`: holders, top holders, bundles, fresh wallets of any coin, and how they change. Instead: only at a migration; get_token_holders and get_token_onchain when asked.
 - `trade-flow`: USD bought against sold, different buyers, trade size, wash trading. Instead: buys, sells, trades, volumeUsd, volumeSurge: they count trades, not people.
 - `safety`: safety score, taxes, honeypot, locked liquidity. Instead: minLiquidityUsd; get_token_safety_report and get_token_liquidity_lock before a buy of yours.
 - `liquidity-pulled`: sell the moment liquidity leaves the pool. Instead: nothing sells in time; before the buy: minLiquidityUsd, get_token_liquidity_lock, a small size.
-- `after-buy-checks`: sell when it stops passing the filters: volume died, holders leave. Instead: filters are read at the event only; after the buy: its exits, dev_sold and chart events on that coin.
+- `after-buy-checks`: sell when it stops passing the filters: volume died, holders leave. Instead: after a buy by hand: one look a set time later (task bought-not-moved), or a step that waits up to 7 days for a volume (own_buy, then volumeUsd max); for the rest its exits, dev_sold and chart events on that coin.
 - `whale-trade`: a big trade by anyone in a coin. Instead: tradeUsd on named wallets, Alpha and the developer; get_token_trades when asked.
 - `transfers`: a wallet or developer moved coins to another wallet. Instead: wallet_trade and dev_sold hear trades, never a transfer; get_token_onchain shows what the developer holds now, not where coins went.
 - `developer-history`: a developer's earlier coins, his rugs, his next launch. Instead: get_token_onchain of one coin when asked; dev_sold on named coins.

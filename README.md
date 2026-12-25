@@ -53,6 +53,10 @@ or run on your machine apart from your agent.
   into one token, or your own orders and alerts. Qwerti's server watches around the clock and writes each firing within
   seconds to a feed your agent reads when it comes back, and where you choose: your Qwerti Telegram bot, or your own
   server through a signed webhook (a Claude Code routine or a Cursor automation included).
+- **Build signals of your own**: "tell me when RSI on 15 minutes is under 30 and the volume is three times the usual", "a squeeze that lets
+  go upwards", "buy what five Alpha bought, but only if it is not overheated". 200 indicators, averages and candle patterns, with volume and
+  earlier candles, go into one trigger. Before you save it your agent shows when it already came on your coins and how close it is now; saved under your name,
+  it is a condition of any rule (`own-triggers`). With a paid MCP plan.
 - **Test an idea on the past before it gets your money**: your agent counts how often a rule would have fired
   (Alpha wallets' trades are kept since 20 September 2026, chart signals and possible supports since October), then plays
   every case at the prices of those minutes, with slippage, fees and token taxes, and compares up to five ways to sell
@@ -267,6 +271,7 @@ nothing else; for other clients copy the `skills/` folder into your client's ski
 | `wallet-review` | Find out if a wallet is worth following: who is behind it, its PnL and win rate over 7 days, 30 days and a year, how it really trades and the tokens it created; track it on your word |
 | `wallet-deep-research` | Know who a wallet, or each wallet of a list, really is before you follow it: how long it holds, how early in a token's life it buys, whether its profit comes from trading or from tokens it never bought, and what a copy of its trades got by its own exits |
 | `backtest` | Find out if your idea would have made money before you put any in: every time it happened is played, not a sample, with where the profit came from, the worst losing run and what could not be checked |
+| `own-triggers` | Have the moment you look for by eye watched for you: say it in your words, RSI, volume or any of 200 indicators, averages and candle patterns, see when it already came on your coins, and get a message or a trade when it comes again |
 | `limit-and-alert` | Stop staring at the chart: a limit buy or sell waits at your level, and a price alert finds you in the Terminal and in Telegram |
 | `trending-tokens` | See what the market is chasing right now: the Terminal's Trending list with each token's trading over 5 minutes to 24 hours, plus the newest launches and tokenized stocks; a pick only when you ask |
 | `trade-presets` | Set how you trade once and stop retyping it: slippage, priority fee, tip and MEV protection from one of your 3 presets, tuned for a single trade or changed on your word |
@@ -326,9 +331,9 @@ many tokens, `get_token_info` gives market facts for up to 100 in one call). Tra
 limits, and so are setting, pausing or closing a copy and deleting a price alert; the lists of your orders and copy
 rules cost no units either: your agent can always find and stop what it set. Tracking a wallet or removing it, starring a token and
 changing a preset cost no units too, and so do event rules, the map of what they can do, their feed and the webhook, with two exceptions: a rule that
-looks at the token itself (its liquidity, market cap, age or trading, as a filter or as the minimum its buys keep) uses 1
-unit for each event it checks, and a rule on developer sales uses 1 unit for each new token when you set it. Counting a rule's
-cases on the past is free; the backtest itself takes 3 units a case, and on Beginner no units, 3 a month. These limits are beta, set to keep the
+looks at the token itself (its liquidity, market cap, age, trading or a trigger of your own, as a filter or as the minimum its buys keep) uses 1
+unit for each event it checks, and a rule on developer sales uses 1 unit for each new token when you set it. A look at the past of your own trigger takes 1 unit for each coin. Counting a rule's
+cases on the past is free; the backtest itself takes 3 units a case, and on Beginner no units, 1 a month. These limits are beta, set to keep the
 load in check at the start: if you need more, message us from Plans and limits on the AI Trading
 page with your rough numbers.
 

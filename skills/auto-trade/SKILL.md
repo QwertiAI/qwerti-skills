@@ -15,8 +15,9 @@ Tool names below are the server's own; your client may add a prefix with the ser
 
 - "Buy 20 USD when 5 Alpha are in the same coin", "when this wallet sells, sell mine", "buy the breakout of BONK with a
   10 % stop", "if the market crashes get me out", "tell me when a coin from my list wakes up", "on Friday at 22:00 close everything",
-  "every morning tell me what rose and what fell", "how did my rules do this week?", "what can a rule do?".
+  "5 KOLs piled in: look in an hour and buy if they still hold", "every morning tell me what rose and what fell", "how did my rules do this week?", "what can a rule do?".
 
+A moment on a chart in their own words (RSI, averages, volume, a candle pattern) is built first with `own-triggers`, then it is a filter of the rule here.
 Not for a price level alone: an alert or a limit order waits for it (`limit-and-alert`). Not for stops on what they
 hold right now, once (`protect-positions`); a stop on every coin they buy from now on, or one that moves when something happens, is a rule. Not for repeating a wallet's every trade (`copy-trade`).
 
@@ -56,6 +57,8 @@ the tool is always as new as the server.
 "He buys, I buy; he sells, I sell" is two rules, one for each side. Every coin or wallet they add later goes into the list
 of the same rule, not into a new one. "My coins" is no list at all: `myCoins` follows what they hold by itself.
 "Always put a stop on what I buy" is one rule too: `own_buy` with `set_exits`. Say that the stop comes up to a minute after the buy.
+"First this, then that" is one rule with `then`: ask what has to come next and within what time, and say that a coin whose moment does not come is let go
+in silence. A step under 3 % on a thin coin may come true with no move at all, its buys and sells stand that far apart: say so. "In any order" is two rules, one for each order. "What is my rule waiting for" is `waits` in `list_event_rules`.
 
 ## When nothing says it
 

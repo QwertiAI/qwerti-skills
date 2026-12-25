@@ -318,7 +318,7 @@ the person's own words and can be proposed as these values, but still show them 
   protect.
 - A sale of the token outside the Terminal (another wallet app, coins sent away) is not seen: the copy keeps its
   amount, its stop loss and its take profit. If the person says they sold a copy that way, tell them those are still
-  on for the copy's amount. With no coins of the token left in the wallet, `close_copy` closes the copy and sells
+  on, and at their level they sell what is left of the token, up to the copy's amount. With no coins of the token left in the wallet, `close_copy` closes the copy and sells
   nothing (`position_gone`); with coins of their own left, it would sell up to the copy's amount of them, so ask first.
 - `amount_unknown`: the server never learned how many tokens the copy's buy received. The position is still in the
   person's wallet and the server will not sell it: tell them, and sell it with `sell_token` if they ask.
