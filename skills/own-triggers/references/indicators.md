@@ -41,16 +41,36 @@ Names in capitals and `possible_support.*` are events: take one as the event of 
 A line is one condition, true or false: `rsi(14) < 30 and volume > 3 * sma(volume, 20)[1]`. It has the columns `open`, `high`, `low`, `close`, `volume` (USD),
 numbers, the tools below by their names with their parameters in order, `+ - * /`, `< <= > >=`, `and`, `or`, `not`, parentheses, and:
 
-- `crosses_above(a, b)`: a went over b on this candle: it was at b or under it on the candle before
-- `crosses_below(a, b)`: a went under b on this candle: it was at b or over it on the candle before
-- `abs(a)`: a without its minus: abs(close - open) is the body of the candle
-- `count(condition, candles)`: on how many of the last candles, this one included, the condition was true
-- `bars_since(condition)`: how many candles ago the condition was last true, 0 = on this one. bars_since(x) > 100 = not once in the last 100 candles, the same as count(x, 100) < 1; a coin with fewer candles is not measured. Compared with anything but a number it needs 500
+- `crosses_above(a, b)`: a went over b on this candle: on the one before it was at b or under it
+- `crosses_below(a, b)`: the same downwards
+- `abs(a)`: its size: abs(close - open) is the body of the candle
+- `count(condition, candles)`: on how many of the last candles, this one included, it was true
+- `bars_since(condition)`: how many candles ago it was last true, 0 = on this one; > 100 = not once in the last 100, and a coin with fewer is not measured
 - `on("1H", expression)`: the expression on the last closed candle of a larger timeframe
-- `highest(series, candles), lowest(series, candles)`: the highest and the lowest value over the last candles, this one included; [1] after it leaves this one out
-- `change(series, candles)`: by how many percent the value changed over so many candles
-- `max(a, b), min(a, b)`: the larger and the smaller of two values on one candle: max(open, close) is the top of the body
-- `a[n]`: the value n candles ago, of a name or of anything in parentheses
+- `highest(series, candles), lowest(series, candles)`: over the last candles, this one included; [1] after it leaves it out
+- `change(series, candles)`: its change over so many candles, in percent
+- `max(a, b), min(a, b)`: of two values on one candle: max(open, close) is the top of the body
+- `a[n]`: the value n candles ago, of a name or of (anything)
+
+With the support and resistance zones Qwerti draws on the chart. Each is read on the line's own timeframe, against the price of now, by the map of the last closed candle; `on("1H", at_support(2))` takes the zones of the 1H chart and still the price of now. None on 1D, and none on a coin that trades under $50,000 a day: there the line has no answer.
+
+- `support(), support().low, support().high`: a price of the nearest Qwerti support zone the last candle closed over, USD: its upper edge, or the one named. While the price moves sideways, the bottom of that range counts where there is a zone, a zone inside the range does not
+- `resistance(), resistance().low, resistance().high`: the same of the nearest resistance zone it closed under: its lower edge, or the one named. The top of a sideways range counts where there is a zone, a zone inside the range does not; no zone at the top = no resistance there
+- `at_support(percent)`: the price is in a support zone or that near to one: at_support(2) = within 2 %. How near is the person's to say
+- `at_resistance(percent)`: the same for a resistance zone
+- `room_up()`: percent from the price up to the next resistance zone, 0 = in it; with none above it is more than any number: room_up() > 3 * room_down()
+- `room_down()`: percent down to the next support zone
+- `breaks_resistance()`: the price has gone out over the top of the resistance zone the last candle closed under: true until this candle closes, by then the zones are drawn anew
+- `breaks_support()`: the same downwards, out under the bottom of the support zone it closed over
+
+With the sloping lines, the ones through the lows of a rise and the highs of a fall, and the other side of a channel: a support line may fall too, and a resistance line rise. A line moves with every candle, so its price is that of the candle in question. The same map, charts and coins as with the zones. The Levels button also keeps a line it has shown until the price breaks it, a trigger does not: now and then the two name different lines.
+
+- `support_line(), support_line("rising")`: the price the support line runs at on this candle, USD: of several the one nearest to the last close. It may fall too, as the lower side of a falling channel does: "rising" or "falling" takes the nearest of those that go that way. Going down through it: crosses_below(close, support_line())
+- `resistance_line(), resistance_line("falling")`: the same of the resistance line, which may rise too. Going up through it: crosses_above(close, resistance_line())
+- `at_support_line(percent), at_support_line(percent, "rising")`: the price is that near to a support line, on either side of it: at_support_line(2) = within 2 %. How near and which way it goes is the person's to say
+- `at_resistance_line(percent), at_resistance_line(percent, "falling")`: the same for a resistance line
+
+No such zone or line on that side is an answer: being at it, a break, a cross and a comparison with its price are false there.
 
 ## Where the numbers come from
 
@@ -296,8 +316,8 @@ Slopes, medians, ranks, correlation and the rhythm of the price.
 
 The levels Qwerti draws on the chart by itself, and what happens at them.
 
-- `support_zone` Support zone. `get_token_zones: zones with role support`: the support zones of the coin on each timeframe, with their edges in USD, their state and since when.
-- `resistance_zone` Resistance zone. `get_token_zones: zones with role resistance`: the resistance zones of the coin on each timeframe, with their edges in USD, their state and since when.
+- `support_zone` Support zone. `{ "field": "levelDistancePercent", "level": "support_zone", "timeframe": "1H", "max": 2 }`: act only when the price is within 2 % of a support of the hourly chart.
+- `resistance_zone` Resistance zone. `{ "field": "levelDistancePercent", "level": "resistance_zone", "timeframe": "1H", "min": 10 }`: act only when the next resistance of the hourly chart is 10 % away or more.
 - `possible_support.appear` Possible support found. `{ "kind": "candidate_zone_event", "types": ["appear"], "myCoins": true }`: wake my rule when this happens on a coin I hold: possible support found.
 - `possible_support.touch` Price touched a possible support. `{ "kind": "candidate_zone_event", "types": ["touch"], "myCoins": true }`: wake my rule when this happens on a coin I hold: price touched a possible support.
 - `possible_support.entry` Price entered a possible support. `{ "kind": "candidate_zone_event", "types": ["entry"], "myCoins": true }`: wake my rule when this happens on a coin I hold: price entered a possible support.
@@ -313,7 +333,7 @@ The levels Qwerti draws on the chart by itself, and what happens at them.
 
 The sloping lines Qwerti draws on the chart by itself.
 
-- `trendline` Trendline. `Levels button on the page of the coin`: shows the lines on the chart.
+- `trendline` Trendline. `{ "field": "levelDistancePercent", "level": "support_line", "timeframe": "1H", "max": 2 }`: act only when the price is within 2 % of the sloping line under it on the hourly chart.
 
 ## Chart signals (Qwerti)
 

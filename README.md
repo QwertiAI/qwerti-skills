@@ -29,8 +29,8 @@ or run on your machine apart from your agent.
   down, what they hold, the wallet leaderboard, and a full profile of any wallet, the tokens it created and its trades
   over a window you pick included.
 - **Study how a wallet trades before you follow it**: how long it holds, how early in a token's life it buys, how it
-  exits, its sizes and hours, whether its profit comes from trading or from tokens it never bought, and what the price
-  did a minute and an hour after its buys. The tools give the numbers; your agent names the style.
+  exits, its sizes and hours, whether its profit comes from trading or from tokens it never bought, and what somebody
+  repeating its trades would have got. The tools give the numbers; your agent names the style.
 - **See your whole account in one answer**: wallets, balances, positions, orders, trade history, notifications, your
   watchlist and tracked wallets.
 - **Trade without opening the Terminal**: quotes, market buys and sells (a buy is paid in the chain's stablecoin and
@@ -58,8 +58,9 @@ or run on your machine apart from your agent.
   earlier candles, go into one trigger. Before you save it your agent shows when it already came on your coins and how close it is now; saved under your name,
   it is a condition of any rule (`own-triggers`). With a paid MCP plan.
 - **Test an idea on the past before it gets your money**: your agent counts how often a rule would have fired
-  (Alpha wallets' trades are kept since 20 September 2026, chart signals and possible supports since October), then plays
-  every case at the prices of those minutes, with slippage, fees and token taxes, and compares up to five ways to sell
+  (Alpha wallets' trades are kept since 20 September 2026, chart signals and possible supports since October; an indicator or a candle pattern of your own is also
+  tested on thirteen months of Bitcoin, SOL and other large coins, stocks and gold, on Hyperliquid's prices by [Hydromancer](https://hydromancer.xyz), CC BY 4.0), then plays
+  every case at the prices of those minutes, with fees and token taxes, and compares up to five ways to sell
   (`backtest`). The same words then switch the rule on.
 - **Let your agent act on it with nobody at the chat**: a small script on your computer or server checks that feed and
   starts your own agent with what fired, one run at a time; it checks the token, writes what it found to
@@ -333,7 +334,9 @@ rules cost no units either: your agent can always find and stop what it set. Tra
 changing a preset cost no units too, and so do event rules, the map of what they can do, their feed and the webhook, with two exceptions: a rule that
 looks at the token itself (its liquidity, market cap, age, trading or a trigger of your own, as a filter or as the minimum its buys keep) uses 1
 unit for each event it checks, and a rule on developer sales uses 1 unit for each new token when you set it. A look at the past of your own trigger takes 1 unit for each coin. Counting a rule's
-cases on the past is free; the backtest itself takes 3 units a case, and on Beginner no units, 1 a month. These limits are beta, set to keep the
+cases on the past is free. A backtest of a rule on chart signals over Qwerti's own record takes 500 units however many cases there are; one of a trigger of your own on a year of Hyperliquid's perps and stocks takes 100. Any other one runs on
+bought prices: it has free cases every week, 5,000 on Advanced and 15,000 on Professional, and above them takes 3 units a case,
+up to 20,000 and 60,000 cases a month in all; on Beginner no units, 1 a month. These limits are beta, set to keep the
 load in check at the start: if you need more, message us from Plans and limits on the AI Trading
 page with your rough numbers.
 
@@ -343,12 +346,12 @@ wallet, chain and coin spent; a market trade there that cannot start within 5 mi
 nothing is traded. A buy your stablecoin does not cover is refused before it is placed (`insufficient_balance`). The
 agent may cancel any of your orders, but a buy order or alert you set yourself only you can change (`person_order`).
 
-| Plan | Price | Calls per second | Units per day |
-|---|---|---|---|
-| Beginner | free | 3 | 500 |
-| Advanced | $49 a month | 20 | 10,000 |
-| Professional | $199 a month | 50 | 30,000 |
-| Enterprise | by agreement | by agreement | by agreement |
+| Plan | Price | Calls per second | Units per day | Own triggers at once | Backtests |
+|---|---|---|---|---|---|
+| Beginner | free | 3 | 500 | none | 1 a month, up to 1,000 cases |
+| Advanced | $49 a month | 20 | 10,000 | 10 | 5,000 free cases a week |
+| Professional | $199 a month | 50 | 30,000 | 50 | 15,000 free cases a week |
+| Enterprise | by agreement | by agreement | by agreement | 50 | 15,000 free cases a week |
 
 Every account starts on Beginner. Advanced and Professional are bought in the Terminal, on the AI Trading page under
 **Plans and limits**: one payment in USDC keeps the plan 30 days and nothing renews by itself. While it is on, your

@@ -40,10 +40,13 @@ the tool is always as new as the server.
 2. **Ask for what is missing, in one message.** Only what the tasks list under "Ask" and the person did not say: how many
    wallets and within what time, how much a buy, how to get out, whether the same coin may come again, how much money in
    all. Resolve a coin's name with `search_tokens` and show which one you mean.
+   "No more than once in 12 candles on 15m" is `quietSec`: 12 × 900 = 10800 seconds. The rule has one such number: on several
+   timeframes ask by whose candles to count.
 3. **Say the rule back** in one plain sentence with the money and the ways out, then what is dangerous about it (the
    lines under "Tell them first"). No stop named: say that nothing will sell on a fall.
 4. **Offer a check on the past** before money goes in, once: how often it happened is counted free (`backtest`). Some
-   events have no past: say it, do not guess.
+   events have no past: say it, do not guess. On a chart event the count also says how many firings repeat and how many a pause would
+   leave (`withPause`): tell them and ask, never set a pause by yourself.
 5. **Switch it on after their yes**: `create_event_rule`. Read them `deliveryNotes`: what would keep it from working
    right now (Telegram not connected, rule trades not switched on), and what its checks cost.
 6. **Tell them how to look and how to stop.** To look: "what did my rules do" (`list_event_rules`, `get_events`). "How did they do this

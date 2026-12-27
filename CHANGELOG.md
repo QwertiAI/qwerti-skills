@@ -3,8 +3,95 @@
 What changed for people who connect their own AI agent (Claude Code, Cursor, Codex, the Claude and ChatGPT apps, a custom
 bot) to Qwerti Terminal over MCP. Newest first. Each line is written in the same change that ships it.
 
+## 2026-12-27
+
+- **A backtest holds a trade for as long as you would, and shows how high the price went and how deep it fell.** "Buy it when it is oversold: how far did it go?" Your agent asks how long at most you are ready to hold a trade and follows every one to the end of that time. A take profit and a stop loss are up to you: both, one of them, or neither.
+  Where the price touched none of your levels in that time, your agent now counts the highest price of it and names the deepest fall beside it, so you can choose your own take profit and stop loss by what the coins really did. Both go by the body of the candle, never by a wick. Fees are taken off, slippage is not counted. And if somebody pulled the token's liquidity while your trade was open, all of it counts as lost.
+  When one candle touched both your levels, it counts as the take profit, on a line of its own, so you see how many there were. And you hear how much of the result stands at such a top, for live nobody sells at the very top. Reports made before today hold the price of one
+  moment there, which says nothing of a rule: run those rules again. Skill `backtest`, server 0.5.123, plugin 0.4.100.
+
+## 2026-12-26
+
+- **A rule that buys for more than your agent may spend says so right away.** "Buy $50 of it when Alpha wallets come in", while your agent's limit is $20 a buy or $40 a day? Every buy of that rule would be refused, and you would hear of it only after the first event.
+  Now your agent tells you as the rule is set, with both sums: raise the limit in the Terminal, or name a smaller buy. Server 0.5.121.
+- **Your trigger over every token since October: one run.** "Oversold and a bullish engulfing candle on 15 minutes, on everything Qwerti has listened to: what would it have made?" Such a backtest was refused as too long: the minutes of
+  its free count were added to the run, and half an hour was the most. The count's minutes are no longer added, a run may take up to an hour, and the minutes you hear beforehand come from real runs. Server 0.5.121.
+- **A backtest on Qwerti's record rarely sells on a stray trade now, and says which sales it knows only to the hour.** "When exactly did that stop loss go off?" While a token was outside Qwerti's technical analysis, its prices come from one-hour candles. Your agent now
+  names the hour there instead of a made-up minute, and a lone small trade far from the market rarely counts as your stop loss or take profit in such an hour. Reports made before today are not compared with new ones: run the same rule again. Server 0.5.120.
+- **A rule that would have to sell SOL tells you so when you set it.** An agent can buy a chain's own coin (SOL, ETH, BNB) and never sells it. A rule on SOL with a stop loss or a take profit used to be saved and then did nothing at every event;
+  now it is refused at once, with what does work: the same rule without them. Server 0.5.120.
+- **Your trigger, tested on thirteen months of Bitcoin, SOL, 27 more large coins, stocks and gold.** "Money flow index under 25 and a bullish engulfing candle on 15 minutes: how did it do on the majors since last November? And on NVDA?" Your agent
+  now plays a rule on a trigger of your own over Hyperliquid's perps and stocks, minute by minute since 18 November 2025: the coins you name, "majors" (30 large ones) or every market there is. The count is free, a run takes 100 units
+  however many cases and markets there are. The answer says what this history cannot show: your live rule hears the coin's chart in its own network and fires at other moments, and filters on the pool, the market cap, holders or Alpha wallets
+  have no figures there. Skill `backtest`, server 0.5.119, plugin 0.4.99. Prices by [Hydromancer](https://hydromancer.xyz), CC BY 4.0.
+- **Alpha wallets beside your own trigger, on the past.** "Oversold on 15 minutes, and at least two Alpha wallets bought the coin within the last day: how often did it happen, and what would it have made?" Your agent now
+  counts how many Alpha wallets had bought the coin, or still held it, at every moment your trigger came true since October. Two things it will tell you: the list of Alpha wallets is today's, picked by how well they
+  traded, so the past looks better than the future will; and before 24 December a token sent to a wallet counts as bought. Inside a later step of the rule the Alpha count cannot be tested yet.
+  Skill `backtest`, server 0.5.118, plugin 0.4.98.
+- **A rule on a trigger of your own, tested over the whole record.** "Money flow index under 25 and a bullish engulfing candle on 15 minutes, stop 10 %, take profit 20 %: how often did it happen since
+  October, and what would it have made?" Your agent now counts it over every token under technical analysis, or over the ones you name, and plays it at 500 units a run however many cases there are. The count is free
+  and takes minutes, for your line is read anew on every candle of every token. The answer says for what share of the time your trigger could not have known yet, for want of older candles. A trigger with zones or sloping lines, or one that stands as a
+  condition beside another event, cannot be tested yet. Skills `backtest` and `own-triggers`, server 0.5.117, plugin 0.4.97.
+- **A backtest on Qwerti's own record now shows what your wallet would have got.** It was too kind: on the same 163 buys it came out 3.4 points a buy better than on bought prices, because the tax some tokens take on every trade was not
+  counted the first time, pools looked twice as deep, and a buy was made at the price of a few seconds earlier. All three are fixed. A trade of a few cents in a small pool on the side no longer counts as the price either: a take profit or a stop loss could be "hit" there while the coin itself had not moved. If a token's tax could not be measured, your agent says so in the same sentence as the result. Reports
+  made before today look better than they should: run them again. And asking for the other price history of a finished backtest no longer brings back the first one's report. Server 0.5.116, plugin 0.4.96.
+- **Your trigger can now stand on a sloping line.** "Message me when a coin I hold comes to its rising support on 1 hour", "buy $20 when it breaks out over its falling resistance on double volume", "sell when it falls through its
+  support line on 4 hours". Say it in your words: the agent shows when it already happened on your coins, and the rule waits for the next time, live and free. The line is the nearest one the Levels button would draw at that close;
+  the button also keeps an older line until the price breaks it, so now and then your chart shows another one. A coin that trades under $50,000 a day has none. A support line may fall too, as the lower side of a
+  falling channel does: say "rising" and only such a line counts. Over all coins at once an event may come a few minutes late, longer when several such rules stand, and lines of the 1-minute chart are not taken there: name the
+  coins or use 5 minutes. Skill `own-triggers`, server 0.5.114, plugin 0.4.95.
+- **A trigger with "or" is no longer silent on a coin with no zone on that side.** "Tell me when it goes out over the top of its resistance zone, or closes over EMA 50" said nothing where no resistance stood above the price: now the
+  second half is heard there. It goes for the triggers you have already saved, nothing to do. Server 0.5.114.
+- **"Nobody from Alpha has bought it yet" no longer passes on SOL, BNB and ETH.** Charts know these coins by their wrapped names, and there the count always said zero, so a rule could buy them on a chart signal. Now it stays silent
+  on them, as on stablecoins. And when you ask for a group of wallets Qwerti does not track yet, your agent says at once that such a rule waits for nobody, and that a longer backtest will not help. For the price's swing it also says why
+  the wicks on the chart look longer than the rule's figure. And a rule on a developer's sales can be changed as it was read: before, the server refused its own list of the developer's wallets. Server 0.5.113, plugin 0.4.94.
+- **A rule on chart signals, tested over the whole record for one price.** "Buy every money surge on Qwerti's lists, stop 10 %, take profit 20 %: what would it have made
+  since October?" A rule started by a chart signal or a possible support can now be played on Qwerti's own record of the chart: every token under technical analysis, every ten
+  seconds since 10 October. It costs 500 units a run however many cases there are, thousands included, and takes nothing from
+  your free cases of the week. Your agent shows both ways with their prices and what
+  each one cannot show, and you choose. And ask "what did I test last week?": your last 20 backtests are listed with their rules, and any report opens again. Skill `backtest`,
+  server 0.5.112, plugin 0.4.93.
+- **A rule is never quietly different from what you asked for.** "Pump.fun, but not Bonk" used to be saved as "Pump.fun", and nobody said that the second half was lost. Now your agent is told at once which part
+  a rule cannot take and what to use instead. And if you ask for coins still on their curve from a launchpad that has no curve, it tells you that such a rule would stay silent. Server 0.5.111, plugin 0.4.92.
+- **A rule can now start right at a support or a resistance.** "Message me when a coin I hold comes to its support on 1 hour with RSI under 30", "sell half when it breaks its support on 4 hours", "buy $20 when it breaks the
+  resistance on double volume with three times more road up than down". Every coin of the rule is followed live on the same zones the chart shows, and only the price sets the rule off, never a zone
+  that was drawn anew. It costs nothing, needs no technical analysis of the coin, and works as the first moment of a rule or as a later one. A coin that trades under $50,000 a day has no zones, so the rule
+  is silent on it. Over all coins at once, zones alone on 1 minute may skip a part of the candles: take 5 minutes, name the coins, or put RSI or volume beside them. Skill `own-triggers`, server 0.5.110, plugin 0.4.91.
+- **"Is there room to rise" now sees the top of a sideways range.** While a price moves sideways, the chart leaves out the zones of that range, and a rule that asked for 10 % of road could buy right under its top. The top and
+  the bottom of the range now count as resistance and support where Qwerti has a zone there, in the filter `levelDistancePercent` and in the zones of an own trigger; many ranges have no zone at the top, and there the rule still
+  sees nothing in the way. The chart itself looks the same. Server 0.5.110.
+- **Your rules now ask how many are in the coin already.** "It broke out, buy it, but only if at least two Alpha wallets bought it within the hour", "he bought: follow only if he is the first of them",
+  "at least 50 different wallets bought it this hour, not one bot trading with itself". Alpha wallets are counted as people, by their buys from $20, and cost nothing; any other wallets take the usual 1 unit an event.
+- **Skip the coins that swing too hard.** "Not if the price swung over 60 % in the last 4 hours", or the other way round, only the ones that move. Any stretch from 5 minutes to a day.
+  When one long wick decides it, nobody can tell a crooked trade from a crowd: the rule stays silent on that coin, and your agent shows you both numbers.
+- **A coin that went quiet no longer passes on yesterday's numbers.** "Over $50K traded in the last hour" used to read what the hour before its last trade held. Now a coin nobody has traded for an hour has 0 in it.
+- **Only Pump.fun, only those still on their curve, or only those already migrated**, beside any event about a coin: a wallet you follow, an Alpha buy, a breakout. It used to work at the migration alone. On
+  coins that never had a curve (those of Clanker, Zora, Bankr and Long.xyz, and most Pons coins of Robinhood Chain, which are launched straight into a pool) the rule on the stage stays silent, and your agent says why.
+- **More of your rule can be tested on the past**: how many Alpha wallets bought the coin and how many still held it at that minute, the swing, the launchpad and its stage. Only the count of different wallets has no past.
+  Skills `auto-trade` and `backtest`, server 0.5.109, plugin 0.4.90.
+
 ## 2026-12-25
 
+- **The plan cards now say how many triggers of your own and how many backtests you get.** AI Trading, Plans and limits: 10 triggers and 5,000 free backtest cases a week on Advanced, 50 and 15,000 on
+  Professional, one backtest a month on Beginner. Triggers of your own come with a paid plan, and Beginner's card says so. The limits are the same as before. Server 0.5.107, plugin 0.4.88.
+- **Most backtests on paid plans now cost no units.** Every week 5,000 cases on Advanced and 15,000 on Professional are free; only what goes above them takes 3 units a case.
+  Comparing stops and take profits on the same event and period that day still takes nothing more. A month holds up to 20,000 and 60,000 cases, the free ones and those for units
+  together. Your agent names the price before it starts: how many cases go from the free ones, how many are left this week and this month.
+  Server 0.5.106, plugin 0.4.87.
+- **One message instead of thirty when the price trembles at your level.** "RSI on 15 minutes under 30, no more than once in 12 candles": say the pause in candles, and your agent sets it. Before you
+  switch a rule on, it now tells you how many of the past firings were repeats: "it came 150 times, with a pause of 12 candles 31 would be left, set one?" It counts this for your own signals on
+  up to 10 of your coins and, in a test on the past, for breakouts, supports and the other chart events. The pause, and whether there is one, is yours to say. It costs nothing more than the look itself. Skills `own-triggers`, `auto-trade` and `backtest`,
+  server 0.5.105, plugin 0.4.86.
+- **Support and resistance now stand inside your own signals.** "RSI under 30 at a support", "it breaks the resistance on double volume, and there is three times more road up than down",
+  "the squeeze lets go within 2 % of a support of the hourly chart". Your agent writes it as one condition with the indicators, shows when it already happened on your coins and over which days it
+  looked, and puts it beside any event of a rule: five Alpha wallets bought it, it fell 5 % in an hour, your own signal without zones fired. How near is near is yours to say. A rule cannot start on such a signal by itself yet; your
+  agent says so and offers what works now. Skill `own-triggers`, server 0.5.104, plugin 0.4.85.
+- **Your rules now see support and resistance.** "Buy $50 after five Alpha wallets, but only if there is at least 10 % of room to the next resistance", "message me when a coin I
+  hold falls 5 % in an hour and stands at its support". Your agent sets how close or how much room, a zone or a sloping line, and the chart, from a minute to 4 hours. They are the
+  levels of the Levels button, on any coin, and the zones between the ones it draws count too. A level the price has just broken no longer counts as in the way, so a breakout with clear road
+  above still buys. The level is asked about once, at the moment of the rule's event: the rule does not wait for the price to come to it. When a rule stays silent, your agent says why: a coin that trades under $50,000 a day has no zones, and one too young has no levels yet. Server 0.5.103, plugin 0.4.84.
+- **The crypto market delta now reads BTC, SOL, ETH, HYPE and BNB at their Hyperliquid prices**, the exchange where stocks and AI companies are already read; your rules on it
+  stay as they are. Server 0.5.102, plugin 0.4.83.
 - **Backtests on Beginner: one a calendar month, up to 1,000 cases.** Counting how often your rule would have fired stays free on every plan, as often as you like, and so does
   trying other filters and exits on the same event and period that day: it is still the same backtest. On paid plans nothing changed: 3 units a case. Server 0.5.101,
   plugin 0.4.82.
@@ -14,7 +101,7 @@ bot) to Qwerti Terminal over MCP. Newest first. Each line is written in the same
   says which. One odd trade does not set it off. It costs nothing, and a coin needs no technical analysis for it. Your agent also names the coins that are too young
   for your signal, so silence is never a riddle. Loud signals on 1 minute over every coin can fire hundreds of times an hour: narrow them. Skill `own-triggers`, server 0.5.100, plugin 0.4.81.
 - **"My coin fell 5 % in 5 minutes: sell" now catches a sharp fall within seconds.** A rule on a price move used to look at your coins every 15 seconds. Now it
-  hears them trade: a sharp move usually fires within 8 seconds of its trade, a slow slide within a minute, as before. It still looks twice, 6 seconds apart, so
+  hears them trade: a sharp move usually fires about 10 seconds after its trade, now and then half a minute, a slow slide in about a minute, as before. It still looks twice, 6 seconds apart, so
   that one odd trade seldom sells your coin. A short dip of several trades counts even if the price came straight back; "stay quiet for a while after a sale" keeps
   a price trembling at your level from selling twice. Your rules stay as they are, and it costs no units. Server 0.5.99, plugin 0.4.80.
 - **Test a rule of two or three moments on the past before you switch it on.** "After 5 KOLs pile in, wait for 40 % down, then buy 15 % up from the low": a
