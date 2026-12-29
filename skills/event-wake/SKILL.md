@@ -49,6 +49,11 @@ server copying a wallet's trades by itself (`copy-trade`).
 - A run started by the script cannot change the person's webhook address: its webhook tools are off in both modes, so
   nothing a firing says can redirect where their events are posted. They change the webhook themselves in a normal
   session.
+- A run started by the script cannot change or delete the person's rules and own triggers (`update_event_rule`,
+  `delete_event_rule`, `save_own_trigger`, `delete_own_trigger` are off, in both modes): nobody is there to be asked. With
+  `trading: "on"` it may still set a new rule. When a rule needs a change, the run says so in the journal and its answer, and
+  the person decides in a normal session. If they want runs to do it alone, they say so and you set `"changeRules": "on"` in
+  `wake.json`. It is a list of tools the script hands to Claude Code; with another program in `command` that program decides.
 - If a file in `qwerti-agent/` that steers the next run changes during a run (`wake.json`, `wake-task.md`, `rules.md`,
   the script, a `CLAUDE.md` or `AGENTS.md`, anything under `.claude/`), the script stops and starts no further run. It also
   does not start after a run that was cut off hard if such a file changed since. Either way the person looks at the
@@ -90,8 +95,10 @@ Ask for each; never fill one in yourself.
    if the person wants fewer, narrow the rule with `onlyIf` before the script does the sorting. For example only a token
    near or over its high (`priceVsHighPercent`) or with a jump in volume (`volumeSurge`), in one `anyOf` group when
    either is enough. The numbers are theirs, and each such check costs 1 unit of their plan.
-2. Make sure the rule and the script use the same key: a rule belongs to the connection that set it, and the script
-   reads only that key's rules. `"scope": "account"` in `wake.json` wakes the agent on every rule of the account, the
+2. Make sure the rule and the script use the same key: the script reads only the rules that run as its key (`runsAs` with
+   `thisKey` in `list_event_rules`; that list shows the rules of all their agents). A rule that only tells stays with the key
+   that set it, whoever changes it. A rule that acts on the wallet goes to the agent that changes or resumes it, and from
+   then on this script no longer hears it: change such a rule from this agent, or use the scope below. `"scope": "account"` in `wake.json` wakes the agent on every rule of the account, the
    ones the person set in the Terminal included; then Stop agent does not stop the runs (their own rules keep firing,
    see Stopping). Say which one they get.
 3. Write `qwerti-agent/wake-task.md` from answer 1 and `qwerti-agent/wake.json`, show both whole and save only after a
@@ -107,7 +114,9 @@ Ask for each; never fill one in yourself.
 
    `runsPer24h` is a number, without quotes.
 
-   Optional fields: `rules` (absent = every rule of the scope), `scope` (`key` or `account`), `server` (the Qwerti
+   Optional fields: `changeRules` (`on` = a run may change and delete rules and own triggers; absent = it may not; never
+   propose it, set it at the person's word, and tell them: on a key with Auto trading a run may then change a rule that
+   buys too, even with `trading: "off"`), `rules` (absent = every rule of the scope), `scope` (`key` or `account`), `server` (the Qwerti
    server address, the one their client uses), `mcpServerName` (the name a run sees Qwerti under, `qwerti` unless they
    set another), `model` (the model of the runs, as Claude Code's `--model` takes it, an alias or a full name; without
    it a run uses the model set in their Claude Code), `maxBudgetUsd` (for people who pay for the model by the API:
@@ -149,6 +158,8 @@ You were started with firings on stdin and the person's task in your system prom
   trade on the same firing): a retry then returns the first order instead of trading again.
 - Write one line per firing and per trade to `journal.md`: time, rule, token, what you did or why not.
 - Nobody is reading the chat: never ask a question and wait. Anything that needs the person goes into the journal.
+- A rule or an own trigger should be changed, paused or deleted and you have no tool for it: write to the person, in the
+  journal and in your answer, which one, what to change and why. Never set a second rule in its place.
 - `journal.md` is the only file you may write; you have no shell, no web tools and no webhook tools.
 
 ## Stopping
@@ -168,6 +179,16 @@ You were started with firings on stdin and the person's task in your system prom
 When you set it up: the rule (what fires it), the key and scope it runs under, `trading`, the most runs in 24 hours
 and what they spend (their subscription limits or API money, on which model), where the files are, and the one start
 command. Two to five short lines, then the files you are about to write.
+
+## What to show and what to offer
+
+Show unasked:
+- What will wake the agent, how many runs a day at most and who pays for them.
+
+Then at most one offer, the first below that fits, and none in an unattended round or after they passed one over in this conversation.
+Every number in it is theirs to name:
+- The task needs no judgement (buy, sell, close, tell me): a plain rule, which the server carries out with no computer on (`auto-trade`).
+- Nothing has woken it for long: the rule's own journal, for what its conditions turned away.
 
 ## Rules that always apply
 

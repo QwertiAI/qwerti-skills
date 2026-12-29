@@ -15,6 +15,7 @@ Tool names below are the server's own; your client may add a prefix with the ser
 
 Not for an immediate buy or sell (use `buy-with-tp-sl`).
 
+
 ## What you need from the person
 
 Token and chain, the trigger level, and for an order the side and the size. For a buy the size is an amount of the chain's stablecoin; for a sell it is a share of the position (percent, above 0 up to 100) or an amount. If any of these is missing, ask. Never invent a level, a size or an expiry. Orders work on Solana 792703809, BNB Chain 56, Base 8453, Robinhood Chain 4663.
@@ -88,6 +89,17 @@ The 100 USDC must be in the wallet when the price is hit.
 ```
 
 Say alert or order, the level in USD with its percent from today's price, the size, the expiry, and the id. Not investment advice.
+
+## What to show and what to offer
+
+Show unasked:
+- How far the price is from the level now, and until when the order or the alert lives.
+
+Then at most one offer, the first below that fits, and none in an unattended round or after they passed one over in this conversation.
+Every number in it is theirs to name:
+- An alert the person means to act on: the order itself, or a rule that does it when they are away (`auto-trade`).
+- A limit buy with no way out: a stop loss or a take profit on it.
+- They wait for more than a price (an indicator, a volume, a held zone): a trigger of their own (`own-triggers`).
 
 ## Rules that always apply
 

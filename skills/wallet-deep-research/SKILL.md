@@ -1,6 +1,6 @@
 ---
 name: wallet-deep-research
-description: Research one wallet or a list of wallets in depth with Qwerti Terminal - who is behind it, how old it is, how it trades (how long it holds, how early in a token's life it buys, how it builds and exits positions, its sizes, when in the day it trades), what its results come from, the sales of tokens it never bought, what it holds and does now, the price a follower meets 0.8 s (Solana) or 1.5 s (EVM) after its buys, what the positions it sold out of brought, how it enters and leaves each round and what a follower got by its exit - so you can tell what kind of trader it is and whether following it is worth it. Use when the person asks for a deep dive, a full research or due diligence on a wallet or a list of wallets, who a wallet really is, how it trades, how many wallets of a list are real traders and how many bots, or whether to copy or follow it. Read-only; a quick look is wallet-review.
+description: Deep research of one wallet or a list of wallets - who is behind it, how it trades, what its profit comes from, and what somebody copying it would have got. Use when the person asks for a deep dive, a full research or due diligence on a wallet or a list, who a wallet really is, how it trades, how many wallets of a list are real traders and how many bots, or whether to copy or follow it. Reads with Qwerti Terminal how long it holds, how early in a token's life it buys, how it builds and exits positions, its sizes and hours, the sales of tokens it never bought, what it holds and does now, the price a follower meets 0.8 s (Solana) or 1.5 s (EVM) after its buys, what the positions it sold out of brought, and what a follower got by its exit. Read-only; a quick look is wallet-review.
 ---
 
 # Wallet Deep Research
@@ -303,6 +303,16 @@ Sentences that do not belong in the answer, and what stands in their place:
   guarantee", "may handle it differently", and no sentence built as "Copy Trading does this, but ...": a limit is its
   own sentence with its number. No warning that is true of any token (the price moves fast, liquidity is thin) unless
   a number of this wallet shows it, and no row of caveats closing the answer: one limit of the data, once, is enough.
+
+## What to show and what to offer
+
+Show unasked:
+- Who the wallet looks like and by which numbers, and what repeating it would have brought after fees and the delay.
+
+Then at most one offer, the first below that fits, and none in an unattended round or after they passed one over in this conversation.
+Every number in it is theirs to name:
+- Repeating it held up: copying with a size and limits of theirs (`copy-trade`), or only watching it in the Tracker (`wallet-review`).
+- Repeating it did not hold up: say so plainly; another wallet from Qwerti's leaderboard (`get_wallet_leaderboard`), if they want one.
 
 ## Rules that always apply
 

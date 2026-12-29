@@ -62,6 +62,7 @@ With the support and resistance zones Qwerti draws on the chart. Each is read on
 - `room_down()`: percent down to the next support zone
 - `breaks_resistance()`: the price has gone out over the top of the resistance zone the last candle closed under: true until this candle closes, by then the zones are drawn anew
 - `breaks_support()`: the same downwards, out under the bottom of the support zone it closed over
+- `signal_zone().low, signal_zone().high`: an edge of the zone the event itself is about, USD, only in a condition beside one of Qwerti's signals or an event of a possible support: beside SUPPORT_HOLD the support the price held, so close - signal_zone().high is how far over it the price stands; beside PRE_BREAKOUT_PRESSURE the resistance still ahead; beside FAILED_BREAKOUT the resistance the price did not stay over; beside a possible support that support. Such a distance is to be weighed against atr(14) or against a percent of the price, the number being the person's. support() is the nearest support of the chart, which may be another zone
 
 With the sloping lines, the ones through the lows of a rise and the highs of a fall, and the other side of a channel: a support line may fall too, and a resistance line rise. A line moves with every candle, so its price is that of the candle in question. The same map, charts and coins as with the zones. The Levels button also keeps a line it has shown until the price breaks it, a trigger does not: now and then the two name different lines.
 

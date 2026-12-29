@@ -59,9 +59,11 @@ or run on your machine apart from your agent.
   it is a condition of any rule (`own-triggers`). With a paid MCP plan.
 - **Test an idea on the past before it gets your money**: your agent counts how often a rule would have fired
   (Alpha wallets' trades are kept since 20 September 2026, chart signals and possible supports since October; an indicator or a candle pattern of your own is also
-  tested on thirteen months of Bitcoin, SOL and other large coins, stocks and gold, on Hyperliquid's prices by [Hydromancer](https://hydromancer.xyz), CC BY 4.0), then plays
-  every case at the prices of those minutes, with fees and token taxes, and compares up to five ways to sell
+  tested on thirteen months of Bitcoin, SOL and other large coins, stocks and gold, counted there as perps, on Hyperliquid's prices by [Hydromancer](https://hydromancer.xyz), CC BY 4.0), then plays
+  every case at the prices of those minutes, with fees and token taxes, and compares up to 12 ways to sell
   (`backtest`). The same words then switch the rule on.
+- **See how an idea does from today on, with no money in it**: your agent sets a live check on any coins, Trending as Qwerti follows it round the clock, your own by address and network
+  or your Watchlist, and sends you one summary a day until the day you name. No test on the past has to come first, nothing is bought, and every plan has it (`backtest`).
 - **Let your agent act on it with nobody at the chat**: a small script on your computer or server checks that feed and
   starts your own agent with what fired, one run at a time; it checks the token, writes what it found to
   your journal or trades inside your rules (`event-wake`). The runs are your own model's usage; the feed costs no units.
@@ -138,7 +140,11 @@ Skills are optional: the tools work without them. A skill gives your agent a tes
 which order, how to read the numbers, what to tell you when a trade is refused). See [Skills](#skills) for what each
 one does.
 
-The shortest way, for Claude Code, Cursor, Codex and most other agents (needs Node.js 22.20 or newer):
+**Claude chats and Claude Code can take the skills from the server itself**, with nothing to install and always the current text: Claude Code
+2.1.331 or newer with the server added by its address, and the Claude app where skills from connectors are allowed (on Team and Enterprise an
+administrator allows them). If you see a skill twice, you also have the plugin: remove one of the two.
+
+For everything else the shortest way, for Claude Code, Cursor, Codex and most other agents (needs Node.js 22.20 or newer):
 
 ```bash
 npx skills add QwertiAI/qwerti-skills -g
@@ -160,6 +166,10 @@ into the current project folder only. The installer sends anonymous install coun
 ### 3. Check it, then ask in plain words
 
 In a new chat:
+
+> What can you do on Qwerti?
+
+Your agent goes through everything there is, section by section. Then:
 
 > Call get_usage and tell me my Qwerti plan.
 
@@ -264,6 +274,7 @@ nothing else; for other clients copy the `skills/` folder into your client's ski
 
 | Skill | What you get |
 |---|---|
+| `start` | Know everything you can ask for: your agent walks you through all of Qwerti, section by section, with today's figures, and suggests where to begin |
 | `check-token` | Spot the red flags before your money is in: Qwerti's 0–100 Safety score, liquidity and its lock, who holds the token and what the Alpha wallets did with it in 24 hours |
 | `token-deep-research` | See who is really behind a token before you buy: who is buying today, whether the volume is real, what the launch insiders still hold, what the dev launched before and where the chart stands |
 | `buy-with-tp-sl` | Enter with your exit already set: a market buy from your Terminal wallet with take profit and stop loss attached in the same step, or a trailing stop, a stop to break-even and a sale by time that Qwerti's server runs for you |
@@ -271,7 +282,7 @@ nothing else; for other clients copy the `skills/` folder into your client's ski
 | `alpha-wallets` | Follow the money, not the noise: what the KOLs and Smart Money wallets Qwerti tracks (or only one group) bought net of sells in the time you name, whether they are up on it, and what they hold most |
 | `wallet-review` | Find out if a wallet is worth following: who is behind it, its PnL and win rate over 7 days, 30 days and a year, how it really trades and the tokens it created; track it on your word |
 | `wallet-deep-research` | Know who a wallet, or each wallet of a list, really is before you follow it: how long it holds, how early in a token's life it buys, whether its profit comes from trading or from tokens it never bought, and what a copy of its trades got by its own exits |
-| `backtest` | Find out if your idea would have made money before you put any in: every time it happened is played, not a sample, with where the profit came from, the worst losing run and what could not be checked |
+| `backtest` | Find out if your idea would have made money before you put any in: every time it happened is played, not a sample, with where the profit came from, the worst losing run and what could not be checked; or watch it live on new trades with no money in it |
 | `own-triggers` | Have the moment you look for by eye watched for you: say it in your words, RSI, volume or any of 200 indicators, averages and candle patterns, see when it already came on your coins, and get a message or a trade when it comes again |
 | `limit-and-alert` | Stop staring at the chart: a limit buy or sell waits at your level, and a price alert finds you in the Terminal and in Telegram |
 | `trending-tokens` | See what the market is chasing right now: the Terminal's Trending list with each token's trading over 5 minutes to 24 hours, plus the newest launches and tokenized stocks; a pick only when you ask |
@@ -336,7 +347,7 @@ looks at the token itself (its liquidity, market cap, age, trading or a trigger 
 unit for each event it checks, and a rule on developer sales uses 1 unit for each new token when you set it. A look at the past of your own trigger takes 1 unit for each coin. Counting a rule's
 cases on the past is free. A backtest of a rule on chart signals over Qwerti's own record takes 500 units however many cases there are; one of a trigger of your own on a year of Hyperliquid's perps and stocks takes 100. Any other one runs on
 bought prices: it has free cases every week, 5,000 on Advanced and 15,000 on Professional, and above them takes 3 units a case,
-up to 20,000 and 60,000 cases a month in all; on Beginner no units, 1 a month. These limits are beta, set to keep the
+up to 20,000 and 60,000 cases a month in all; on Beginner no units, 1 a month. A live check takes no units a day; one on bought prices takes 3 units for each new trade, once. These limits are beta, set to keep the
 load in check at the start: if you need more, message us from Plans and limits on the AI Trading
 page with your rough numbers.
 
@@ -346,12 +357,12 @@ wallet, chain and coin spent; a market trade there that cannot start within 5 mi
 nothing is traded. A buy your stablecoin does not cover is refused before it is placed (`insufficient_balance`). The
 agent may cancel any of your orders, but a buy order or alert you set yourself only you can change (`person_order`).
 
-| Plan | Price | Calls per second | Units per day | Own triggers at once | Backtests |
-|---|---|---|---|---|---|
-| Beginner | free | 3 | 500 | none | 1 a month, up to 1,000 cases |
-| Advanced | $49 a month | 20 | 10,000 | 10 | 5,000 free cases a week |
-| Professional | $199 a month | 50 | 30,000 | 50 | 15,000 free cases a week |
-| Enterprise | by agreement | by agreement | by agreement | 50 | 15,000 free cases a week |
+| Plan | Price | Calls per second | Units per day | Own triggers at once | Backtests | Live checks at once |
+|---|---|---|---|---|---|---|
+| Beginner | free | 3 | 500 | none | 1 a month, up to 1,000 cases | 1, up to 30 days each |
+| Advanced | $49 a month | 20 | 10,000 | 10 | 5,000 free cases a week | 10 |
+| Professional | $199 a month | 50 | 30,000 | 50 | 15,000 free cases a week | 30 |
+| Enterprise | by agreement | by agreement | by agreement | 50 | 15,000 free cases a week | 30 |
 
 Every account starts on Beginner. Advanced and Professional are bought in the Terminal, on the AI Trading page under
 **Plans and limits**: one payment in USDC keeps the plan 30 days and nothing renews by itself. While it is on, your

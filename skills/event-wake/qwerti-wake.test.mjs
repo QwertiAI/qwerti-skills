@@ -138,15 +138,36 @@ test("allow a tool the server does not mark read-only while trading is off, or d
   assert.deepEqual(mcp("--allowedTools", "--disallowedTools"), ["mcp__qwerti__get_events"]);
   assert.deepEqual(mcp("--disallowedTools", "--permission-mode").sort(), [
     "mcp__qwerti__buy_token",
+    "mcp__qwerti__delete_event_rule",
     "mcp__qwerti__delete_event_webhook",
+    "mcp__qwerti__delete_own_trigger",
+    "mcp__qwerti__save_own_trigger",
     "mcp__qwerti__set_copy_rule",
     "mcp__qwerti__set_event_webhook",
+    "mcp__qwerti__update_event_rule",
   ]);
   // The run's boundary: no shell or web built-in, edits only on the journal, the steering files denied, nothing prompts
   assert.equal(command[command.indexOf("--permission-mode") + 1], "dontAsk");
   assert.deepEqual(command[command.indexOf("--tools") + 1].split(","), ["Read", "Edit", "Write", "ToolSearch"]);
   assert.deepEqual(part("--allowedTools", "--disallowedTools").filter((one) => !one.startsWith("mcp__")), ["Edit(/journal.md)"]);
   for (const rule of ["Edit(/wake*)", "Edit(/rules.md)", "Edit(/qwerti-wake.mjs)"]) assert.ok(part("--disallowedTools", "--permission-mode").includes(rule), rule);
+});
+
+test("let a run change or delete the rules by itself, or keep them closed after the person opened them → a rule of theirs is gone and nobody asked; or their word does nothing", async () => {
+  const changes = ["update_event_rule", "delete_event_rule", "save_own_trigger", "delete_own_trigger"].map((name) => ({ name, annotations: {} }));
+  const list = async () => ({ status: 200, body: { result: { structuredContent: { tools: [...changes, { name: "create_event_rule" }] } } } });
+  const between = (command, from, to) => command.slice(command.indexOf(from) + 1, command.indexOf(to));
+  for (const trading of ["on", "off"]) {
+    const closed = await agentCommand({ ...folder(), trading }, list);
+    const open = await agentCommand({ ...folder(), trading, changeRules: true }, list);
+    for (const { name } of changes) {
+      assert.ok(between(closed, "--disallowedTools", "--permission-mode").includes(`mcp__qwerti__${name}`), `${trading} ${name}`);
+      assert.ok(!between(open, "--disallowedTools", "--permission-mode").includes(`mcp__qwerti__${name}`), `${trading} ${name} opened`);
+      if (trading === "off") assert.ok(between(open, "--allowedTools", "--disallowedTools").includes(`mcp__qwerti__${name}`), `${name} allowed`);
+    }
+    // Setting a new rule is as trading leaves it, whatever changeRules says
+    assert.equal(between(open, "--disallowedTools", "--permission-mode").includes("mcp__qwerti__create_event_rule"), trading === "off");
+  }
 });
 
 test("kill only the program the script started on timeout → the agent it launched keeps running and spending", async () => {
@@ -242,6 +263,8 @@ test("require maxBudgetUsd, take a wrong one, or pass --max-budget-usd without i
   const limited = await agentCommand(load({ maxBudgetUsd: "0.50" }));
   assert.equal(limited[limited.indexOf("--max-budget-usd") + 1], "0.50");
   for (const wrong of ["0", 0.5, ""]) assert.throws(() => load({ maxBudgetUsd: wrong }), /maxBudgetUsd: optional/);
+  assert.deepEqual([load({}), load({ changeRules: "off" }), load({ changeRules: "on" })].map((one) => one.changeRules), [false, false, true]);
+  assert.throws(() => load({ changeRules: true }), /changeRules: "on"/);
 });
 
 test("start with a key that holds a line break or a space, or name the key in the refusal → fetch throws the whole key into the console and wake-log.md", () => {

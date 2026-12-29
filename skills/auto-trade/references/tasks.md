@@ -293,7 +293,7 @@ They say: "Buy after Alpha only if there is room to grow, 10 % to the next resis
   - A coin that trades under $50,000 a day has no zones, one with too few candles has no levels: the rule stays silent on it and list_event_rules says which. Many coins Alpha buys are that young, so offer 5m or 15m for them.
   - A percent, not a price: the stop and the take profit do not move with the level.
   - Each check costs 1 unit of the daily norm.
-  - A rule with this filter cannot be tested on the past yet.
+  - On the past it can be tested too: the zones and sloping lines are drawn anew off the candles closed by the event; beside a signal_trigger event on the level's own timeframe the zones are those Qwerti wrote down with that signal.
 - Near it, and not there (the last section says what to offer): `chart-history`, `level-exits`
 
 Example. The numbers are invented: ask the person for theirs, never use these. "Buy $25 when 3 Alpha buy a coin within an hour, only if the next resistance on its 15-minute chart is 10 % away or more, stop 15 %. And message me when SOL on 15 minutes is oversold within 2 % of a support of the hourly chart."
@@ -840,7 +840,7 @@ They say: "Stop 30, take 50"; "On 2x take my money out and let the rest ride"; "
   - Percents count from the price paid; "at a 1M cap" is a percent they count from the cap at the buy.
   - A stop sells at the market once touched, never at the level itself: on a thin or emptied pool far below it.
   - The trailing stop reads the price about once a minute: on a coin that lives for minutes it sells lower than its percent under the top.
-  - run_backtest compares up to 5 ways out of the same buys at no extra price: levels, a time alone, or no level at all.
+  - run_backtest compares up to 12 ways out of the same buys at no extra price: levels, a time alone, or no level at all.
 - Near it, and not there (the last section says what to offer): `exit-by-market-cap`, `level-exits`, `after-buy-checks`, `exit-like-the-wallet`
 
 Example. The numbers are invented: ask the person for theirs, never use these. "Buy $50 on the event, stop 25 %; at +100 % sell half, and let the rest follow the price 30 % under its high."
@@ -868,7 +868,7 @@ They say: "$300 for this strategy, 5 coins at once"; "Down $60 in a day: stop un
   - None is set by itself: without them only this key's own max per trade and per day bound the rule.
   - budgetUsd is the money at work at once: a sale frees it, and the rule buys again. It never means "spend this much and stop".
   - They hold for this one rule, not for the others, the copies or trades by hand.
-  - You may tighten them later, never loosen them: only the person does that.
+  - They change at the person's word, both ways: loosen one only when they ask for it, never on your own.
   - "Not twice into one coin" is three things: oncePerToken = never again, skipHeld = not while they hold it, quietSec = not for a time.
   - minLiquidityUsd and minMarketCapUsd cost 1 unit of the daily norm for each event whose coin is checked; the other limits are free.
 - Near it, and not there (the last section says what to offer): `lost-on`, `account-loss-limit`, `size-from-risk`, `portfolio`, `rules-over-rules`
@@ -898,14 +898,14 @@ They say: "Tell me when RSI on 15 minutes is under 30 and the volume is three ti
   - On which coins: named ones, all they hold, their own list under technical analysis, or every token on Qwerti's lists.
   - Whether it is enough that it came true for a moment inside the candle, or it must still be true at the close.
 - Tell them first:
-  - First the trigger, then the rule: save_own_trigger with check true shows when it already happened on their coins and what it reads now; saved, it starts a rule by itself (when own_trigger) and is a condition of any other (onlyIf ownTrigger).
+  - First the trigger, then the rule: save_own_trigger with check true shows when it already happened on their coins and what it reads now; saved, it starts a rule by itself (when own_trigger) and is a condition of any other (onlyIf ownTrigger). The same line on several timeframes is one trigger and one place of the plan.
   - As the event it is read live and costs nothing: usually within 10 seconds while the candle forms, or within a minute of its close; deliveryNotes say which, and why. As a condition each check costs 1 unit.
   - One visit is one event: it fires again only after a candle has closed with the line false. A price that trembles at a mark does that often: quietSec keeps the rule silent for a time. The person may name it in candles, "no more than once in 12 candles" on 15m = 10800 seconds, and the check shows how many firings such a pause leaves (withPause): tell them, and ask.
   - Over every token on Qwerti's lists a line on 1m may come true hundreds of times an hour: narrow it with filters, or take 5m.
   - deliveryNotes name the coins it is silent on, with the reason: a young coin has too few candles for the line. rsi(14) needs 56 of them, 14 hours of trading on 15m: beside an Alpha buy or a migration offer 1m or 5m, or the rule is silent on many of those coins.
   - It says that the moment came, never that it pays: a combination is theirs to judge, on its past or by hand.
   - Qwerti's support and resistance stand in the line too, zones and sloping lines: rsi(14) < 30 and at_support(2), at_support_line(1, "rising"), their percent; it starts a rule or stands beside another event like any other. The way out too: breaks_support() on myCoins sells as the price goes under it.
-  - backtest_rule tests a rule this trigger starts, over Qwerti's own record of every token under technical analysis; with history hyperliquid over thirteen months of the exchange's large coins, stocks and gold, for 100 units. As a condition beside another event, or with zones or sloping lines in its line, it cannot be tested yet: say so.
+  - backtest_rule tests a rule this trigger starts, over Qwerti's own record of every token under technical analysis; with history hyperliquid over thirteen months of the exchange's large coins, stocks and gold, for 100 units. As a condition beside another event it is tested too, on tokens that were under technical analysis then: the count says at how many events it was not measured. Zones and sloping lines in its line are drawn there anew for every past moment, so over all tokens on a small timeframe a run may be longer than the hour there is for it and is refused with no units taken: take a larger timeframe, a shorter period or fewer coins.
 - Near it, and not there (the last section says what to offer): `chart-history`, `any-coin-moved`, `level-exits`
 
 Example. The numbers are invented: ask the person for theirs, never use these. "Tell me in Telegram when SOL on 15 minutes is oversold on three times the usual volume, no more than once in 12 candles. And when three Alpha buy a coin within an hour, tell me only if its RSI is not over 70 yet."
@@ -1253,20 +1253,22 @@ Example. The numbers are invented: ask the person for theirs, never use these. "
 
 Three create_limit_order buys, each with its own stop: skill ladder-buy.
 
-## `test-first`: check the rule on the past before money goes in
+## `test-first`: check the rule on the past, or watch it live, before money goes in
 
-They say: "Would this have made money?"; "How often does it happen?"; "Which stop works better?".
+They say: "Would this have made money?"; "How often does it happen?"; "Which stop works better?"; "Test it live, no money in it".
 
 - Limits: `quietSec`
 - Ask:
   - Over which period.
-  - Always: how long at most they are ready to hold a trade. Without it nothing is counted, and you name no number.
-  - What else ends a buy: a take profit, a stop loss, both or neither. The numbers are theirs, never yours.
-  - Which other ways out to compare: up to 4 beside the rule's own.
+  - Always, with no number in the question: how long at most they are ready to hold a trade. Without it nothing is counted.
+  - What else ends a buy: a take profit, a stop loss, a trailing stop, or none of them. Of these and of the time: If they do not know or ask for advice, propose it yourself, say in one line why it suits this signal, its timeframe and these coins, and that it is your own opinion, not checked on the past; without their yes fill nothing in.
+  - Which other ways out to compare: up to 11 beside the rule's own.
 - Tell them first:
   - Counting is free; the run costs units, and backtest_rule names the price first (skill backtest).
   - What each event and filter has of a past is written in its block. dev_sold, own_order, own_buy, price_move and rules on the coins they hold have none.
-  - A buy no level sold in its time is counted at the highest price of that time, and how deep it fell stands beside it. The price an hour or a day after the event is never used: the level may have been reached long before. Fees are taken off, slippage is not counted.
+  - A buy no level sold in its time is sold at the market as that time ends, and this is in the result; what the highest price of that time would have brought stands beside it and is not. The end of the time they named is an exit of theirs; the price an hour or a day after the event is not, and is never used: a level may have been reached long before. Fees are taken off, slippage is not counted.
+  - A live rule sells at the end of a time only with exitAfterMinutes in its buy: say so when they switch on a rule tested with maxHoldMinutes.
+  - Live with no money in it, on any coins, with no test on the past first and on every plan: backtest_rule with forLiveCheck, then set_live_check. Nothing is bought, one summary a day comes up to the day they name.
   - The past is not a forecast: tell the result with its number of buys.
 - Near it, and not there (the last section says what to offer): `price-move-past`, `dry-run`, `turned-away`
 
@@ -1283,7 +1285,7 @@ They say: "What did my rules do today?"; "Why did it not buy?"; "Is this rule al
   - Which rule, and since when.
 - Tell them first:
   - list_event_rules with its ruleId says it in numbers (heard): how many events the rule waited for came since its last change, how many its filters turned away and which filter, how many quietSec held back, and the last five turned away with their figures.
-  - No events at all: what it waits for did not happen, the key is paused (keyPausedAt), or a chart rule's coin is not under technical analysis (get_ta_tokens).
+  - No events at all: what it waits for did not happen, the key is paused (keyPausedAt), a chart rule's coin is not under technical analysis (get_ta_tokens), or a rule on allTokens waits for a coin that only people put there (inOurLists false in get_ta_tokens): such a coin needs a rule that names it.
   - Filters on the token's state (liquidity, market cap, age, volume) are asked only about events that the event's own figures let through: their count says nothing about the rest. Never say "loosen filter A" as the cure while filter B behind it was not asked about those events.
   - What had no figure stands in byFilter as notMeasured; barelyTraded and tooFewCandles are coins on whose chart no level is drawn. Counted apart: what the units ran out on (unitsSkipped), what its limit skipped (limitSkipped). A paused rule names its stateReason.
   - It fired and did not buy: get_events with its ruleId, trade.reason; figures there = what its filters read of the event.
@@ -1323,7 +1325,7 @@ They say: "Stop all my rules"; "Stop buying, keep the stops"; "Turn it all off, 
 - Tell them first:
   - update_event_rule with state paused stops a rule and its trades not sent yet; it can be resumed. delete_event_rule ends it.
   - Paused rules leave the stops and take profits of what they bought in place.
-  - Stop agent in the Terminal (Settings, Connected agents) stops every agent of the account at once; only the person lifts it. The skill stop-everything goes through all of it.
+  - Stop agent in the Terminal (Settings, Connected agents) stops every agent of the account at once. Only the person lets that button go, and while it is pressed no rule can be switched on; after that you resume the rules they name. The skill stop-everything goes through all of it.
 - Near it, and not there (the last section says what to offer): `rules-over-rules`, `account-loss-limit`
 
 Example. The numbers are invented: ask the person for theirs, never use these. "Stop all rules, but leave my stop losses."
@@ -1335,7 +1337,8 @@ list_event_rules, then update_event_rule with state paused for each active one; 
 No block does these. Tell the person before you build anything, let them choose, and never put the nearest one in silently.
 
 - `any-coin-moved`: "moved N % in M minutes" on any coin of the market. Instead: price_move hears the coins they hold and up to 100 named ones; FLOW_SURGE with priceChangePercent hears every coin under technical analysis; an own trigger such as change(close, 4) > 10 stands beside any event.
-- `price-move-past`: a price_move rule tested on the past, or any rule on the coins they hold. Instead: the rule works from the moment it is set: set it with telegram first; get_token_candles shows how one coin moved.
+- `price-move-past`: a price_move rule tested on the past, or a rule on the coins they held on a past day. Instead: the rule works from the moment it is set: set it with telegram first; get_token_candles shows how one coin moved. A chart rule is tested on the coins they hold now (myCoins), unless it sells.
+- `newest-list`: a chart rule on the Newest tab of the Markets page. Instead: its coins are minutes old, and a minute later the tab holds others: a list read once would name coins gone from it. token_migrated hears every coin as it leaves its launchpad; myWatchlist, trendingTokens and stockTokens take the lists that stay.
 - `lost-on`: not the coin they lost on. Instead: oncePerToken keeps the rule off every coin it bought, won or lost; notIn keeps named coins out.
 - `own-list-crowd`: four or more of their own wallets in one coin. Instead: up to 3 of them, one after another: task two-wallets-one-coin; alpha_cluster counts any number, of Qwerti's Alpha list.
 - `alpha-selling`: Alpha wallets start to sell. Instead: wallet_trade with side sell on named wallets; get_token_alpha_trades when asked.
