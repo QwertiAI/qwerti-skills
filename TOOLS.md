@@ -798,7 +798,7 @@ answer: offer to loosen one. Stablecoins and native coins are not left out.
 | Code | When | Do |
 |---|---|---|
 | `invalid_argument` | no range given | set at least one range |
-| `invalid_argument` | the screener refused `launchpads` (usually an unknown or wrongly cased name) | check the names; if they are right, try again in a minute |
+| `invalid_argument` | a name in `launchpads` the screener does not know, other letters included (`pump.fun`): the message says which and lists the first forty or so of the right ones | spell it as there, or as `launchpad.name` of a coin of it in `get_token_info` |
 | `request_failed` | a passing failure | try again in a minute |
 
 ## The market as a whole
@@ -1077,17 +1077,38 @@ with no trade at all: on a token that went quiet for that long, a `before` furth
 One chart is one set: `"sets": [{ "timeframe": "1H" }]` (the last 100 hours). A period is `from` (and `before`):
 `"sets": [{ "timeframe": "5m", "from": "2026-11-24T00:00:00Z", "before": "2026-11-25T00:00:00Z" }]` (288 candles).
 
-**Answer** (live 25.11, shortened: the newest candle of each set; the whole answer of 792 candles is about 114,000 characters)
+**Answer** (live 29.12, whole, of the same call with `count` 3 and 4; the answer of 792 candles is about 114,000 characters)
 
 ```json
 {
   "columns": ["t", "o", "h", "l", "c", "volume", "volumeUsd"],
   "sets": [
-    { "timeframe": "15m", "candles": [["2026-11-25T04:15:00Z", 0.0000020860398607, 0.000002094782758564, 0.000002072557297153, 0.000002094771962024, 546047292.41479, 1141.660201282454]], "nextBefore": "2026-11-23T04:30:00Z" },
-    { "timeframe": "1H", "candles": [["2026-11-25T04:00:00Z", 0.000002079288120204, 0.000002094782758564, 0.000002057108793247, 0.000002094771962024, 5282317091.24032, 10992.820387752774]], "nextBefore": "2026-10-31T05:00:00Z" }
+    {
+      "timeframe": "15m",
+      "byBodies": { "highest": { "usd": 0.0000018771129, "at": "2026-12-29T21:45:00Z" }, "lowest": { "usd": 0.0000018723015, "at": "2026-12-29T21:30:00Z" } },
+      "candles": [
+        ["2026-12-29T21:30:00Z", 0.0000018723015, 0.0000018738422, 0.0000018647324, 0.0000018726587, 1199573900, 2242.7336],
+        ["2026-12-29T21:45:00Z", 0.0000018726587, 0.0000018789407, 0.0000018678238, 0.0000018771129, 4230161100, 7933.471],
+        ["2026-12-29T22:00:00Z", 0.0000018771129, 0.0000018791832, 0.0000018673012, 0.0000018739092, 3962901800, 7417.5931]
+      ],
+      "nextBefore": "2026-12-29T21:30:00Z"
+    },
+    {
+      "timeframe": "1H",
+      "byBodies": { "highest": { "usd": 0.0000018771129, "at": "2026-12-29T21:00:00Z" }, "lowest": { "usd": 0.000001861758, "at": "2026-12-29T20:00:00Z" } },
+      "candles": [
+        ["2026-12-29T19:00:00Z", 0.0000018713514, 0.0000018774269, 0.0000018409854, 0.000001862969, 19696183000, 36695.185],
+        ["2026-12-29T20:00:00Z", 0.000001862969, 0.0000018957159, 0.0000018412693, 0.000001861758, 20871600000, 38854.29],
+        ["2026-12-29T21:00:00Z", 0.000001861758, 0.0000018797832, 0.0000018605321, 0.0000018771129, 14256779000, 26692.049],
+        ["2026-12-29T22:00:00Z", 0.0000018771129, 0.0000018791832, 0.0000018673012, 0.0000018739092, 3962901800, 7417.5931]
+      ],
+      "nextBefore": "2026-12-29T19:00:00Z"
+    }
   ]
 }
 ```
+
+The highest price of the hours is 0.0000018771129, where a candle closed; 0.0000018957159 is a wick of the hour that opened at 20:00.
 
 **Fields**
 
@@ -1095,6 +1116,7 @@ One chart is one set: `"sets": [{ "timeframe": "1H" }]` (the last 100 hours). A 
 |---|---|---|
 | `columns` | the order of the fields in every candle row | |
 | `sets[]` | one per asked set, in the same order | |
+| `sets[].byBodies` | `highest` and `lowest`: the highest and the lowest price of the set's candles by their open and close, each `{usd, at}`, `at` = the time its candle opened (of several equal ones the first). `h` and `l` are wicks, and on a DEX pool one small trade can draw one | absent = the set holds no candles |
 | `sets[].candles` | rows, oldest first; without `before` the last one is the current candle and may still be forming (weekly candles open on Monday) | fewer than asked = no trades in those periods; gaps are normal. `[]` = no trade in that stretch, usually where the history starts |
 | `t` | time the candle opened, ISO UTC to the second | |
 | `o`, `h`, `l`, `c` | open, high, low, close: USD per token; every number of a row is rounded to 8 significant digits | |
@@ -4133,8 +4155,8 @@ it in `onlyIf` (`tradeUsd`, `chainId`, `token`). "Whenever I buy, put a stop 15 
 `when` for `signal_trigger`: `rules`, the signals of Qwerti's chart engine to fire on, seconds after the trades or the
 candle close that made them; `tokens` (up to 1,000 `chainId:address`), `allTokens: true` (every token the chart
 engine follows), `myTaTokens: true` (the tokens the person put under technical analysis, `get_ta_tokens`, read
-live), `myCoins: true` (the coins the person holds), or a list read once as the rule is sent: `myWatchlist: true`, `trendingTokens: true`, `stockTokens: true`. A token the analysis does not follow fires nothing until it is put under it with `update_ta_tokens`; the rule's
-`deliveryNotes` name such tokens; `timeframes` (`1m`, `5m`, `15m`, `1H`, `4H`) keeps only hits measured on those charts, omit for
+live), `myCoins: true` (the coins the person holds), or a list read once as the rule is sent: `myWatchlist: true`, `trendingTokens: true`, `stockTokens: true`, `filteredTokens: { … }` (up to 200 coins that fit filters of the person's own, the fields of `filter_tokens`). A token the analysis does not follow fires nothing until it is put under it with `update_ta_tokens`; the rule's
+`deliveryNotes` name such tokens, of a list by filters every one; `timeframes` (`1m`, `5m`, `15m`, `1H`, `4H`) keeps only hits measured on those charts, omit for
 any (naming all five still leaves out a buying surge measured on no chart). Tell the person each signal by its words,
 not its id; the feed's `signal` says the same words:
 
@@ -4245,7 +4267,7 @@ coins it stands 1 to 2 % aside for 5 to 20 seconds. Tell the person so when they
   level: the rule is silent through the rest of that fall, so tell the person such a buy needs a stop loss.
 
 `when` for `own_trigger`: a trigger the person built with [`save_own_trigger`](#save_own_trigger) came true on a coin. `trigger` its `triggerId` or its name, and the
-coins: `tokens` or one of the lists, as for `signal_trigger`. A live rule takes up to 100 coins that are not under technical analysis; for more put them there (`update_ta_tokens`) and set `myTaTokens: true`. Every number stands in the trigger's own line. A trigger read on several timeframes starts the rule on each of them, one event for every
+coins: `tokens` or one of the lists, as for `signal_trigger`. A live rule takes up to 200 coins that are not under technical analysis; for more put them there (`update_ta_tokens`) and set `myTaTokens: true`. Every number stands in the trigger's own line. A trigger read on several timeframes starts the rule on each of them, one event for every
 timeframe it comes true on; `timeframes` keeps only some, and `quietSec` counts them all together. How soon it is heard, what one
 event is and how loud a line may get: the card of that tool.
 - A price that shakes around the level crosses it again and again, and each time the rule buys or sells again. Offer the person `quietSec`: it keeps
@@ -4741,17 +4763,18 @@ bot when a stop of mine fills", "tell me when the dev of this token dumps", "any
 | `when.minWallets` | integer, 1 or more | `alpha_cluster` | | Alpha wallets that bought in the window and still hold |
 | `when.minNetInflowUsd` | number above 0 | no | any | `alpha_cluster`: their USD bought minus sold in the window, at least |
 | `when.category` | `kol`, `smart-money` | no | both | `alpha_cluster`: count only these |
-| `when.chainIds` | array of chain ids | no | every chain | `alpha_cluster`: only tokens of these chains. `trendingTokens`, `stockTokens`: the list of each of these chains; refused beside other coins of a chart kind |
+| `when.chainIds` | array of chain ids | no | every chain | `alpha_cluster`: only tokens of these chains. `trendingTokens`, `stockTokens`: the list of each of these chains; `filteredTokens`: one list of these chains; refused beside other coins of a chart kind |
 | `when.events` | array of notification events | `own_order` | | which of the person's order, alert and copy notifications wake the rule; the tool lists them |
 | `when.rules` | array of chart signal ids, 1 or more | `signal_trigger` | | which signals, see the table above |
 | `when.types` | array of zone moment ids, 1 or more | `candidate_zone_event` | | which moments, see the table above |
-| `when.tokens` | array of `chainId:address`, up to 1,000 (`dev_sold`, `price_move`: 100) | chart kinds and `own_trigger`: one of `tokens`, `allTokens`, `myTaTokens`, `myCoins`, `myWatchlist`, `trendingTokens`, `stockTokens`; `dev_sold` and `price_move`: `tokens` or `myCoins` | | these tokens; `dev_sold`: the tokens whose developer to watch |
-| `when.allTokens` | `true` | chart kinds and `own_trigger`: one of `tokens`, `allTokens`, `myTaTokens`, `myCoins`, `myWatchlist`, `trendingTokens`, `stockTokens` | | every token of Qwerti's own lists |
-| `when.myTaTokens` | `true` | chart kinds and `own_trigger`: one of `tokens`, `allTokens`, `myTaTokens`, `myCoins`, `myWatchlist`, `trendingTokens`, `stockTokens` | | the tokens the person put under technical analysis (`get_ta_tokens`), as the list is at each event |
+| `when.tokens` | array of `chainId:address`, up to 1,000 (`dev_sold`, `price_move`: 100) | chart kinds and `own_trigger`: one of `tokens`, `allTokens`, `myTaTokens`, `myCoins`, `myWatchlist`, `trendingTokens`, `stockTokens`, `filteredTokens`; `dev_sold` and `price_move`: `tokens` or `myCoins` | | these tokens; `dev_sold`: the tokens whose developer to watch |
+| `when.allTokens` | `true` | chart kinds and `own_trigger`: one of `tokens`, `allTokens`, `myTaTokens`, `myCoins`, `myWatchlist`, `trendingTokens`, `stockTokens`, `filteredTokens` | | every token of Qwerti's own lists, what a person means by Trending: they change by themselves, and nobody adds a token to them or takes one off |
+| `when.myTaTokens` | `true` | chart kinds and `own_trigger`: one of `tokens`, `allTokens`, `myTaTokens`, `myCoins`, `myWatchlist`, `trendingTokens`, `stockTokens`, `filteredTokens` | | the tokens the person put under technical analysis (`get_ta_tokens`), as the list is at each event |
 | `when.myCoins` | `true` | chart kinds, `own_trigger`, `dev_sold`, `price_move`: instead of `tokens` | | every coin the person holds at each event, by trades made in the Terminal |
 | `when.myWatchlist` | `true` | chart kinds and `own_trigger`: in place of `tokens` | | the coins of the person's Watchlist, the Tokens tab of the Tracker page, read once as the call is made: the rule keeps those coins and does not follow the list |
-| `when.trendingTokens` | `true` | the same | | Trending of the Markets page, read once the same way: one list of all networks, up to 100, or with `when.chainIds` up to 100 of each network named |
+| `when.trendingTokens` | `true` | the same | | Trending of the Markets page, read once the same way: one list of all networks, up to 49, or with `when.chainIds` up to 49 of each network named |
 | `when.stockTokens` | `true` | the same | | the Stocks tab of the Markets page, read once the same way |
+| `when.filteredTokens` | object | the same | | the coins that fit filters of the person's own, read once the same way: the fields of `filter_tokens`, at least one that takes coins out, and `limit`, up to 200 (the default). The most traded of the last 24 hours, without stablecoins, coins nobody traded in that time and the networks' own coins (SOL, BNB, ETH; a backtest and a live check on Hyperliquid take those). In `backtest_rule` the same filters on the same day (UTC) are the same coins, except with `forLiveCheck` |
 | `when.tokensFrom` | string | no | | stands in answers: the list the coins were taken from and when, in words; not used when sent |
 | `when.tokensInAll` | integer | no | | stands in answers: `tokens` shows the first ones of so many, see [Long lists of coins](#long-lists-of-coins) |
 | `when.sameTokens` | `true` | no | | stands in answers beside it, and is of use in `update_event_rule` alone |
@@ -4980,6 +5003,7 @@ with the person.
 | `when.myWatchlist` | `true` | | | the list is read again now, and the rule keeps its coins of this moment |
 | `when.trendingTokens` | `true` | | | the same |
 | `when.stockTokens` | `true` | | | the same |
+| `when.filteredTokens` | object | | | the same |
 | `when.tokensFrom` | string | no | | taken as `list_event_rules` shows it, not used |
 | `when.tokensInAll` | integer | no | | taken as `list_event_rules` shows it |
 | `when.sameTokens` | `true` | no | | keep the whole list of coins the rule has, beside the first ones an answer showed; see [Long lists of coins](#long-lists-of-coins) |
@@ -5490,22 +5514,25 @@ says what to change; one Qwerti could not finish within two hours ends with all 
 
 | Coins | DeFi, `history: "defi"` | Hyperliquid, `history: "hyperliquid"` |
 |---|---|---|
-| named | `when.tokens`, up to 1,000 | names of its markets, or tokens that have a market there |
+| Trending as Qwerti follows it round the clock; on Hyperliquid all | `when.allTokens`: every coin that was on it on each of those days | `when.allTokens`: every market it had |
+| coins of their own, by contract address and network | `when.tokens`, up to 1,000 | names of its markets, or tokens that have a market there |
+| the Watchlist, the Tokens tab of the Tracker page: they add coins there themselves, or the agent does with `update_watchlist` | `when.myWatchlist` | the same field: those of them that have a market there |
+| every coin that has left its launchpad, of those Qwerti follows | `when.allTokens` with `{ "field": "launchpadStage", "in": ["migrated"] }` in `onlyIf` | |
+| a list by filters of their own, up to 200 coins | `when.filteredTokens`: the fields of `filter_tokens`, with `when.chainIds` for the networks | the same field: those of them that have a market there |
 | large coins | | `when.tokens: ["majors"]`, 29 |
 | stocks | `when.stockTokens` | `when.tokens: ["stocks"]`: every stock and pre-IPO market it lists now |
-| the Watchlist (the Tokens tab of the Tracker page), only the coins in Trending of the Markets page this minute, under analysis, held now | `when.myWatchlist`, `when.trendingTokens`, `when.myTaTokens`, `when.myCoins` (not for a rule that sells) | the same fields: those of them that have a market there |
+| only the coins in Trending of the Markets page this minute, under analysis, held now | `when.trendingTokens`, `when.myTaTokens`, `when.myCoins` (not for a rule that sells) | the same fields: those of them that have a market there |
 | Newest | cannot: a coin that has just appeared has no past | the same |
-| Trending as Qwerti follows it round the clock; on Hyperliquid all | `when.allTokens`: every coin it followed on each of those days | `when.allTokens`: every market it had |
 
 A list is taken as it is today: a coin that died since has left it, so its past looks better than it was. The note of the row says so, `cannotCheck` does, and the table of the result names the list with the number of its coins and says it under the rows. `allTokens` has no such flaw.
-A person who says "Trending" of DeFi means `allTokens`: the coins of all four networks, about 600 at a time, read again every few minutes, and a live check hears a new one from the minute it came on the list. `trendingTokens` is for one who wants exactly today's. Coins of their own = addresses with their network, or the Watchlist; these stay as they were taken. One network of `allTokens` = the filter `chainId` in `onlyIf`, on the past and live alike.
+A person who says "Trending" of DeFi means `allTokens`: the coins of all four networks, about 600 at a time, read again every few minutes, and a live check hears a new one from the minute it came on the list. The list is Qwerti's own and changes by itself: nobody adds a coin to it or takes one off. `trendingTokens` is for one who wants exactly today's. Coins of their own = addresses with their network, the Watchlist or `filteredTokens`; these stay as they were taken. A list by filters is without stablecoins and the networks' own coins (SOL, BNB, ETH), which are money there and not coins to trade; on Hyperliquid those three are markets and stay in it. Coins nobody traded in the last 24 hours are not in it either. For backtests it is one a day (UTC): the same filters asked again give the same coins, so versions of a rule are compared on one list; with `forLiveCheck` it is read anew. Coins that fitted at each moment of the past = `allTokens` with those bounds in `onlyIf`, which takes market cap, volume, liquidity, age, price change and launchpad, not holders, price or developer. The migrated ones come in about 15 minutes after the migration, if they trade enough by then, up to 100 such coins at a time, and leave once trading in them dies down, unless they are trending; coins of launchpads with no curve (Clanker, Zora, Bankr, Long.xyz, most of Pons) tell no stage and are not among them. One network of `allTokens` = the filter `chainId` in `onlyIf`, on the past and live alike.
 With `forLiveCheck` the same rows come with what holds for days to come: no past is needed, and a coin of any of the four networks not under technical analysis yet is taken up by the check.
-`now` of a row = how many coins the list holds; on Hyperliquid, how many of them have a market there (the note says of how many). `cannot` of a market or of a row = why the count would refuse it: both are judged by the same checks. Where neither market can take the rule, the call is refused at once with the reason, and nothing is asked.
+`now` of a row = how many coins the list holds; on Hyperliquid, how many of them have a market there (the note says of how many). `cannot` of a market or of a row = why the count would refuse it: both are judged by the same checks. Where neither market can take the rule, the call is refused at once with the reason, and nothing is asked. Futures markets starred elsewhere in the Terminal are not in the Watchlist: for those name the markets.
 A coin Qwerti's live feed did not carry on those days has no past on `record`: for an `own_trigger` on named tokens `cannotCheck` names such coins. Tell the person which before the run.
 
 **On Hyperliquid** the same trigger is read over the exchange's own chart: thirteen months of the large coins, of stocks, gold and oil, in place of two months of tokens.
 
-- `when.tokens` takes names of markets as the exchange writes them (`BTC`, `xyz:NVDA`), tokens `chainId:address` that have a market there (28 coins), `"stocks"`: every stock and pre-IPO market the exchange lists now, or `"majors"`: 29 large coins (RAY, the thirtieth of that list, has no market there and is named in `cannotCheck`). `allTokens: true` = every market it ever had in this time, stocks and those taken off too; `myTaTokens`, `myWatchlist`, `trendingTokens` and `myCoins` = those of the list that have one.
+- `when.tokens` takes names of markets as the exchange writes them (`BTC`, `xyz:NVDA`), tokens `chainId:address` that have a market there (28 coins), `"stocks"`: every stock and pre-IPO market the exchange lists now, or `"majors"`: 29 large coins (RAY, the thirtieth of that list, has no market there and is named in `cannotCheck`). `allTokens: true` = every market it ever had in this time, stocks and those taken off too; `myTaTokens`, `myWatchlist`, `trendingTokens`, `filteredTokens` and `myCoins` = those of the list that have one.
 - **Counted as a perp:** every trade is a long with no leverage on the exchange, with its fee (0.045 % a side times the market's multiplier) and Qwerti's 0.05 % a side taken off, and the funding: on every whole hour the position was held, its coins × the price of that hour × the exchange's own rate of it (below zero the long is paid). `fundingUsd` says how much it came to, inside the result; `fundingUnknown` names in words the buys and the markets whose rates are not known, those the exchange took off among them: nothing is taken for them. A take profit and a stop loss are counted
   from the price of the entry. A buy stands at the first trade of the next minute. A take profit, a stop loss and a trailing stop are sold at their own price, as an order of the exchange, or at the first trade of the minute that opened beyond it.
 - **Set it live:** rules open no perps now, and a live rule takes no names of markets. On the same coins it works on DeFi: hears the coin's DeFi price, buys the coin itself with other fees, or only watches, so this result is not about it. Put the addresses of `liveTokens` into `when.tokens` of `create_event_rule`; do not look the coins up by ticker. A token the person named by its own address stays that one. SOL is
@@ -5590,17 +5617,18 @@ The first step, free. **Not for** what a follower of one wallet got (take `get_w
 | `when.minWallets` | integer, 1 or more | `alpha_cluster` | | Alpha wallets that bought in the window and still hold |
 | `when.minNetInflowUsd` | number above 0 | no | any | `alpha_cluster`: their USD bought minus sold in the window, at least |
 | `when.category` | `kol`, `smart-money` | no | both | `alpha_cluster`: count only these |
-| `when.chainIds` | array of chain ids | no | every chain | `alpha_cluster`: only tokens of these chains. `trendingTokens`, `stockTokens`: the list of each of these chains; refused beside other coins of a chart kind |
+| `when.chainIds` | array of chain ids | no | every chain | `alpha_cluster`: only tokens of these chains. `trendingTokens`, `stockTokens`: the list of each of these chains; `filteredTokens`: one list of these chains; refused beside other coins of a chart kind |
 | `when.events` | array of notification events | `own_order` | | which of the person's order, alert and copy notifications wake the rule; the tool lists them |
 | `when.rules` | array of chart signal ids, 1 or more | `signal_trigger` | | which signals, see the table above |
 | `when.types` | array of zone moment ids, 1 or more | `candidate_zone_event` | | which moments, see the table above |
-| `when.tokens` | array of `chainId:address`, up to 1,000 (`dev_sold`, `price_move`: 100) | chart kinds and `own_trigger`: one of `tokens`, `allTokens`, `myTaTokens`, `myCoins`, `myWatchlist`, `trendingTokens`, `stockTokens`; `dev_sold` and `price_move`: `tokens` or `myCoins` | | these tokens; `dev_sold`: the tokens whose developer to watch |
-| `when.allTokens` | `true` | chart kinds and `own_trigger`: one of `tokens`, `allTokens`, `myTaTokens`, `myCoins`, `myWatchlist`, `trendingTokens`, `stockTokens` | | every token of Qwerti's own lists |
-| `when.myTaTokens` | `true` | chart kinds and `own_trigger`: one of `tokens`, `allTokens`, `myTaTokens`, `myCoins`, `myWatchlist`, `trendingTokens`, `stockTokens` | | the tokens the person put under technical analysis (`get_ta_tokens`), as the list is at each event |
+| `when.tokens` | array of `chainId:address`, up to 1,000 (`dev_sold`, `price_move`: 100) | chart kinds and `own_trigger`: one of `tokens`, `allTokens`, `myTaTokens`, `myCoins`, `myWatchlist`, `trendingTokens`, `stockTokens`, `filteredTokens`; `dev_sold` and `price_move`: `tokens` or `myCoins` | | these tokens; `dev_sold`: the tokens whose developer to watch |
+| `when.allTokens` | `true` | chart kinds and `own_trigger`: one of `tokens`, `allTokens`, `myTaTokens`, `myCoins`, `myWatchlist`, `trendingTokens`, `stockTokens`, `filteredTokens` | | every token of Qwerti's own lists, what a person means by Trending: they change by themselves, and nobody adds a token to them or takes one off |
+| `when.myTaTokens` | `true` | chart kinds and `own_trigger`: one of `tokens`, `allTokens`, `myTaTokens`, `myCoins`, `myWatchlist`, `trendingTokens`, `stockTokens`, `filteredTokens` | | the tokens the person put under technical analysis (`get_ta_tokens`), as the list is at each event |
 | `when.myCoins` | `true` | chart kinds, `own_trigger`, `dev_sold`, `price_move`: instead of `tokens` | | every coin the person holds at each event, by trades made in the Terminal |
 | `when.myWatchlist` | `true` | chart kinds and `own_trigger`: in place of `tokens` | | the coins of the person's Watchlist, the Tokens tab of the Tracker page, read once as the call is made: the rule keeps those coins and does not follow the list |
-| `when.trendingTokens` | `true` | the same | | Trending of the Markets page, read once the same way: one list of all networks, up to 100, or with `when.chainIds` up to 100 of each network named |
+| `when.trendingTokens` | `true` | the same | | Trending of the Markets page, read once the same way: one list of all networks, up to 49, or with `when.chainIds` up to 49 of each network named |
 | `when.stockTokens` | `true` | the same | | the Stocks tab of the Markets page, read once the same way |
+| `when.filteredTokens` | object | the same | | the coins that fit filters of the person's own, read once the same way: the fields of `filter_tokens`, at least one that takes coins out, and `limit`, up to 200 (the default). The most traded of the last 24 hours, without stablecoins, coins nobody traded in that time and the networks' own coins (SOL, BNB, ETH; a backtest and a live check on Hyperliquid take those). In `backtest_rule` the same filters on the same day (UTC) are the same coins, except with `forLiveCheck` |
 | `when.tokensFrom` | string | no | | stands in answers: the list the coins were taken from and when, in words; not used when sent |
 | `when.tokensInAll` | integer | no | | stands in answers: `tokens` shows the first ones of so many, see [Long lists of coins](#long-lists-of-coins) |
 | `when.sameTokens` | `true` | no | | stands in answers beside it, and is of use in `update_event_rule` alone |
@@ -5643,7 +5671,7 @@ The first step, free. **Not for** what a follower of one wallet got (take `get_w
 | `quietCandles` | integer, 1 or more | no | none | only with `separately` and in place of `quietSec` (both = refused): after a firing, silence on that token for so many candles of the strategy's own timeframe. "Not more than once in 12 candles" = `12`: a minute rule keeps silent for 12 minutes, an hourly one for 12 hours. Signals measured on no timeframe have no candles, so they have no pause; `cannotCheck` says so |
 | `from` | day, `YYYY-MM-DD` | no | the first day of the past there is | the first day of the period, UTC, inside it |
 | `to` | day, `YYYY-MM-DD` | no | up to now | the last day of the period, UTC, inside it |
-| `forLiveCheck` | boolean | no | `false` | `true` = the person wants the strategy watched live and no past: nothing is counted and nothing is taken, the rule is checked, and its `backtestId` is for [`set_live_check`](#set_live_check). It needs a `buy`; `from` and `to` are refused. Works for coins that have no past here, and for an event Qwerti has only begun to record. What cannot be tested on the past at all (`dev_sold`, `own_order`, `own_buy`, `price_move`, the coins the person holds, the filters with no past, `uniqueBuyers` and `uniqueSellers` among them) is refused here too: a check counts by the same record |
+| `forLiveCheck` | boolean | no | `false` | `true` = the person wants the strategy watched live and no past: nothing is counted and nothing is taken, the rule is checked, and its `backtestId` is for [`set_live_check`](#set_live_check). It needs a `buy`; `from` and `to` are refused. Works for coins that have no past here, and for an event Qwerti has only begun to record. What cannot be tested on the past at all (`dev_sold`, `own_order`, `own_buy`, `price_move`, the coins the person holds, the filters with no past, `uniqueBuyers` and `uniqueSellers` among them) is refused here too: a check counts by the same record. On Hyperliquid a market named that the exchange does not trade now is refused, with those like it; of "stocks", "majors" and the person's lists the ones it trades are taken. No past is counted, so ask about a pause (`quietSec`) without the figures of `withPause`; nothing is bought, so no hourly limit is needed |
 
 **Call**
 
@@ -5680,7 +5708,7 @@ The first step, free. **Not for** what a follower of one wallet got (take `get_w
 | `backtest.state` | `counting` = a long period, the count goes on without you: ask `get_backtest` later; `counted` = ready to run, or with `forLiveCheck` ready for `set_live_check` (no `count`, no `waysToCheck`); `failed` = it could not be counted (`failed` says so) | |
 | `backtest.counting` | how many days of the period are counted so far and whether another count goes first, in words. A long period takes a few minutes. A rule on `own_trigger` is always counted this way: about how many minutes are left is said here once the first tokens are read, and one that needs more than three hours is refused | absent = not being counted |
 | `backtest.from`, `to` | the period, ISO; `to` is not in it. The past ends two minutes before the call | |
-| `backtest.cannotCheck` | what the past cannot show for this very rule, in words. Tell the person | `[]` = nothing to tell |
+| `backtest.cannotCheck` | what the past cannot show for this very rule, in words; with `forLiveCheck`, and in the table of a live check, only what the days ahead will not show either. Tell the person | `[]` = nothing to tell |
 | `backtest.askFirst` | what to ask the person before the run, in words: how long at most they are ready to hold a trade, and what to do when they ask for advice | absent = the rule's buy has `exitAfterMinutes`, or the run was started |
 | `backtest.alsoOn` | the same rule can be tested on Hyperliquid's year too, on which markets and at what price, in words. Offer it as it stands | absent = it cannot, or it is counted there already |
 | `backtest.pricesBy` | on `hyperliquid`: whose prices they are, with the link and the licence. Say it wherever the figures are shown | absent = another history |
@@ -5796,7 +5824,8 @@ of the period to its end. Say in your own words what of it matters. A part that 
 there is no table: `waitFor` says how many are over and how many still go. A failed one holds nothing up. A run or a signal with no row is named under the table by what tells it from the others (its coins, conditions, steps, exits, limits, period).
 
 **Answer without an id**: `recent`, the newest first, each with `backtestId`, `askedAt`, `state`, `history` (absent = not run), `from`, `to`,
-`cases`, `unitsTaken`, `unitsGivenBack` and the rule itself: `when`, `onlyIf`, `then`, `do`, `protection`. `[]` = the account has none.
+`cases`, `unitsTaken`, `unitsGivenBack` and the rule itself: `when`, `onlyIf`, `then`, `do`, `protection`. `ownTriggers` = the person's own triggers in that rule, the name each had
+when it was counted by its id; absent = none, or lines that were never saved. `[]` = the account has none.
 
 **Answer** (the backtest above, shortened: one way out of three, one case of 83)
 
@@ -5840,7 +5869,7 @@ there is no table: `waitFor` says how many are over and how many still go. A fai
 | `rows[]` | `row`, `backtestId` and every figure of that way out, as in `report.variants[]` | absent = not asked for |
 | `backtest.state` | `counting`, `counted`, `queued` (waits for its turn), `running`, `done`, `failed` | |
 | `progress.casesChecked`, `casesInAll` | how far it is | `progress` absent = not queued or running |
-| `progress.ahead` | backtests that go before this one | absent = none |
+| `progress.ahead` | how many jobs have to end before this one begins | absent = none |
 | `progress.waits`, `goesOnAt` | why else it waits, in words, and when it goes on, ISO | absent = it does not |
 | `failed` | why it could not be finished and what became of what it took: a count takes nothing, what a run took comes back | absent = it did not fail |
 | `unitsTaken`, `unitsGivenBack` | taken at the start; unused ones (a case with no price, a case the run did not find) come back when the run ends, or with the last one if several of the same event were going | |
@@ -5863,7 +5892,7 @@ there is no table: `waitFor` says how many are over and how many still go. A fai
 | `enoughBuys` | `false` = this way out made fewer than 30 buys: no conclusion can be made, whatever the result | |
 | `spentUsd` | all the buys together, USD | |
 | `fundingUnknown` | `history: "hyperliquid"`, in words: on how many buys of this way out, and on which markets, the funding is not known, for all of the time or a part of it. Say it with the result | absent = it is known for all of them |
-| `maxInvestedUsd` | the most money inside open positions at one moment, buys of `stillGoing` among them. Not the money needed, which is `moneyNeededUsd`: what was lost before is not in it | |
+| `maxInvestedUsd` | the most money inside open positions at one moment, buys of `stillGoing` among them. With a budget it may be above it: what the sales made goes back to work. Not the money needed, which is `moneyNeededUsd`: what was lost before is not in it | |
 | `moneyFrom` | in one line, how much of the result is of buys no level sold, how much one token made and how much all the others did. Say it as it stands | |
 | `bestToken`, `otherTokens` | the same as figures | absent = no buys |
 | `inProfitPercent` | buys in profit, percent of all | absent = no buys |
@@ -5905,8 +5934,8 @@ for trading (`create_event_rule` with a `buy`).
 | `moreExits` | array of up to 11, as in `run_backtest` | no | those of the run | with `backtestId`: other ways out of the same buys, each a line of the summary |
 | `stop` | `true` | no | none | with `checkId` alone: end it now |
 
-Ask the person for `until`, `at`, the city and the longest time of a trade, and pick none of them. The coins of `tokens`, the Watchlist and the other lists stay as they were when the rule was sent; with `allTokens` a new coin is heard from the minute it came on the list.
-A named coin that is not under technical analysis yet is taken up by the check and kept there while the check goes, up to 100 such coins a check; `notes` say which ones are still on their way.
+Ask the person for `until`, `at`, the city and the longest time of a trade, and pick none of them. The sum of a buy (`amountUsd` in the rule) is theirs too; nothing is bought, so the connection's ceilings of a trade and of a day do not bound it. The coins of `tokens`, the Watchlist and the other lists stay as they were when the rule was sent; with `allTokens` a new coin is heard from the minute it came on the list.
+A named coin that is not under technical analysis yet is taken up by the check and kept there while the check goes, up to 200 such coins a check; `notes` say which ones are still on their way.
 
 **Call**
 
@@ -5914,13 +5943,13 @@ A named coin that is not under technical analysis yet is taken up by the check a
 { "name": "set_live_check", "arguments": { "backtestId": "68a9a169-9f44-4506-aa3f-89667c55e0c7", "name": "Support hold", "until": "2027-01-10", "at": "09:00", "tz": "Europe/Warsaw" } }
 ```
 
-**Answer**: `checks` with this one check, its fields as in `list_live_checks`, and `notes` = what to tell the person.
+**Answer**: `checks` with this one check, its fields as in `list_live_checks`, and `notes` = what to tell the person. The first of them, for a new check, says in one line what it counts: the coins, the signal, the levels, the sum of a buy, the longest time, the ways out. Say it back to the person, so that a number taken wrong is seen before the first summary.
 
 **The message**, once a day. Finished trades stand with their total; a trade whose time still goes on stands apart, in numbers without money, whatever became of it so far, and comes into the total once its time is over. An illustrative one:
 
 ```text
 Live check, day 9 of 14: Support hold
-Solana · SUPPORT_HOLD · TP 30% · SL 50% · $20 a buy · 7 days at most
+Solana · Support holding · TP 30% · SL 50% · $20 a buy · 7 days at most
 Counted up to 28 Dec, 07:00 UTC
 
 Finished
@@ -5931,7 +5960,7 @@ Still going, in the total once their 7 days are over
 1. 15m: 41 buys, already closed 9 by take profit, 4 by stop loss
 2. 1H: 6 buys, already closed 1 by take profit
 
-No trades yet: SUPPORT_HOLD, 4H
+No trades yet: Support holding, 4H
 
 Fees are subtracted, slippage is not counted
 To stop, tell any of your agents.
@@ -5943,7 +5972,7 @@ A day that could not be counted is told too, with the reason; the next one cover
 When more checks go than the plan holds, those set first are counted and the others say so once and wait: as soon as one ends, or the plan is back, the next summary covers the whole time. The coins followed only for a check that waits are not recorded meanwhile, and it says so.
 
 **Errors**: `refused` (Telegram does not reach the person, the rule has no `buy` or would hear nobody, the check is over), `limit_reached` (as many checks as the plan holds go on already), `not_found`,
-`invalid_argument` (`maxHoldMinutes: …` = the person has not been asked how long at most they would hold; `until: …` = further than the plan goes, with the last day it can be; `backtestId: …` = more than 100 coins to take up, or a coin that is not on its network),
+`invalid_argument` (`maxHoldMinutes: …` = the person has not been asked how long at most they would hold; `until: …` = further than the plan goes, with the last day it can be; `backtestId: …` = more than 200 coins to take up, or a coin that is not on its network),
 `request_failed`, `access_denied`, `unauthorized`.
 
 ### `list_live_checks`
@@ -6171,6 +6200,9 @@ Limits are per account, shared by every agent the person connected; see [Limits,
 
 ## Changelog
 
+- 2026-12-30 (server 0.5.157): a list by filters has no coin nobody traded in the last 24 hours: with narrow bounds such coins filled up to a fifth of it. A launchpad name the screener does not know comes back as `invalid_argument` with that name and the first of the right ones, here and in `filter_tokens`; before, a rule heard only `request_failed` with "try again in a minute".
+- 2026-12-30 (server 0.5.156): `when.filteredTokens`: a rule, a backtest and a live check take the coins that fit filters of the person's own, the fields of `filter_tokens`, up to 200 of the most traded, without stablecoins and the networks' own coins (SOL, BNB, ETH), read once. For backtests it is one list a day (UTC), so the same rule with another stop goes over the same coins. The answer of a live rule on a signal or a zone names every coin of the list that is not under technical analysis. `choices` of `backtest_rule` name them, and every coin that has left its launchpad, as rows of their own, and say that Trending is Qwerti's own list nobody edits. A live check and a live rule on an own trigger take up to 200 coins not under technical analysis, before 100. `trendingTokens` gives up to 49 coins a list, not 100 as was written here.
+- 2026-12-29 (server 0.5.152): `set_live_check` says in one line what a new check counts, first in `notes`. `recent` of `get_backtest` has `ownTriggers`, the names of the person's own triggers in each rule. `cannotCheck` of a rule with `forLiveCheck` and of a live check names only what the days ahead will not show either. With `forLiveCheck` a named market Hyperliquid does not trade now is refused. A check set from a finished backtest leaves out the markets taken off since, and a note names them.
 - 2026-12-29 (server 0.5.144): a rule on `allTokens` hears the tokens of Qwerti's own lists alone: one that is followed only because people put it under technical analysis no longer sets it off. Rules that name the token, `myTaTokens`, `myWatchlist` and `myCoins` hear it as before.
 - 2026-12-29 (server 0.5.143): a flag or a number sent as text (`"true"`, `"120"`) is read as what its parameter takes, so a chat opened before an update can use a new parameter. An amount stays text.
 - 2026-12-29 (server 0.5.140): a live check needs no backtest first and is on every plan. `backtest_rule` has the input `forLiveCheck`: the rule is checked and set down, nothing is counted or taken, a coin with no past passes; an event or a filter that cannot be tested on the past at all does not. `set_live_check` takes any `backtestId` whose rule has a buy, and has `maxHoldMinutes` and `moreExits`. At once: 1 on Beginner, up to 30 days, 10 on Advanced, 30 on Professional. A check takes up to 100 coins under technical analysis by itself.

@@ -3,8 +3,16 @@
 What changed for people who connect their own AI agent (Claude Code, Cursor, Codex, the Claude and ChatGPT apps, a custom
 bot) to Qwerti Terminal over MCP. Newest first. Each line is written in the same change that ships it.
 
+## 2026-12-30
+
+- **Run your strategy on exactly the coins you have in mind.** "Solana coins over a million in market cap, with a thousand holders and at least two days old": your agent takes that list for a backtest, a live check or a rule, up to 200 of the most traded coins that fit, without stablecoins, coins nobody trades and SOL, BNB or ETH themselves. Try another stop loss on it the same day, and both are counted on the same coins. Or name every coin that has migrated from its launchpad, contract addresses of your own, or your Watchlist. Trending stays apart: it is Qwerti's list and changes by itself around the clock.
+  Skills `backtest` and `own-triggers`.
+- **Trending in a test is the same Trending your rule trades.** A backtest and a live check on Trending hear only the coins of Qwerti's own list, as the rule itself does. A coin somebody asked us to follow for themselves is not in it, so a test never shows you a gain your rule could not have had.
+
 ## 2026-12-29
 
+- **Tell a real top from a wick.** Ask how far a coin is from its high: your agent now also gets the highest and the lowest price by where candles opened and closed, and can tell them from a wick that one small trade drew.
+  Tool `get_token_candles`, at the same cost.
 - **See how your strategy does from today on, before any money goes in.** Tell your agent "test it live" and it starts the same minute: no test on the past has to come first, and a coin that has no past with us is fine too. Take Trending as Qwerti follows it round the clock, where new coins come in by themselves, your own coins by address and network, or your Watchlist. Nothing is bought, and one summary a day comes to your Telegram until the day you name.
   Every plan has it now: one at a time on the free one, up to 30 days, and then you may set another; 10 at once on Advanced and 30 on Professional. A day that could not be counted is told at its hour with the reason, and the next summary covers it. Skill `backtest`.
 - **A rule on Trending buys only coins of Qwerti's own lists.** A coin somebody else asked us to follow never sets your rule off. To hear such a coin, make the rule on that very coin, on your Watchlist or on the coins you hold.
