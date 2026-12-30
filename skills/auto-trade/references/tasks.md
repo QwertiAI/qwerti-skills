@@ -214,7 +214,7 @@ They say: "Buy the breakout"; "Get in when it goes over its high of the day on v
 - Actions: `buy`, `telegram`
 - Limits: `quietSec`, `maxEntryLossPercent`
 - Ask:
-  - Which coins: named ones, the coins they hold, their own list under technical analysis, or every coin on Qwerti's lists (loud).
+  - Which coins: named ones, the coins they hold, their own list under technical analysis, coins that migrated lately (migratedTokens), or every coin on Qwerti's lists (both loud).
   - A level drawn on the chart (signal_trigger), or the high of the last hour, 90 minutes, day (priceVsHighPercent beside another event).
   - On which chart, 5 minutes or 4 hours.
   - How much to buy each time, and what bounds the rule in all (task strategy-limits).
@@ -250,7 +250,7 @@ They say: "Buy the bounce off support"; "When it touches the zone and does not b
 - Actions: `buy`, `telegram`
 - Limits: `quietSec`
 - Ask:
-  - Which coins: named ones, the coins they hold, their own list under technical analysis, or every coin on Qwerti's lists (loud).
+  - Which coins: named ones, the coins they hold, their own list under technical analysis, coins that migrated lately (migratedTokens), or every coin on Qwerti's lists (both loud).
   - What counts as the bounce: the touch itself (more often, less certain) or buyers stepping in (SUPPORT_HOLD, SUPPORT_RECLAIM, SUPPORT_ABSORPTION).
   - How much to buy each time, and what bounds the rule in all (task strategy-limits).
   - How to get out: a stop, a take profit, a trailing stop, a time (task ways-out). No stop named = ask, and say that nothing sells on a fall without one.
@@ -329,7 +329,7 @@ They say: "An old coin came alive, volume 5 times the usual"; "It sat in a tight
 - Actions: `buy`, `telegram`
 - Limits: `quietSec`
 - Ask:
-  - Which coins: named ones, the coins they hold, their own list under technical analysis, or every coin on Qwerti's lists (loud).
+  - Which coins: named ones, the coins they hold, their own list under technical analysis, coins that migrated lately (migratedTokens), or every coin on Qwerti's lists (both loud).
   - How many times the usual volume, or how much in USD, over how many minutes or hours: any number of minutes will do.
   - Up only, or either way: volume alone does not tell (priceChangePercent does).
   - How much to buy each time, and what bounds the rule in all (task strategy-limits).
@@ -361,7 +361,7 @@ They say: "It crashed and someone is buying it up: catch the bounce"; "It did 3x
 - Actions: `buy`, `telegram`
 - Limits: `quietSec`
 - Ask:
-  - Which coins: named ones, the coins they hold, their own list under technical analysis, or every coin on Qwerti's lists (loud).
+  - Which coins: named ones, the coins they hold, their own list under technical analysis, coins that migrated lately (migratedTokens), or every coin on Qwerti's lists (both loud).
   - How deep the fall must be, over which window.
   - How much to buy each time, and what bounds the rule in all (task strategy-limits).
   - How to get out: a stop, a take profit, a trailing stop, a time (task ways-out). No stop named = ask, and say that nothing sells on a fall without one.
@@ -669,6 +669,7 @@ They say: "Buy coins the moment they migrate, clean ones only"; "Ping me on ever
   - Thousands of coins migrate a day: without filters the rule is loud and may stop at its hourly limit.
   - The shares are those of the migration: the developer may sell seconds later. On some launchpads the creator can take the pool out in one trade: no stop sells in time.
   - The time exit runs once a minute: "out in 5 minutes" may be 6.
+  - To buy such a coin later, by its chart, take a chart event with migratedTokens in place of this one: the live list of coins that migrated lately.
 - Near it, and not there (the last section says what to offer): `after-migration`, `before-migration`, `developer-history`, `both-links`, `safety`, `social`, `liquidity-pulled`
 
 Example. The numbers are invented: ask the person for theirs, never use these. "Every coin that migrates on Solana with over 500 holders, the ten biggest under 30 %, the developer at 1 % at most, with X or Telegram: buy $10, take 100 %, stop 40 %, out in 10 minutes. At most 5 at once, no more than $100 in them together."
@@ -905,7 +906,7 @@ They say: "Tell me when RSI on 15 minutes is under 30 and the volume is three ti
   - deliveryNotes name the coins it is silent on, with the reason: a young coin has too few candles for the line. rsi(14) needs 56 of them, 14 hours of trading on 15m: beside an Alpha buy or a migration offer 1m or 5m, or the rule is silent on many of those coins.
   - It says that the moment came, never that it pays: a combination is theirs to judge, on its past or by hand.
   - Qwerti's support and resistance stand in the line too, zones and sloping lines: rsi(14) < 30 and at_support(2), at_support_line(1, "rising"), their percent; it starts a rule or stands beside another event like any other. The way out too: breaks_support() on myCoins sells as the price goes under it.
-  - backtest_rule tests a rule this trigger starts, over Qwerti's own record of every token under technical analysis; with history hyperliquid over thirteen months of the exchange's large coins, stocks and gold, for 100 units. As a condition beside another event it is tested too, on tokens that were under technical analysis then: the count says at how many events it was not measured. Zones and sloping lines in its line are drawn there anew for every past moment, so over all tokens on a small timeframe a run may be longer than the hour there is for it and is refused with no units taken: take a larger timeframe, a shorter period or fewer coins.
+  - backtest_rule tests a rule this trigger starts, over Qwerti's own record of every token under technical analysis; with history hyperliquid over the exchange's large coins, stocks and gold since May 2025, for 100 units. As a condition beside another event it is tested too, on tokens that were under technical analysis then: the count says at how many events it was not measured. Zones and sloping lines in its line are drawn there anew for every past moment, so over all tokens on a small timeframe a run may be longer than the hour there is for it and is refused with no units taken: take a larger timeframe, a shorter period or fewer coins.
 - Near it, and not there (the last section says what to offer): `chart-history`, `any-coin-moved`, `level-exits`
 
 Example. The numbers are invented: ask the person for theirs, never use these. "Tell me in Telegram when SOL on 15 minutes is oversold on three times the usual volume, no more than once in 12 candles. And when three Alpha buy a coin within an hour, tell me only if its RSI is not over 70 yet."
@@ -1338,7 +1339,7 @@ No block does these. Tell the person before you build anything, let them choose,
 
 - `any-coin-moved`: "moved N % in M minutes" on any coin of the market. Instead: price_move hears the coins they hold and up to 100 named ones; FLOW_SURGE with priceChangePercent hears every coin under technical analysis; an own trigger such as change(close, 4) > 10 stands beside any event.
 - `price-move-past`: a price_move rule tested on the past, or a rule on the coins they held on a past day. Instead: the rule works from the moment it is set: set it with telegram first; get_token_candles shows how one coin moved. A chart rule is tested on the coins they hold now (myCoins), unless it sells.
-- `newest-list`: a chart rule on the Newest tab of the Markets page. Instead: its coins are minutes old, and a minute later the tab holds others: a list read once would name coins gone from it. token_migrated hears every coin as it leaves its launchpad; young coins that stay are a list by filters (filteredTokens with ageMaxSeconds), or allTokens with tokenAgeHours in onlyIf.
+- `newest-list`: a chart rule on the Newest tab of the Markets page. Instead: its coins are minutes old, and a minute later the tab holds others: a list read once would name coins gone from it. token_migrated hears every coin as it leaves its launchpad; young coins that stay are the live list migratedTokens, a list by filters (filteredTokens with ageMaxSeconds), or allTokens with tokenAgeHours in onlyIf.
 - `lost-on`: not the coin they lost on. Instead: oncePerToken keeps the rule off every coin it bought, won or lost; notIn keeps named coins out.
 - `own-list-crowd`: four or more of their own wallets in one coin. Instead: up to 3 of them, one after another: task two-wallets-one-coin; alpha_cluster counts any number, of Qwerti's Alpha list.
 - `alpha-selling`: Alpha wallets start to sell. Instead: wallet_trade with side sell on named wallets; get_token_alpha_trades when asked.

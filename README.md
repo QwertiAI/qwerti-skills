@@ -59,7 +59,7 @@ or run on your machine apart from your agent.
   it is a condition of any rule (`own-triggers`). With a paid MCP plan.
 - **Test an idea on the past before it gets your money**: your agent counts how often a rule would have fired
   (Alpha wallets' trades are kept since 20 September 2026, chart signals and possible supports since October; an indicator or a candle pattern of your own is also
-  tested on thirteen months of Bitcoin, SOL and other large coins, stocks and gold, counted there as perps, on Hyperliquid's prices by [Hydromancer](https://hydromancer.xyz), CC BY 4.0), then plays
+  tested on Bitcoin, SOL and other large coins, stocks and gold since May 2025, counted there as perps, on Hyperliquid's prices by [Hydromancer](https://hydromancer.xyz), CC BY 4.0), then plays
   every case at the prices of those minutes, with fees and token taxes, and compares up to 12 ways to sell
   (`backtest`). The same words then switch the rule on.
 - **See how an idea does from today on, with no money in it**: your agent sets a live check on any coins, Trending as Qwerti follows it round the clock, your own by address and network

@@ -15,6 +15,7 @@ now: signals, ownTriggers, analysis
 - What it is built from: indicators, averages, candle patterns, volume, zones, earlier candles, another coin's chart, joined with and, or, not, on several timeframes.
 - One trigger of theirs on several timeframes at once, under one name and in one place of the plan: a rule listens to all of them or to those they pick, and a test on the past gives each its own row.
 - A look at when it already came on their coins, and how close it is now, before it is saved.
+- Listened to on Trending, on the coins that migrated from a launchpad lately (a live list, new ones join by themselves), on coins the person names, or on what they hold.
 - Any of them starts a rule, stands as a step or a condition in one, writes to them when it comes, and is tested on the past.
 
 ## How people ask

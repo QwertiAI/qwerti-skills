@@ -61,6 +61,9 @@ the tool is always as new as the server.
 
 "He buys, I buy; he sells, I sell" is two rules, one for each side. Every coin or wallet they add later goes into the list
 of the same rule, not into a new one. "My coins" is no list at all: `myCoins` follows what they hold by itself.
+A rule on a chart asks which coins, and there are four ways to name coins of their own choice: addresses with their network, the Watchlist, a list by filters (`filteredTokens`),
+and the coins that migrated lately (`migratedTokens`, a live list Qwerti keeps, new ones join by themselves). Trending (`allTokens`) is Qwerti's own list and nobody edits it. Explain how they differ, then ask;
+"fresh", "new pairs", "just graduated" = `migratedTokens`, and buying at the very migration is the event `token_migrated`.
 "Always put a stop on what I buy" is one rule too: `own_buy` with `set_exits`. Say that the stop comes up to a minute after the buy.
 "First this, then that" is one rule with `then`: ask what has to come next and within what time, and say that a coin whose moment does not come is let go
 in silence. A step under 3 % on a thin coin may come true with no move at all, its buys and sells stand that far apart: say so. "In any order" is two rules, one for each order. "What is my rule waiting for" is `waits` in `list_event_rules`.
